@@ -1811,6 +1811,8 @@
 
     :cond_22
     :goto_22
+    goto :goto_1e
+
     invoke-virtual {v0}, Lx/x7cd;->x3u4()Z
 
     move-result v1

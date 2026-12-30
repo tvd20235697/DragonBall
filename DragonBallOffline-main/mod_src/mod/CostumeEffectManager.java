@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Random;
 import java.util.Vector;
 
 public final class CostumeEffectManager {
@@ -14,16 +15,54 @@ public final class CostumeEffectManager {
     private static final int OPT_MABU_SLOW = 24;
     private static final int OPT_MABU_INVIS = 25;
     private static final int OPT_MABU_STONE = 26;
+    private static final int OPT_CHOCO = 29;
+    private static final int OPT_HOI = 109;
+    private static final int OPT_PHAN_TAM = 111;
+    private static final int OPT_CARROT = 115;
+    private static final int OPT_BLIND_AURA = 119;
+    private static final int OPT_HEAL_HP_TEMP = 125;
+    private static final int OPT_CHOCO_WEAK = 126;
+    private static final int OPT_CUTE_KI = 162;
+    private static final int OPT_PUMPKIN = 163;
+    private static final int OPT_COLD_AURA = 167;
+    private static final int OPT_COLD_DRAIN = 229;
+
+    // Exact stone parts referencing images 4392..4422
+    private static final int STONE_HEAD = 454;
+    private static final int STONE_BODY = 455;
+    private static final int STONE_LEG = 456;
+
+    // Transform parts
+    private static final int CHOCO_HEAD = 406;
+    private static final int CHOCO_BODY = 413;
+    private static final int CHOCO_LEG = 414;
+
+    private static final int CARROT_HEAD = 406;
+    private static final int CARROT_BODY = 407;
+    private static final int CARROT_LEG = 408;
+
+    private static final int PUMPKIN_HEAD = 760;
+    private static final int PUMPKIN_BODY = 761;
+    private static final int PUMPKIN_LEG = 762;
 
     private static final int MABU_12H_1 = -0x155;
     private static final int MABU_12H_2 = -0x156;
     private static final int MABU_12H_3 = -0x157;
 
     private static final long XEN_INTERVAL_MS = 5000L;
+    private static final long HOI_INTERVAL_MS = 5000L;
+    private static final long PHANTAM_INTERVAL_MS = 6000L;
+    private static final long PHANTAM_DURATION_MS = 1500L;
     private static final long INVIS_INTERVAL_MS = 5000L;
     private static final long INVIS_DURATION_MS = 2500L;
     private static final long STONE_INTERVAL_MS = 30000L;
-    private static final long STONE_DURATION_MS = 4000L;
+    private static final long STONE_DURATION_MS = 5000L;
+    private static final long TRANSFORM_INTERVAL_MS = 30000L;
+    private static final long TRANSFORM_DURATION_MS = 5000L;
+    private static final long BLIND_AURA_INTERVAL_MS = 25000L;
+    private static final long CUTE_KI_INTERVAL_MS = 2000L;
+    private static final long HEAL_HP_INTERVAL_MS = 5000L;
+    private static final long COLD_INTERVAL_MS = 15000L;
 
     private static final long BOSS_STONE_INTERVAL_MS = 25000L;
     private static final long BOSS_STONE_DURATION_MS = 3000L;
@@ -33,7 +72,8 @@ public final class CostumeEffectManager {
     private static final long BOSS_INVIS_DURATION_MS = 3000L;
 
     private static final int RANGE_XEN = 220;
-    private static final int RANGE_MABU = 240;
+    private static final int RANGE_HOI = 220;
+    private static final int RANGE_MABU = 260;
 
     private static boolean initAttempted = false;
     private static boolean resolved = false;
@@ -60,6 +100,10 @@ public final class CostumeEffectManager {
     private static Field fCharFlagRzw;
     private static Field fCharFlag99k;
     private static Field fCharBlinded;
+    private static Field fCharHead;
+    private static Field fCharBody;
+    private static Field fCharLeg;
+    private static Field fCharIsPet;
     private static Method mCharChat;
 
     private static final HashSet<Object> blindedChars = new HashSet<Object>();
@@ -68,6 +112,18 @@ public final class CostumeEffectManager {
         "Mù mắt ta rồi",
         "Đui mắt rồi"
     };
+    private static final String[] HOI_CHATS = new String[] {
+        "Thúi quá",
+        "Mùi gì hôi quá",
+        "Hôi quá, tránh xa ta ra",
+        "Trời ơi đồ ở dơ"
+    };
+    private static final String[] PHANTAM_CHATS = new String[] {
+        "Đẹp quá",
+        "Mất tập trung quá",
+        "Phân tâm quá"
+    };
+    private static final Random RNG = new Random();
 
     private static Field fMapChars;
     private static Field fMapMobs;
@@ -81,10 +137,20 @@ public final class CostumeEffectManager {
     private static int lastMapId = -1;
 
     private static long nextXenAt = 0L;
+    private static long nextHoiAt = 0L;
+    private static long nextPhanTamAt = 0L;
+    private static long phanTamUntil = 0L;
     private static long nextInvisAt = 0L;
     private static long invisUntil = 0L;
     private static long nextStoneAt = 0L;
     private static long stoneUntil = 0L;
+    private static long nextTransformAt = 0L;
+    private static long transformUntil = 0L;
+    private static long nextBlindAuraAt = 0L;
+    private static long blindAuraUntil = 0L;
+    private static long nextCuteKiAt = 0L;
+    private static long nextHealHpAt = 0L;
+    private static long nextColdAt = 0L;
 
     private static long nextBossStoneAt = 0L;
     private static long bossStoneUntil = 0L;
@@ -93,12 +159,17 @@ public final class CostumeEffectManager {
     private static long nextBossInvisAt = 0L;
     private static long bossInvisUntil = 0L;
     private static boolean playerStonedByBoss = false;
+    private static int[] playerOrigParts = null;
     private static int playerPrevX = -1;
     private static int playerPrevY = -1;
     private static boolean hasPlayerPrev = false;
 
+    // {x, y, origHead, origBody, origLeg}
     private static final HashMap<Object, int[]> stonedBots = new HashMap<Object, int[]>();
     private static final HashMap<Object, int[]> stonedMobs = new HashMap<Object, int[]>();
+    private static final HashMap<Object, int[]> transformedBots = new HashMap<Object, int[]>();
+    private static final HashMap<Object, int[]> phanTamBots = new HashMap<Object, int[]>();
+    private static final HashSet<Object> auraBlindedBots = new HashSet<Object>();
     private static final HashMap<Object, int[]> slowedBotsLastPos = new HashMap<Object, int[]>();
 
     private CostumeEffectManager() {}
@@ -139,6 +210,10 @@ public final class CostumeEffectManager {
             fCharFlagRzw = findField(cXyhq, "xrzw", boolean.class, false);
             fCharFlag99k = findField(cXyhq, "x99k", boolean.class, false);
             fCharBlinded = findField(cXyhq, "x5p9", boolean.class, false);
+            fCharHead = findField(cXyhq, "xkmf", int.class, false);
+            fCharBody = findField(cXyhq, "x7p7", int.class, false);
+            fCharLeg = findField(cXyhq, "xy1y", int.class, false);
+            fCharIsPet = findField(cXyhq, "xa7i", boolean.class, false);
             mCharChat = findMethod(cXyhq, "x3u4", void.class, false, String.class);
 
             fMapChars = findField(cX1at, "x004", cXfi1, true);
@@ -199,135 +274,290 @@ public final class CostumeEffectManager {
 
     public static void tick(int mapId, long now) {
         ensureInit();
-        if (!resolved) return;
+        if (resolved) {
+            try {
+                tickCostumes(mapId, now);
+            } catch (Throwable ignored) {}
+        }
         try {
-            Object me = mMyChar.invoke(null);
-            if (me == null) return;
+            BotPetManager.tick(mapId, now);
+        } catch (Throwable ignored) {}
+    }
 
-            if (mapId != lastMapId) {
-                clearAllStates(me);
-                lastMapId = mapId;
-                hasPlayerPrev = false;
-                blindedChars.clear();
-                return;
-            }
+    private static void tickCostumes(int mapId, long now) throws Exception {
+        Object me = mMyChar.invoke(null);
+        if (me == null) return;
 
-            Vector chars = (Vector) fMapChars.get(null);
+        if (mapId != lastMapId) {
+            clearAllStates(me);
+            lastMapId = mapId;
+            hasPlayerPrev = false;
+            blindedChars.clear();
+            return;
+        }
 
-            // Player, bot player, mini-boss, boss bị choáng / Thái Dương Hạ San
-            if (fCharBlinded != null && mCharChat != null) {
-                checkBlindedChat(me, now, 0);
-                if (chars != null) {
-                    int n = chars.size();
-                    for (int i = 0; i < n; i++) {
-                        Object ch = chars.elementAt(i);
-                        if (ch != null && ch != me) {
-                            checkBlindedChat(ch, now, i + 1);
-                        }
+        Vector chars = (Vector) fMapChars.get(null);
+
+        // Player, bot player, mini-boss, boss bị choáng / Thái Dương Hạ San
+        if (fCharBlinded != null && mCharChat != null) {
+            checkBlindedChat(me, now, 0);
+            if (chars != null) {
+                int n = chars.size();
+                for (int i = 0; i < n; i++) {
+                    Object ch = chars.elementAt(i);
+                    if (ch != null && ch != me) {
+                        checkBlindedChat(ch, now, i + 1);
                     }
                 }
             }
+        }
 
-            if (isDead(me)) {
-                clearAllStates(me);
-                return;
-            }
+        if (isDead(me)) {
+            clearAllStates(me);
+            return;
+        }
 
-            Vector mobs = (Vector) fMapMobs.get(null);
-            int px = fCharX.getInt(me);
-            int py = fCharY.getInt(me);
+        Vector mobs = (Vector) fMapMobs.get(null);
+        int px = fCharX.getInt(me);
+        int py = fCharY.getInt(me);
 
-            int xenPct = 0;
-            boolean hasSlow = false;
-            boolean hasInvis = false;
-            boolean hasStone = false;
+        int xenPct = 0;
+        boolean hasSlow = false;
+        boolean hasInvis = false;
+        boolean hasStone = false;
+        int hoiPct = 0;
+        boolean hasPhanTam = false;
+        boolean hasChoco = false;
+        boolean hasCarrot = false;
+        boolean hasPumpkin = false;
+        int blindAuraSec = 0;
+        int cuteKiPct = 0;
+        int healHpPct = 0;
+        int coldDrainPct = 0;
 
-            Object save = mGetSave.invoke(null);
-            if (save != null) {
-                Object player = fSavePlayer.get(save);
-                if (player != null) {
-                    Object[] body = (Object[]) fPlayerBody.get(player);
-                    if (body != null && body.length > 5 && body[5] != null) {
-                        Object ct = body[5];
-                        int[] optIds = (int[]) fItemOptIds.get(ct);
-                        int[] optParams = (int[]) fItemOptParams.get(ct);
-                        int count = fItemOptCount.getInt(ct);
-                        if (optIds != null && optParams != null) {
-                            if (count > optIds.length) count = optIds.length;
-                            if (count > optParams.length) count = optParams.length;
-                            for (int i = 0; i < count; i++) {
-                                int oid = optIds[i];
-                                if (oid == OPT_XEN_DRAIN) {
-                                    int p = optParams[i];
-                                    if (p > xenPct) xenPct = p;
-                                } else if (oid == OPT_MABU_SLOW) {
-                                    hasSlow = true;
-                                } else if (oid == OPT_MABU_INVIS) {
-                                    hasInvis = true;
-                                } else if (oid == OPT_MABU_STONE) {
-                                    hasStone = true;
-                                }
+        Object save = mGetSave.invoke(null);
+        if (save != null) {
+            Object player = fSavePlayer.get(save);
+            if (player != null) {
+                Object[] body = (Object[]) fPlayerBody.get(player);
+                if (body != null && body.length > 5 && body[5] != null) {
+                    Object ct = body[5];
+                    int ctId = fItemId != null ? fItemId.getInt(ct) : -1;
+                    int[] optIds = (int[]) fItemOptIds.get(ct);
+                    int[] optParams = (int[]) fItemOptParams.get(ct);
+                    int count = fItemOptCount.getInt(ct);
+                    if (optIds != null && optParams != null) {
+                        if (count > optIds.length) count = optIds.length;
+                        if (count > optParams.length) count = optParams.length;
+                        for (int i = 0; i < count; i++) {
+                            int oid = optIds[i];
+                            int prm = optParams[i];
+                            if (oid == OPT_XEN_DRAIN) {
+                                if (prm > xenPct) xenPct = prm;
+                            } else if (oid == OPT_MABU_SLOW) {
+                                hasSlow = true;
+                            } else if (oid == OPT_MABU_INVIS) {
+                                hasInvis = true;
+                            } else if (oid == OPT_MABU_STONE) {
+                                hasStone = true;
+                            } else if (oid == OPT_HOI) {
+                                if (prm > hoiPct) hoiPct = prm;
+                                if (hoiPct <= 0) hoiPct = 10;
+                            } else if (oid == OPT_PHAN_TAM) {
+                                hasPhanTam = true;
+                            } else if (oid == OPT_CHOCO || oid == OPT_CHOCO_WEAK) {
+                                hasChoco = true;
+                            } else if (oid == OPT_CARROT) {
+                                hasCarrot = true;
+                            } else if (oid == OPT_PUMPKIN) {
+                                hasPumpkin = true;
+                            } else if (oid == OPT_BLIND_AURA) {
+                                if (prm > blindAuraSec) blindAuraSec = prm;
+                                if (blindAuraSec <= 0) blindAuraSec = 3;
+                            } else if (oid == OPT_CUTE_KI) {
+                                if (prm > cuteKiPct) cuteKiPct = prm;
+                            } else if (oid == OPT_HEAL_HP_TEMP) {
+                                if (prm > healHpPct) healHpPct = prm;
+                            } else if (oid == OPT_COLD_AURA || oid == OPT_COLD_DRAIN) {
+                                if (prm > coldDrainPct) coldDrainPct = prm;
+                                if (coldDrainPct <= 0) coldDrainPct = 5;
                             }
                         }
                     }
+                    // Fallback by costume template ID
+                    if (ctId == 577) hasStone = true;
+                    if (ctId == 455 && hoiPct <= 0) hoiPct = 10;
+                    if (ctId == 458) hasPhanTam = true;
+                    if (ctId == 463) hasCarrot = true;
+                    if (ctId == 578) hasChoco = true;
                 }
             }
+        }
 
-            // 1. Cải trang Xên Bọ Hung (Option 8): hút % HP/KI xung quanh mỗi 5s
-            if (xenPct > 0 && now >= nextXenAt) {
-                nextXenAt = now + XEN_INTERVAL_MS;
-                applyXenDrain(me, px, py, xenPct, mobs, chars);
+        // 1. Cải trang Xên Bọ Hung (Option 8): hút % HP/KI xung quanh mỗi 5s
+        if (xenPct > 0 && now >= nextXenAt) {
+            nextXenAt = now + XEN_INTERVAL_MS;
+            applyXenDrain(me, px, py, xenPct, mobs, chars);
+        }
+
+        // 2. Cải trang Ở Dơ / Hôi (Option 109): giảm % HP xung quanh mỗi 5s + chat mùi hôi
+        if (hoiPct > 0 && now >= nextHoiAt) {
+            if (applyHoiDrain(me, px, py, hoiPct, mobs, chars)) {
+                nextHoiAt = now + HOI_INTERVAL_MS;
             }
+        }
 
-            // 2. Cải trang Mabư trọng lực chậm (Option 24)
-            if (hasSlow && chars != null) {
-                applySlowToNearbyBots(me, px, py, chars);
-            } else if (!slowedBotsLastPos.isEmpty()) {
-                slowedBotsLastPos.clear();
-            }
-
-            // 3. Cải trang Mabư tàng hình mỗi 5s (Option 25)
-            if (hasInvis) {
-                if (now >= nextInvisAt) {
-                    nextInvisAt = now + INVIS_INTERVAL_MS;
-                    invisUntil = now + INVIS_DURATION_MS;
+        // 3. Cải trang Phân tâm (Option 111): làm mất mục tiêu & phân tâm xung quanh
+        if (hasPhanTam) {
+            if (now >= nextPhanTamAt) {
+                if (capturePhanTamTargets(me, px, py, chars, mobs)) {
+                    nextPhanTamAt = now + PHANTAM_INTERVAL_MS;
+                    phanTamUntil = now + PHANTAM_DURATION_MS;
                 }
-                if (now < invisUntil) {
-                    clearEnemyLocksOn(me, chars, mobs);
-                }
-            } else {
-                invisUntil = 0L;
             }
+            if (now < phanTamUntil) {
+                holdPhanTamTargets(me, chars, mobs);
+            } else if (!phanTamBots.isEmpty()) {
+                phanTamBots.clear();
+            }
+        } else if (!phanTamBots.isEmpty()) {
+            phanTamUntil = 0L;
+            phanTamBots.clear();
+        }
 
-            // 4. Cải trang Mabư hóa đá xung quanh mỗi 30s (Option 26)
-            if (hasStone) {
-                if (now >= nextStoneAt) {
+        // 4. Cải trang Mabư trọng lực chậm (Option 24)
+        if (hasSlow && chars != null) {
+            applySlowToNearbyBots(me, px, py, chars);
+        } else if (!slowedBotsLastPos.isEmpty()) {
+            slowedBotsLastPos.clear();
+        }
+
+        // 5. Cải trang Mabư tàng hình mỗi 5s (Option 25)
+        if (hasInvis) {
+            if (now >= nextInvisAt) {
+                nextInvisAt = now + INVIS_INTERVAL_MS;
+                invisUntil = now + INVIS_DURATION_MS;
+            }
+            if (now < invisUntil) {
+                clearEnemyLocksOn(me, chars, mobs);
+            }
+        } else {
+            invisUntil = 0L;
+        }
+
+        // 6. Cải trang Drabura / Mabư Hóa đá xung quanh mỗi 30s (Option 26) — part 454/455/456 (ảnh 4392..4422)
+        if (hasStone) {
+            if (now >= nextStoneAt && stonedBots.isEmpty() && stonedMobs.isEmpty()) {
+                if (captureStoneTargets(me, px, py, chars, mobs)) {
                     nextStoneAt = now + STONE_INTERVAL_MS;
                     stoneUntil = now + STONE_DURATION_MS;
-                    captureStoneTargets(me, px, py, chars, mobs);
                 }
-                if (now < stoneUntil) {
-                    holdStonedTargets();
-                } else if (!stonedBots.isEmpty() || !stonedMobs.isEmpty()) {
-                    releaseStonedTargets();
-                }
+            }
+            if (now < stoneUntil) {
+                holdStonedTargets();
             } else if (!stonedBots.isEmpty() || !stonedMobs.isEmpty()) {
-                stoneUntil = 0L;
                 releaseStonedTargets();
             }
+        } else if (!stonedBots.isEmpty() || !stonedMobs.isEmpty()) {
+            stoneUntil = 0L;
+            releaseStonedTargets();
+        }
 
-            // 5. Boss Mabư 12h (-0x155, -0x156, -0x157): hóa đá, làm chậm, tàng hình
-            Object mabuBoss = findLiveMabu12hBoss(chars);
-            if (mabuBoss != null) {
-                tickBossMabu12h(me, mabuBoss, px, py, now);
-            } else {
-                clearBossMabuStates(me);
+        // 7. Biến Sôcôla (29/126) / Biến Cà rốt (115) / Biến Bí ngô (163)
+        int tMode = hasChoco ? 1 : (hasCarrot ? 2 : (hasPumpkin ? 3 : 0));
+        if (tMode > 0) {
+            if (now >= nextTransformAt && transformedBots.isEmpty()) {
+                if (captureTransformTargets(me, px, py, chars, tMode)) {
+                    nextTransformAt = now + TRANSFORM_INTERVAL_MS;
+                    transformUntil = now + TRANSFORM_DURATION_MS;
+                }
             }
+            if (now < transformUntil) {
+                holdTransformedTargets(tMode);
+            } else if (!transformedBots.isEmpty()) {
+                releaseTransformedTargets();
+            }
+        } else if (!transformedBots.isEmpty()) {
+            transformUntil = 0L;
+            releaseTransformedTargets();
+        }
 
-            playerPrevX = fCharX.getInt(me);
-            playerPrevY = fCharY.getInt(me);
-            hasPlayerPrev = true;
-        } catch (Throwable ignored) {}
+        // 8. Gây mù xung quanh (Option 119)
+        if (blindAuraSec > 0 && fCharBlinded != null) {
+            if (now >= nextBlindAuraAt && auraBlindedBots.isEmpty()) {
+                if (captureBlindAuraTargets(me, px, py, chars)) {
+                    nextBlindAuraAt = now + BLIND_AURA_INTERVAL_MS;
+                    blindAuraUntil = now + (blindAuraSec * 1000L);
+                }
+            }
+            if (now >= blindAuraUntil && !auraBlindedBots.isEmpty()) {
+                releaseBlindAuraTargets();
+            }
+        } else if (!auraBlindedBots.isEmpty()) {
+            blindAuraUntil = 0L;
+            releaseBlindAuraTargets();
+        }
+
+        // 9. Cute hồi KI/s (Option 162) & Hồi phục HP (Option 125)
+        if (cuteKiPct > 0 && now >= nextCuteKiAt) {
+            nextCuteKiAt = now + CUTE_KI_INTERVAL_MS;
+            restorePercentMp(me, cuteKiPct);
+        }
+        if (healHpPct > 0 && now >= nextHealHpAt) {
+            nextHealHpAt = now + HEAL_HP_INTERVAL_MS;
+            restorePercentHp(me, healHpPct);
+        }
+
+        // 10. Lạnh (Option 167 / 229)
+        if (coldDrainPct > 0 && now >= nextColdAt) {
+            if (applyColdDrain(me, px, py, coldDrainPct, chars)) {
+                nextColdAt = now + COLD_INTERVAL_MS;
+            }
+        }
+
+        // 11. Boss Mabư 12h (-0x155, -0x156, -0x157): hóa đá, làm chậm, tàng hình
+        Object mabuBoss = findLiveMabu12hBoss(chars);
+        if (mabuBoss != null) {
+            tickBossMabu12h(me, mabuBoss, px, py, now);
+        } else {
+            clearBossMabuStates(me);
+        }
+
+        playerPrevX = fCharX.getInt(me);
+        playerPrevY = fCharY.getInt(me);
+        hasPlayerPrev = true;
+    }
+
+    private static boolean isPlayerPet(Object ch) {
+        if (ch == null || fCharIsPet == null) return false;
+        try {
+            return fCharIsPet.getBoolean(ch);
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private static void saveAndSetParts(Object ch, int h, int b, int l) throws IllegalAccessException {
+        if (fCharHead != null) fCharHead.setInt(ch, h);
+        if (fCharBody != null) fCharBody.setInt(ch, b);
+        if (fCharLeg != null) fCharLeg.setInt(ch, l);
+    }
+
+    private static int[] capturePosAndParts(Object ch) throws IllegalAccessException {
+        return new int[] {
+            fCharX.getInt(ch),
+            fCharY.getInt(ch),
+            fCharHead != null ? fCharHead.getInt(ch) : -1,
+            fCharBody != null ? fCharBody.getInt(ch) : -1,
+            fCharLeg != null ? fCharLeg.getInt(ch) : -1
+        };
+    }
+
+    private static void restoreParts(Object ch, int[] saved) throws IllegalAccessException {
+        if (ch == null || saved == null || saved.length < 5) return;
+        if (fCharHead != null && saved[2] >= 0) fCharHead.setInt(ch, saved[2]);
+        if (fCharBody != null && saved[3] >= 0) fCharBody.setInt(ch, saved[3]);
+        if (fCharLeg != null && saved[4] >= 0) fCharLeg.setInt(ch, saved[4]);
     }
 
     private static void checkBlindedChat(Object ch, long now, int salt) throws Exception {
@@ -358,6 +588,30 @@ public final class CostumeEffectManager {
         return dx * dx + dy * dy;
     }
 
+    private static void restorePercentHp(Object me, int pct) throws IllegalAccessException {
+        if (pct > 50) pct = 50;
+        long cur = fCharHp.getLong(me);
+        long max = fCharMaxHp.getLong(me);
+        if (cur <= 0L || cur >= max) return;
+        long heal = (max * pct) / 100L;
+        if (heal < 1L) heal = 1L;
+        long nxt = cur + heal;
+        if (nxt > max) nxt = max;
+        fCharHp.setLong(me, nxt);
+    }
+
+    private static void restorePercentMp(Object me, int pct) throws IllegalAccessException {
+        if (pct > 50) pct = 50;
+        long cur = fCharMp.getLong(me);
+        long max = fCharMaxMp.getLong(me);
+        if (cur >= max) return;
+        long heal = (max * pct) / 100L;
+        if (heal < 1L) heal = 1L;
+        long nxt = cur + heal;
+        if (nxt > max) nxt = max;
+        fCharMp.setLong(me, nxt);
+    }
+
     private static void applyXenDrain(Object me, int px, int py, int pct, Vector mobs, Vector chars) throws IllegalAccessException {
         if (pct > 50) pct = 50;
         long totalHpHeal = 0L;
@@ -371,11 +625,8 @@ public final class CostumeEffectManager {
                 if (fMobStatus != null && fMobStatus.getInt(mob) == 1) continue;
                 long hp = fMobHp.getLong(mob);
                 if (hp <= 1L) continue;
-                int mx = fMobX.getInt(mob);
-                int my = fMobY.getInt(mob);
-                if (distSq(px, py, mx, my) > r2) continue;
-                long drain = (hp * pct) / 100L;
-                if (drain <= 0L) drain = 1L;
+                if (distSq(px, py, fMobX.getInt(mob), fMobY.getInt(mob)) > r2) continue;
+                long drain = Math.max(1L, (hp * pct) / 100L);
                 if (drain >= hp) drain = hp - 1L;
                 if (drain > 0L) {
                     fMobHp.setLong(mob, hp - drain);
@@ -388,15 +639,11 @@ public final class CostumeEffectManager {
         if (chars != null) {
             for (int i = 0; i < chars.size(); i++) {
                 Object ch = chars.elementAt(i);
-                if (ch == null || ch == me) continue;
-                if (isDead(ch)) continue;
-                int cx = fCharX.getInt(ch);
-                int cy = fCharY.getInt(ch);
-                if (distSq(px, py, cx, cy) > r2) continue;
+                if (ch == null || ch == me || isDead(ch) || isPlayerPet(ch)) continue;
+                if (distSq(px, py, fCharX.getInt(ch), fCharY.getInt(ch)) > r2) continue;
                 long hp = fCharHp.getLong(ch);
                 if (hp > 1L) {
-                    long drainHp = (hp * pct) / 100L;
-                    if (drainHp <= 0L) drainHp = 1L;
+                    long drainHp = Math.max(1L, (hp * pct) / 100L);
                     if (drainHp >= hp) drainHp = hp - 1L;
                     if (drainHp > 0L) {
                         fCharHp.setLong(ch, hp - drainHp);
@@ -405,8 +652,7 @@ public final class CostumeEffectManager {
                 }
                 long mp = fCharMp.getLong(ch);
                 if (mp > 1L) {
-                    long drainMp = (mp * pct) / 100L;
-                    if (drainMp <= 0L) drainMp = 1L;
+                    long drainMp = Math.max(1L, (mp * pct) / 100L);
                     if (drainMp >= mp) drainMp = mp - 1L;
                     if (drainMp > 0L) {
                         fCharMp.setLong(ch, mp - drainMp);
@@ -417,26 +663,153 @@ public final class CostumeEffectManager {
         }
 
         if (totalHpHeal > 0L) {
-            long curHp = fCharHp.getLong(me);
-            long maxHp = fCharMaxHp.getLong(me);
-            long newHp = curHp + totalHpHeal;
-            if (newHp > maxHp) newHp = maxHp;
+            long newHp = Math.min(fCharMaxHp.getLong(me), fCharHp.getLong(me) + totalHpHeal);
             fCharHp.setLong(me, newHp);
         }
         if (totalMpHeal > 0L) {
-            long curMp = fCharMp.getLong(me);
-            long maxMp = fCharMaxMp.getLong(me);
-            long newMp = curMp + totalMpHeal;
-            if (newMp > maxMp) newMp = maxMp;
+            long newMp = Math.min(fCharMaxMp.getLong(me), fCharMp.getLong(me) + totalMpHeal);
             fCharMp.setLong(me, newMp);
         }
+    }
+
+    private static boolean applyHoiDrain(Object me, int px, int py, int pct, Vector mobs, Vector chars) throws Exception {
+        if (pct > 25) pct = 25;
+        int r2 = RANGE_HOI * RANGE_HOI;
+        boolean hitAny = false;
+        int chats = 0;
+
+        if (mobs != null && fMobHp != null && fMobX != null && fMobY != null) {
+            for (int i = 0; i < mobs.size(); i++) {
+                Object mob = mobs.elementAt(i);
+                if (mob == null) continue;
+                if (fMobStatus != null && fMobStatus.getInt(mob) == 1) continue;
+                long hp = fMobHp.getLong(mob);
+                if (hp <= 1L) continue;
+                if (distSq(px, py, fMobX.getInt(mob), fMobY.getInt(mob)) > r2) continue;
+                long drain = Math.max(1L, (hp * pct) / 100L);
+                if (drain >= hp) drain = hp - 1L;
+                if (drain > 0L) {
+                    fMobHp.setLong(mob, hp - drain);
+                    hitAny = true;
+                }
+            }
+        }
+
+        if (chars != null) {
+            for (int i = 0; i < chars.size(); i++) {
+                Object ch = chars.elementAt(i);
+                if (ch == null || ch == me || isDead(ch) || isPlayerPet(ch)) continue;
+                if (distSq(px, py, fCharX.getInt(ch), fCharY.getInt(ch)) > r2) continue;
+                long hp = fCharHp.getLong(ch);
+                if (hp > 1L) {
+                    long drain = Math.max(1L, (hp * pct) / 100L);
+                    if (drain >= hp) drain = hp - 1L;
+                    if (drain > 0L) {
+                        fCharHp.setLong(ch, hp - drain);
+                        hitAny = true;
+                        if (mCharChat != null && chats < 2) {
+                            chats++;
+                            try { mCharChat.invoke(ch, HOI_CHATS[RNG.nextInt(HOI_CHATS.length)]); } catch (Throwable ignored) {}
+                        }
+                    }
+                }
+            }
+        }
+        return hitAny;
+    }
+
+    private static boolean capturePhanTamTargets(Object me, int px, int py, Vector chars, Vector mobs) throws Exception {
+        phanTamBots.clear();
+        int r2 = RANGE_MABU * RANGE_MABU;
+        boolean found = false;
+        int chats = 0;
+        if (chars != null) {
+            for (int i = 0; i < chars.size(); i++) {
+                Object ch = chars.elementAt(i);
+                if (ch == null || ch == me || isDead(ch) || isPlayerPet(ch)) continue;
+                int cx = fCharX.getInt(ch);
+                int cy = fCharY.getInt(ch);
+                if (distSq(px, py, cx, cy) <= r2) {
+                    phanTamBots.put(ch, new int[]{cx, cy});
+                    if (fCharTargetChar != null && fCharTargetChar.get(ch) == me) {
+                        fCharTargetChar.set(ch, null);
+                    }
+                    found = true;
+                    if (mCharChat != null && chats < 1) {
+                        chats++;
+                        try { mCharChat.invoke(ch, PHANTAM_CHATS[RNG.nextInt(PHANTAM_CHATS.length)]); } catch (Throwable ignored) {}
+                    }
+                }
+            }
+        }
+        if (mobs != null && fMobTargetChar != null) {
+            for (int i = 0; i < mobs.size(); i++) {
+                Object mob = mobs.elementAt(i);
+                if (mob == null) continue;
+                if (fMobTargetChar.get(mob) == me) {
+                    fMobTargetChar.set(mob, null);
+                    found = true;
+                }
+            }
+        }
+        return found;
+    }
+
+    private static void holdPhanTamTargets(Object me, Vector chars, Vector mobs) throws IllegalAccessException {
+        for (Iterator<Map.Entry<Object, int[]>> it = phanTamBots.entrySet().iterator(); it.hasNext();) {
+            Map.Entry<Object, int[]> e = it.next();
+            Object ch = e.getKey();
+            int[] pos = e.getValue();
+            if (ch == null || isDead(ch)) {
+                it.remove();
+                continue;
+            }
+            fCharX.setInt(ch, pos[0]);
+            fCharY.setInt(ch, pos[1]);
+            if (fCharTargetChar != null && fCharTargetChar.get(ch) == me) {
+                fCharTargetChar.set(ch, null);
+            }
+        }
+        clearEnemyLocksOn(me, chars, mobs);
+    }
+
+    private static boolean applyColdDrain(Object me, int px, int py, int pct, Vector chars) throws Exception {
+        if (pct > 25) pct = 25;
+        if (chars == null) return false;
+        int r2 = RANGE_MABU * RANGE_MABU;
+        boolean hitAny = false;
+        int chats = 0;
+        for (int i = 0; i < chars.size(); i++) {
+            Object ch = chars.elementAt(i);
+            if (ch == null || ch == me || isDead(ch) || isPlayerPet(ch)) continue;
+            if (distSq(px, py, fCharX.getInt(ch), fCharY.getInt(ch)) > r2) continue;
+            long hp = fCharHp.getLong(ch);
+            if (hp > 1L) {
+                long d = Math.max(1L, (hp * pct) / 100L);
+                if (d >= hp) d = hp - 1L;
+                fCharHp.setLong(ch, hp - d);
+                hitAny = true;
+            }
+            long mp = fCharMp.getLong(ch);
+            if (mp > 1L) {
+                long d = Math.max(1L, (mp * pct) / 100L);
+                if (d >= mp) d = mp - 1L;
+                fCharMp.setLong(ch, mp - d);
+                hitAny = true;
+            }
+            if (mCharChat != null && chats < 1) {
+                chats++;
+                try { mCharChat.invoke(ch, "Lạnh quá"); } catch (Throwable ignored) {}
+            }
+        }
+        return hitAny;
     }
 
     private static void applySlowToNearbyBots(Object me, int px, int py, Vector chars) throws IllegalAccessException {
         int r2 = RANGE_MABU * RANGE_MABU;
         for (int i = 0; i < chars.size(); i++) {
             Object ch = chars.elementAt(i);
-            if (ch == null || ch == me || isDead(ch)) continue;
+            if (ch == null || ch == me || isDead(ch) || isPlayerPet(ch)) continue;
             int cx = fCharX.getInt(ch);
             int cy = fCharY.getInt(ch);
             if (distSq(px, py, cx, cy) > r2) {
@@ -488,19 +861,22 @@ public final class CostumeEffectManager {
         }
     }
 
-    private static void captureStoneTargets(Object me, int px, int py, Vector chars, Vector mobs) throws IllegalAccessException {
+    private static boolean captureStoneTargets(Object me, int px, int py, Vector chars, Vector mobs) throws Exception {
         releaseStonedTargets();
         int r2 = RANGE_MABU * RANGE_MABU;
+        boolean found = false;
         if (chars != null) {
             for (int i = 0; i < chars.size(); i++) {
                 Object ch = chars.elementAt(i);
-                if (ch == null || ch == me || isDead(ch)) continue;
-                int cx = fCharX.getInt(ch);
-                int cy = fCharY.getInt(ch);
-                if (distSq(px, py, cx, cy) <= r2) {
-                    stonedBots.put(ch, new int[]{cx, cy});
+                if (ch == null || ch == me || isDead(ch) || isPlayerPet(ch)) continue;
+                if (distSq(px, py, fCharX.getInt(ch), fCharY.getInt(ch)) <= r2) {
+                    int[] saved = capturePosAndParts(ch);
+                    stonedBots.put(ch, saved);
+                    saveAndSetParts(ch, STONE_HEAD, STONE_BODY, STONE_LEG);
                     if (fCharFlagRzw != null) fCharFlagRzw.setBoolean(ch, true);
                     if (fCharFlag99k != null) fCharFlag99k.setBoolean(ch, true);
+                    if (fCharTargetChar != null) fCharTargetChar.set(ch, null);
+                    found = true;
                 }
             }
         }
@@ -513,26 +889,33 @@ public final class CostumeEffectManager {
                 int my = fMobY.getInt(mob);
                 if (distSq(px, py, mx, my) <= r2) {
                     stonedMobs.put(mob, new int[]{mx, my});
+                    found = true;
                 }
             }
         }
+        return found;
     }
 
     private static void holdStonedTargets() throws IllegalAccessException {
         for (Iterator<Map.Entry<Object, int[]>> it = stonedBots.entrySet().iterator(); it.hasNext();) {
             Map.Entry<Object, int[]> e = it.next();
             Object ch = e.getKey();
-            int[] pos = e.getValue();
+            int[] saved = e.getValue();
             if (ch == null || isDead(ch)) {
                 if (ch != null) {
+                    restoreParts(ch, saved);
                     if (fCharFlagRzw != null) fCharFlagRzw.setBoolean(ch, false);
                     if (fCharFlag99k != null) fCharFlag99k.setBoolean(ch, false);
                 }
                 it.remove();
                 continue;
             }
-            fCharX.setInt(ch, pos[0]);
-            fCharY.setInt(ch, pos[1]);
+            fCharX.setInt(ch, saved[0]);
+            fCharY.setInt(ch, saved[1]);
+            saveAndSetParts(ch, STONE_HEAD, STONE_BODY, STONE_LEG);
+            if (fCharFlagRzw != null) fCharFlagRzw.setBoolean(ch, true);
+            if (fCharFlag99k != null) fCharFlag99k.setBoolean(ch, true);
+            if (fCharTargetChar != null) fCharTargetChar.set(ch, null);
         }
         for (Iterator<Map.Entry<Object, int[]>> it = stonedMobs.entrySet().iterator(); it.hasNext();) {
             Map.Entry<Object, int[]> e = it.next();
@@ -549,14 +932,97 @@ public final class CostumeEffectManager {
 
     private static void releaseStonedTargets() {
         try {
-            for (Object ch : stonedBots.keySet()) {
+            for (Map.Entry<Object, int[]> e : stonedBots.entrySet()) {
+                Object ch = e.getKey();
                 if (ch == null) continue;
+                restoreParts(ch, e.getValue());
                 if (fCharFlagRzw != null) fCharFlagRzw.setBoolean(ch, false);
                 if (fCharFlag99k != null) fCharFlag99k.setBoolean(ch, false);
             }
         } catch (Throwable ignored) {}
         stonedBots.clear();
         stonedMobs.clear();
+    }
+
+    private static boolean captureTransformTargets(Object me, int px, int py, Vector chars, int mode) throws Exception {
+        releaseTransformedTargets();
+        if (chars == null) return false;
+        int r2 = RANGE_MABU * RANGE_MABU;
+        boolean found = false;
+        int chats = 0;
+        int th = (mode == 1) ? CHOCO_HEAD : (mode == 2 ? CARROT_HEAD : PUMPKIN_HEAD);
+        int tb = (mode == 1) ? CHOCO_BODY : (mode == 2 ? CARROT_BODY : PUMPKIN_BODY);
+        int tl = (mode == 1) ? CHOCO_LEG : (mode == 2 ? CARROT_LEG : PUMPKIN_LEG);
+        String msg = (mode == 1) ? "Bị biến thành Sôcôla rồi"
+                : (mode == 2 ? "Bị biến thành Cà rốt rồi" : "Bị biến thành Bí ngô rồi");
+        for (int i = 0; i < chars.size(); i++) {
+            Object ch = chars.elementAt(i);
+            if (ch == null || ch == me || isDead(ch) || isPlayerPet(ch)) continue;
+            if (distSq(px, py, fCharX.getInt(ch), fCharY.getInt(ch)) <= r2) {
+                transformedBots.put(ch, capturePosAndParts(ch));
+                saveAndSetParts(ch, th, tb, tl);
+                found = true;
+                if (mCharChat != null && chats < 1) {
+                    chats++;
+                    try { mCharChat.invoke(ch, msg); } catch (Throwable ignored) {}
+                }
+            }
+        }
+        return found;
+    }
+
+    private static void holdTransformedTargets(int mode) throws IllegalAccessException {
+        int th = (mode == 1) ? CHOCO_HEAD : (mode == 2 ? CARROT_HEAD : PUMPKIN_HEAD);
+        int tb = (mode == 1) ? CHOCO_BODY : (mode == 2 ? CARROT_BODY : PUMPKIN_BODY);
+        int tl = (mode == 1) ? CHOCO_LEG : (mode == 2 ? CARROT_LEG : PUMPKIN_LEG);
+        for (Iterator<Map.Entry<Object, int[]>> it = transformedBots.entrySet().iterator(); it.hasNext();) {
+            Map.Entry<Object, int[]> e = it.next();
+            Object ch = e.getKey();
+            int[] saved = e.getValue();
+            if (ch == null || isDead(ch)) {
+                if (ch != null) restoreParts(ch, saved);
+                it.remove();
+                continue;
+            }
+            saveAndSetParts(ch, th, tb, tl);
+        }
+    }
+
+    private static void releaseTransformedTargets() {
+        try {
+            for (Map.Entry<Object, int[]> e : transformedBots.entrySet()) {
+                restoreParts(e.getKey(), e.getValue());
+            }
+        } catch (Throwable ignored) {}
+        transformedBots.clear();
+    }
+
+    private static boolean captureBlindAuraTargets(Object me, int px, int py, Vector chars) throws Exception {
+        releaseBlindAuraTargets();
+        if (chars == null || fCharBlinded == null) return false;
+        int r2 = RANGE_MABU * RANGE_MABU;
+        boolean found = false;
+        for (int i = 0; i < chars.size(); i++) {
+            Object ch = chars.elementAt(i);
+            if (ch == null || ch == me || isDead(ch) || isPlayerPet(ch)) continue;
+            if (distSq(px, py, fCharX.getInt(ch), fCharY.getInt(ch)) <= r2) {
+                fCharBlinded.setBoolean(ch, true);
+                auraBlindedBots.add(ch);
+                found = true;
+            }
+        }
+        return found;
+    }
+
+    private static void releaseBlindAuraTargets() {
+        try {
+            if (fCharBlinded != null) {
+                for (Object ch : auraBlindedBots) {
+                    if (ch != null) fCharBlinded.setBoolean(ch, false);
+                }
+            }
+        } catch (Throwable ignored) {}
+        auraBlindedBots.clear();
     }
 
     private static Object findLiveMabu12hBoss(Vector chars) throws IllegalAccessException {
@@ -583,7 +1049,11 @@ public final class CostumeEffectManager {
             bossStoneUntil = now + BOSS_STONE_DURATION_MS;
         }
         if (now < bossStoneUntil) {
+            if (!playerStonedByBoss) {
+                playerOrigParts = capturePosAndParts(me);
+            }
             playerStonedByBoss = true;
+            saveAndSetParts(me, STONE_HEAD, STONE_BODY, STONE_LEG);
             if (fCharFlagRzw != null) fCharFlagRzw.setBoolean(me, true);
             if (fCharFlag99k != null) fCharFlag99k.setBoolean(me, true);
             if (hasPlayerPrev) {
@@ -592,6 +1062,8 @@ public final class CostumeEffectManager {
             }
         } else if (playerStonedByBoss) {
             playerStonedByBoss = false;
+            restoreParts(me, playerOrigParts);
+            playerOrigParts = null;
             if (fCharFlagRzw != null) fCharFlagRzw.setBoolean(me, false);
             if (fCharFlag99k != null) fCharFlag99k.setBoolean(me, false);
         }
@@ -622,6 +1094,8 @@ public final class CostumeEffectManager {
         if (playerStonedByBoss) {
             playerStonedByBoss = false;
             try {
+                restoreParts(me, playerOrigParts);
+                playerOrigParts = null;
                 if (fCharFlagRzw != null) fCharFlagRzw.setBoolean(me, false);
                 if (fCharFlag99k != null) fCharFlag99k.setBoolean(me, false);
             } catch (Throwable ignored) {}
@@ -636,9 +1110,15 @@ public final class CostumeEffectManager {
 
     private static void clearAllStates(Object me) {
         releaseStonedTargets();
+        releaseTransformedTargets();
+        releaseBlindAuraTargets();
+        phanTamBots.clear();
         slowedBotsLastPos.clear();
         clearBossMabuStates(me);
         invisUntil = 0L;
         stoneUntil = 0L;
+        transformUntil = 0L;
+        phanTamUntil = 0L;
+        blindAuraUntil = 0L;
     }
 }

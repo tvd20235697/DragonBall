@@ -632,7 +632,7 @@
     .end array-data
 .end method
 
-.method static x004(I)I
+.method public static x004(I)I
     .registers 1
 
     packed-switch p0, :pswitch_data_14
@@ -4464,6 +4464,18 @@
 .method static x3u4(JLx/xe73;)J
     .registers 8
 
+    invoke-static {p2}, Lmod/GameMod;->freed(Lx/xe73;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_free
+
+    const-wide/16 p0, 0x0
+
+    return-wide p0
+
+    :cond_free
+
     if-eqz p2, :cond_2d
 
     iget v0, p2, Lx/xe73;->x3u4:I
@@ -4874,7 +4886,7 @@
     return-wide p1
 .end method
 
-.method private static x3u4(Lx/xe73;)J
+.method public static x3u4(Lx/xe73;)J
     .registers 6
 
     if-eqz p0, :cond_11
@@ -9939,7 +9951,7 @@
     throw v1
 .end method
 
-.method static x3u4(I)Z
+.method public static x3u4(I)Z
     .registers 2
 
     const/16 v0, 0x24e
@@ -11125,7 +11137,7 @@
     return p0
 .end method
 
-.method static x3u4(Lx/xe73;)Z
+.method public static x3u4(Lx/xe73;)Z
     .registers 14
 
     const/4 v0, 0x0
@@ -11488,13 +11500,18 @@
     :cond_24
     iget-object p2, p0, Lx/xe73;->xvkd:[I
 
-    aget p3, p2, p1
+    aget v1, p2, p1
+
+    add-int/lit8 v1, v1, 0x2
+
+    if-le v1, p3, :cond_glt_ok
+
+    move v1, p3
+
+    :cond_glt_ok
+    aput v1, p2, p1
 
     const/4 p4, 0x1
-
-    add-int/2addr p3, p4
-
-    aput p3, p2, p1
 
     invoke-virtual {p0}, Lx/xe73;->xvkd()V
 
@@ -11505,7 +11522,7 @@
     return v0
 .end method
 
-.method static x3u4(Lx/xe73;Lx/xe73;)Z
+.method public static x3u4(Lx/xe73;Lx/xe73;)Z
     .registers 4
 
     if-eqz p0, :cond_34
@@ -14133,6 +14150,8 @@
 
     if-ge v0, p0, :cond_12
 
+    invoke-static {}, Lmod/AdminMenu;->sayLocalDodgeMiss()V
+
     const/4 p0, 0x1
 
     return p0
@@ -14559,7 +14578,7 @@
     goto :goto_6
 .end method
 
-.method private static xaqf(I)I
+.method public static xaqf(I)I
     .registers 2
 
     if-ltz p0, :cond_6
@@ -18115,7 +18134,7 @@
     return v0
 .end method
 
-.method static xvkd(Lx/xe73;Lx/xe73;)Z
+.method public static xvkd(Lx/xe73;Lx/xe73;)Z
     .registers 7
 
     const/4 v0, 0x0
@@ -20912,8 +20931,20 @@
     return p0
 .end method
 
-.method static xyhq(Lx/xe73;)Z
+.method public static xyhq(Lx/xe73;)Z
     .registers 7
+
+    invoke-static {p0}, Lmod/GameMod;->freed(Lx/xe73;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_free
+
+    const/4 v0, 0x0
+
+    return v0
+
+    :cond_free
 
     const/4 v0, 0x0
 

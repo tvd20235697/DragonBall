@@ -430,6 +430,13 @@ public class J2meLowerAndBridge {
                             newAcc = (access & ~(Opcodes.ACC_PRIVATE | Opcodes.ACC_PROTECTED)) | Opcodes.ACC_PUBLIC;
                         }
                         MethodVisitor mv = super.visitMethod(newAcc, name, desc, null, ex);
+                        if (name.startsWith("$d2j$hex$") && (
+                                (name.endsWith("$decode_S") && desc.equals("(Ljava/lang/String;)[S"))
+                             || (name.endsWith("$decode_I") && desc.equals("(Ljava/lang/String;)[I"))
+                             || (name.endsWith("$decode_J") && desc.equals("(Ljava/lang/String;)[J")))) {
+                            emitCldcArrayDecode(mv, clsName, name, name.charAt(name.length() - 1));
+                            return null;
+                        }
                         return new MethodVisitor(Opcodes.ASM9, mv) {
                             public void visitLdcInsn(Object value) {
                                 if (value instanceof Type) {
@@ -460,7 +467,9 @@ public class J2meLowerAndBridge {
                                     super.visitMethodInsn(Opcodes.INVOKESTATIC, "mod/J2meBridge", "filterTextBoxString", "(Ljavax/microedition/lcdui/TextBox;)Ljava/lang/String;", false);
                                     return;
                                 }
-                                if (clsName.equals("x/x36u") && name.equals("x3u4") && desc.equals("(ILjava/lang/Object;)V")
+                                if (clsName.equals("x/x36u")
+                                        && ((name.equals("x3u4") && desc.equals("(ILjava/lang/Object;)V"))
+                                            || (name.equals("xvkd") && desc.equals("()V")))
                                         && owner.equals("x/xj8y") && mname.equals("x3u4") && mdesc.equals("()Ljava/lang/String;")) {
                                     super.visitMethodInsn(Opcodes.INVOKESTATIC, "mod/J2meBridge", "filterChatFieldText", "(Ljava/lang/Object;)Ljava/lang/String;", false);
                                     return;
@@ -518,6 +527,87 @@ public class J2meLowerAndBridge {
         }
         System.out.println("Lowered game JAR + verified " + FIELDS.size() + " fields, "
                 + METHODS.size() + " methods, " + CTORS.size() + " ctors -> mod/XAccess.class");
+    }
+
+    private static void emitCldcArrayDecode(MethodVisitor mv, String owner, String name, char kind) {
+        String decodeB = name.substring(0, name.length() - 1) + "B";
+        int stride = (kind == 'S') ? 2 : ((kind == 'I') ? 4 : 8);
+        int shift = (kind == 'S') ? 1 : ((kind == 'I') ? 2 : 3);
+        int arrType = (kind == 'S') ? Opcodes.T_SHORT : ((kind == 'I') ? Opcodes.T_INT : Opcodes.T_LONG);
+        int storeOp = (kind == 'S') ? Opcodes.SASTORE : ((kind == 'I') ? Opcodes.IASTORE : Opcodes.LASTORE);
+
+        Label loop = new Label();
+        Label end = new Label();
+
+        mv.visitCode();
+        // byte[] b = owner.decodeB(s);
+        mv.visitVarInsn(Opcodes.ALOAD, 0);
+        mv.visitMethodInsn(Opcodes.INVOKESTATIC, owner, decodeB, "(Ljava/lang/String;)[B", false);
+        mv.visitVarInsn(Opcodes.ASTORE, 1);
+
+        // int n = b.length / stride; T[] r = new T[n];
+        mv.visitVarInsn(Opcodes.ALOAD, 1);
+        mv.visitInsn(Opcodes.ARRAYLENGTH);
+        mv.visitIntInsn(Opcodes.BIPUSH, stride);
+        mv.visitInsn(Opcodes.IDIV);
+        mv.visitInsn(Opcodes.DUP);
+        mv.visitVarInsn(Opcodes.ISTORE, 2);
+        mv.visitIntInsn(Opcodes.NEWARRAY, arrType);
+        mv.visitVarInsn(Opcodes.ASTORE, 3);
+
+        // for (int i = 0; i < n; i++)
+        mv.visitInsn(Opcodes.ICONST_0);
+        mv.visitVarInsn(Opcodes.ISTORE, 4);
+        mv.visitLabel(loop);
+        mv.visitVarInsn(Opcodes.ILOAD, 4);
+        mv.visitVarInsn(Opcodes.ILOAD, 2);
+        mv.visitJumpInsn(Opcodes.IF_ICMPGE, end);
+
+        // int k = i << shift;
+        mv.visitVarInsn(Opcodes.ILOAD, 4);
+        mv.visitIntInsn(Opcodes.BIPUSH, shift);
+        mv.visitInsn(Opcodes.ISHL);
+        mv.visitVarInsn(Opcodes.ISTORE, 5);
+
+        // r[i] = little-endian decode from b[k..k+stride-1]
+        mv.visitVarInsn(Opcodes.ALOAD, 3);
+        mv.visitVarInsn(Opcodes.ILOAD, 4);
+        for (int j = 0; j < stride; j++) {
+            mv.visitVarInsn(Opcodes.ALOAD, 1);
+            mv.visitVarInsn(Opcodes.ILOAD, 5);
+            if (j > 0) {
+                mv.visitIntInsn(Opcodes.BIPUSH, j);
+                mv.visitInsn(Opcodes.IADD);
+            }
+            mv.visitInsn(Opcodes.BALOAD);
+            mv.visitIntInsn(Opcodes.SIPUSH, 255);
+            mv.visitInsn(Opcodes.IAND);
+            if (kind == 'J') {
+                mv.visitInsn(Opcodes.I2L);
+                if (j > 0) {
+                    mv.visitIntInsn(Opcodes.BIPUSH, j * 8);
+                    mv.visitInsn(Opcodes.LSHL);
+                    mv.visitInsn(Opcodes.LOR);
+                }
+            } else if (j > 0) {
+                mv.visitIntInsn(Opcodes.BIPUSH, j * 8);
+                mv.visitInsn(Opcodes.ISHL);
+                mv.visitInsn(Opcodes.IOR);
+            }
+        }
+        if (kind == 'S') {
+            mv.visitInsn(Opcodes.I2S);
+        }
+        mv.visitInsn(storeOp);
+
+        mv.visitIincInsn(4, 1);
+        mv.visitJumpInsn(Opcodes.GOTO, loop);
+
+        mv.visitLabel(end);
+        mv.visitVarInsn(Opcodes.ALOAD, 3);
+        mv.visitInsn(Opcodes.ARETURN);
+        mv.visitMaxs(0, 0);
+        mv.visitEnd();
     }
 
     private static byte[] generateXAccess() {

@@ -8409,6 +8409,23 @@
     goto/16 :goto_1d3
 
     :cond_7e
+    iget-byte v5, v2, Lx/xjx9;->x1oh:B
+
+    if-ne v5, v7, :cond_not_bh_rejoin
+
+    sget v5, Lx/x2qg;->xz82:I
+
+    invoke-static {v5}, Lx/xm4j;->x3u4(I)Z
+
+    move-result v5
+
+    if-eqz v5, :cond_not_bh_rejoin
+
+    invoke-static {v0, v1, v2}, Lx/xle6;->x_bh_rejoin(Lx/x6we;Lx/xyhq;Lx/xjx9;)V
+
+    goto/16 :goto_1d3
+
+    :cond_not_bh_rejoin
     invoke-static {v0, v1, v2}, Lx/xle6;->x3u4(Lx/x6we;Lx/xyhq;Lx/xjx9;)V
 
     add-int/lit8 v13, v13, -0x1
@@ -29641,7 +29658,7 @@
     if-eqz v4, :cond_5f
 
     :goto_59
-    const-string p0, "H\u1ee5t"
+    const-string p0, "X\u00ed h\u1ee5t"
 
     invoke-virtual {v3, p0}, Lx/xyhq;->x3u4(Ljava/lang/String;)V
 
@@ -33306,7 +33323,16 @@
 
     move-result v10
 
-    if-nez v10, :cond_7c
+    if-nez v10, :cond_rev_bot_ok
+
+    goto :cond_do_heal
+
+    :cond_rev_bot_ok
+    invoke-static {v4, v7}, Lmod/AdminMenu;->sayReviveThanks(Ljava/lang/Object;Ljava/lang/Object;)V
+
+    goto :cond_7c
+
+    :cond_do_heal
 
     iget-wide v10, v4, Lx/xyhq;->xyhq:J
 
@@ -33359,6 +33385,8 @@
 
     :cond_79
     invoke-static {v3}, Lx/xpp4;->xyhq(Lx/x7cd;)V
+
+    invoke-static {v4, v7}, Lmod/AdminMenu;->sayReviveThanks(Ljava/lang/Object;Ljava/lang/Object;)V
 
     :cond_7c
     new-instance v10, Lx/xrzw;
@@ -33432,6 +33460,8 @@
     move-result v4
 
     if-eqz v4, :cond_ce
+
+    invoke-static {v1, v7}, Lmod/AdminMenu;->sayReviveThanks(Ljava/lang/Object;Ljava/lang/Object;)V
 
     new-instance v8, Lx/xrzw;
 
@@ -36883,6 +36913,118 @@
     invoke-static {v0}, Lx/xle6;->x9xs(Lx/x6we;)V
 
     :cond_1ca
+    return-void
+.end method
+
+.method private static x_bh_rejoin(Lx/x6we;Lx/xyhq;Lx/xjx9;)V
+    .registers 11
+
+    if-eqz p0, :cond_bhr_ret
+
+    if-eqz p1, :cond_bhr_ret
+
+    if-nez p2, :cond_bhr_go
+
+    :cond_bhr_ret
+    return-void
+
+    :cond_bhr_go
+    invoke-static {p0}, Lx/xle6;->xv4z(Lx/x6we;)I
+
+    move-result v0
+
+    invoke-static {p0}, Lx/xle6;->x652(Lx/x6we;)I
+
+    move-result v1
+
+    iput v0, p0, Lx/x6we;->x9io:I
+
+    iput v1, p0, Lx/x6we;->xa7i:I
+
+    int-to-long v2, v0
+
+    iput-wide v2, p1, Lx/xyhq;->xyhq:J
+
+    int-to-long v2, v1
+
+    iput-wide v2, p1, Lx/xyhq;->xvkd:J
+
+    const/4 v0, 0x1
+
+    iput v0, p1, Lx/xyhq;->x1oh:I
+
+    const/4 v0, 0x0
+
+    iput-byte v0, p1, Lx/xyhq;->x3u4:B
+
+    iput-boolean v0, p1, Lx/xyhq;->x5p9:Z
+
+    iput-byte v0, p2, Lx/xjx9;->x3u4:B
+
+    const-wide/16 v2, 0x0
+
+    iput-wide v2, p2, Lx/xjx9;->x004:J
+
+    iput-byte v0, p2, Lx/xjx9;->x4qd:B
+
+    iget p0, p0, Lx/x6we;->x3u4:I
+
+    and-int/lit8 p0, p0, 0x7
+
+    mul-int/lit8 p0, p0, 0x1c
+
+    add-int/lit8 v1, p0, 0x64
+
+    sget p0, Lx/x2qg;->x3u4:I
+
+    mul-int/lit8 p0, p0, 0x18
+
+    add-int/lit8 p0, p0, -0x30
+
+    if-le v1, p0, :cond_bhr_x_ok
+
+    if-lez p0, :cond_bhr_x_ok
+
+    move v1, p0
+
+    :cond_bhr_x_ok
+    iget v2, p1, Lx/xyhq;->xyhq:I
+
+    invoke-static {v1, v2}, Lx/x2qg;->xvkd(II)I
+
+    move-result v2
+
+    iput v1, p1, Lx/xyhq;->xvkd:I
+
+    iput v2, p1, Lx/xyhq;->xyhq:I
+
+    invoke-static {p1}, Lx/xle6;->xv4z(Lx/xyhq;)V
+
+    invoke-static {p1}, Lx/xle6;->x1oh(Lx/xyhq;)V
+
+    invoke-static {}, Lx/x6uu;->xvkd()Z
+
+    move-result p0
+
+    if-nez p0, :cond_bhr_done
+
+    new-instance v0, Lx/xd6o;
+
+    iget v3, p1, Lx/xyhq;->xkmf:I
+
+    iget v4, p1, Lx/xyhq;->xv4z:I
+
+    const/4 v5, 0x1
+
+    const/4 v6, 0x0
+
+    iget v7, p1, Lx/xyhq;->x5p9:I
+
+    invoke-direct/range {v0 .. v7}, Lx/xd6o;-><init>(IIIIIZI)V
+
+    invoke-static {v0}, Lx/xd6o;->x3u4(Lx/xd6o;)V
+
+    :cond_bhr_done
     return-void
 .end method
 
@@ -50745,7 +50887,7 @@
 
     sub-long v0, v5, v0
 
-    const-wide/16 v3, 0xfa0
+    const-wide/16 v3, 0x61a8
 
     cmp-long v7, v0, v3
 
@@ -52174,7 +52316,7 @@
 
     if-eqz v7, :cond_44
 
-    const-string v0, "H\u1ee5t"
+    const-string v0, "X\u00ed h\u1ee5t"
 
     invoke-virtual {v6, v0}, Lx/xyhq;->x3u4(Ljava/lang/String;)V
 
@@ -52954,7 +53096,7 @@
 
     if-eqz v3, :cond_d8
 
-    const-string p0, "H\u1ee5t"
+    const-string p0, "X\u00ed h\u1ee5t"
 
     invoke-virtual {v2, p0}, Lx/xyhq;->x3u4(Ljava/lang/String;)V
 
@@ -53998,9 +54140,11 @@
     :cond_37
     invoke-static {p0, v3}, Lx/xle6;->x3u4(ILx/xyhq;)Z
 
-    move-result v3
+    move-result v4
 
-    if-eqz v3, :cond_3e
+    if-eqz v4, :cond_3e
+
+    invoke-static {v3, p1}, Lmod/AdminMenu;->sayReviveThanks(Ljava/lang/Object;Ljava/lang/Object;)V
 
     const/4 v2, 0x1
 
@@ -54500,7 +54644,7 @@
 
     sub-long/2addr p0, v2
 
-    const-wide/16 v2, 0xfa0
+    const-wide/16 v2, 0x61a8
 
     cmp-long v0, p0, v2
 
@@ -58189,6 +58333,17 @@
 
     if-eqz v11, :cond_eb
 
+    iget v11, v1, Lx/xyhq;->x652:I
+
+    invoke-static {v11, v5}, Lmod/SmartBotAI;->allowBossKsUlt(II)Z
+
+    move-result v11
+
+    if-nez v11, :cond_allow_solo_ks
+
+    return v9
+
+    :cond_allow_solo_ks
     const/4 v6, 0x0
 
     move-object/from16 v4, p4
@@ -58930,6 +59085,8 @@
     move-result p0
 
     if-eqz p0, :cond_99
+
+    invoke-static {p1, p2}, Lmod/SmartBotAI;->onBotCastUlt(Ljava/lang/Object;Ljava/lang/Object;)V
 
     iget-object p0, v9, Lx/xoy8;->x3u4:[Z
 
@@ -61045,6 +61202,15 @@
     goto :goto_a1
 
     :cond_92
+    invoke-static {}, Lmod/SmartBotAI;->allowBossKsVolley()Z
+
+    move-result p2
+
+    if-nez p2, :cond_allow_volley
+
+    return v5
+
+    :cond_allow_volley
     invoke-static {p0, p1, p3, p4}, Lx/xle6;->x3u4(Lx/x7cd;Lx/xqmu;J)Lx/xoy8;
 
     move-result-object p0
@@ -73016,6 +73182,13 @@
     if-le p0, v1, :cond_38
 
     :cond_2f
+    const/16 v1, 0x7e
+
+    if-ne p0, v1, :cond_not_hiru
+
+    goto :cond_38
+
+    :cond_not_hiru
     const/16 v1, 0x9c
 
     if-lt p0, v1, :cond_56
@@ -88079,7 +88252,7 @@
     if-eqz v4, :cond_5f
 
     :goto_59
-    const-string p0, "H\u1ee5t"
+    const-string p0, "X\u00ed h\u1ee5t"
 
     invoke-virtual {v3, p0}, Lx/xyhq;->x3u4(Ljava/lang/String;)V
 
@@ -94168,7 +94341,7 @@
 
     if-eqz v4, :cond_94
 
-    const-string p0, "H\u1ee5t"
+    const-string p0, "X\u00ed h\u1ee5t"
 
     invoke-virtual {v1, p0}, Lx/xyhq;->x3u4(Ljava/lang/String;)V
 

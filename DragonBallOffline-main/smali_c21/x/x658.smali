@@ -263,6 +263,51 @@
     return-object v0
 
     :cond_not_virut_1
+    const/16 v0, -0x403
+
+    if-ne p0, v0, :cond_not_pilaf_1
+
+    const-string v0, "|-1|Ta ch\u00ednh l\u00e0 \u0110\u1ea1i \u0111\u1ebf Pi l\u00e1p v\u0129 \u0111\u1ea1i \u0111\u00e2y!"
+
+    const-string v1, "|-1|Mai! Su! Mau \u0111i t\u00ecm Ng\u1ecdc R\u1ed3ng v\u1ec1 cho ta!"
+
+    filled-new-array {v0, v1}, [Ljava/lang/String;
+
+    move-result-object v0
+
+    return-object v0
+
+    :cond_not_pilaf_1
+    const/16 v0, -0x404
+
+    if-ne p0, v0, :cond_not_mai_1
+
+    const-string v0, "|-1|Tu\u00e2n l\u1ec7nh \u0110\u1ea1i \u0111\u1ebf Pi l\u00e1p!"
+
+    const-string v1, "|-1|Su, c\u1eadu c\u1ea7m b\u1ea3n \u0111\u1ed3 cho ch\u1eafc v\u00e0o nh\u00e9!"
+
+    filled-new-array {v0, v1}, [Ljava/lang/String;
+
+    move-result-object v0
+
+    return-object v0
+
+    :cond_not_mai_1
+    const/16 v0, -0x405
+
+    if-ne p0, v0, :cond_not_su_1
+
+    const-string v0, "|-1|G\u00e2u! Tu\u00e2n l\u1ec7nh \u0110\u1ea1i \u0111\u1ebf Pi l\u00e1p!"
+
+    const-string v1, "|-1|H\u00f4m nay ch\u1eafc ch\u1eafn s\u1ebd t\u00ecm th\u1ea5y Ng\u1ecdc R\u1ed3ng!"
+
+    filled-new-array {v0, v1}, [Ljava/lang/String;
+
+    move-result-object v0
+
+    return-object v0
+
+    :cond_not_su_1
     sparse-switch p0, :sswitch_data_b6
 
     sget-object p0, Lx/x658;->x3u4:[Ljava/lang/String;
@@ -723,6 +768,69 @@
     return-object v0
 
     :cond_not_virut_2
+    const/16 v0, -0x403
+
+    if-ne v1, v0, :cond_not_pilaf_2
+
+    const-string v2, "|-1|Ng\u1ecdc R\u1ed3ng nh\u1ea5t \u0111\u1ecbnh ph\u1ea3i thu\u1ed9c v\u1ec1 \u0110\u1ea1i \u0111\u1ebf Pi l\u00e1p ta!"
+
+    const-string v3, "|-1|Kh\u00f4n h\u1ed3n th\u00ec giao h\u1ebft Ng\u1ecdc R\u1ed3ng ra \u0111\u00e2y!"
+
+    const-string v4, "|-1|Mai! Su! Sao hai \u0111\u1ee9a \u0111\u1ee9ng tr\u01a1 ra th\u1ebf, x\u00f4ng l\u00ean \u0111i!"
+
+    const-string v5, "|-1|H\u1eeb, \u0111\u1eebng c\u00f3 coi th\u01b0\u1eddng \u0110\u1ea1i \u0111\u1ebf Pi l\u00e1p nh\u00e9!"
+
+    const-string v6, "|-1|Khi ta \u01b0\u1edbc th\u1ed1ng tr\u1ecb th\u1ebf gi\u1edbi, c\u00e1c ng\u01b0\u01a1i bi\u1ebft tay ta!"
+
+    filled-new-array {v2, v3, v4, v5, v6}, [Ljava/lang/String;
+
+    move-result-object v0
+
+    return-object v0
+
+    :cond_not_pilaf_2
+    const/16 v0, -0x404
+
+    if-ne v1, v0, :cond_not_mai_2
+
+    const-string v2, "|-1|\u0110\u1ea1i \u0111\u1ebf Pi l\u00e1p c\u1ea9n th\u1eadn, k\u1ebb n\u00e0y tr\u00f4ng \u0111\u00e1ng g\u1eddm l\u1eafm!"
+
+    const-string v3, "|-1|Su \u01a1i, chu\u1ea9n b\u1ecb k\u1ebf ho\u1ea1ch B \u0111i!"
+
+    const-string v4, "|-1|Tr\u1ea3 l\u1ea1i Ng\u1ecdc R\u1ed3ng cho \u0110\u1ea1i \u0111\u1ebf Pi l\u00e1p ngay!"
+
+    const-string v5, "|-1|L\u1ea7n n\u00e0y k\u1ebf ho\u1ea1ch nh\u1ea5t \u0111\u1ecbnh s\u1ebd th\u00e0nh c\u00f4ng!"
+
+    const-string v6, "|-1|\u0110\u1eebng h\u00f2ng \u0111\u1ee5ng v\u00e0o m\u1ed9t s\u1ee3i t\u00f3c c\u1ee7a \u0110\u1ea1i \u0111\u1ebf!"
+
+    filled-new-array {v2, v3, v4, v5, v6}, [Ljava/lang/String;
+
+    move-result-object v0
+
+    return-object v0
+
+    :cond_not_mai_2
+    const/16 v0, -0x405
+
+    if-ne v1, v0, :cond_not_su_2
+
+    const-string v2, "|-1|H\u00ec h\u00ec, ta l\u00e0 ninja Su t\u00e0i ba \u0111\u00e2y!"
+
+    const-string v3, "|-1|\u0110\u1ea1i \u0111\u1ebf Pi l\u00e1p l\u00e0 s\u1ed1 m\u1ed9t!"
+
+    const-string v4, "|-1|Ch\u1ecb Mai \u01a1i, con n\u00e0y m\u1ea1nh qu\u00e1, em h\u01a1i run r\u1ed3i!"
+
+    const-string v5, "|-1|Nh\u1eafm v\u00e0o Ng\u1ecdc R\u1ed3ng m\u00e0 ch\u00f4m th\u00f4i!"
+
+    const-string v6, "|-1|\u0110\u1eebng \u0111\u00e1nh m\u1ea1nh qu\u00e1, \u0111au l\u1eafm \u0111\u00f3 nha!"
+
+    filled-new-array {v2, v3, v4, v5, v6}, [Ljava/lang/String;
+
+    move-result-object v0
+
+    return-object v0
+
+    :cond_not_su_2
     move/from16 v0, p1
 
     const/4 v1, 0x1
@@ -1304,6 +1412,45 @@
 .method static xyhq(II)[Ljava/lang/String;
     .registers 5
 
+    const/16 v0, -0x403
+
+    if-ne p0, v0, :cond_not_pilaf_3
+
+    const-string v0, "|-1|\u00c1 \u00e1 \u00e1! Mai \u01a1i, Su \u01a1i, r\u00fat lui th\u00f4i!"
+
+    filled-new-array {v0}, [Ljava/lang/String;
+
+    move-result-object v0
+
+    return-object v0
+
+    :cond_not_pilaf_3
+    const/16 v0, -0x404
+
+    if-ne p0, v0, :cond_not_mai_3
+
+    const-string v0, "|-1|\u0110\u1ea1i \u0111\u1ebf \u01a1i, mau ch\u1ea1y th\u00f4i, nguy hi\u1ec3m qu\u00e1!"
+
+    filled-new-array {v0}, [Ljava/lang/String;
+
+    move-result-object v0
+
+    return-object v0
+
+    :cond_not_mai_3
+    const/16 v0, -0x405
+
+    if-ne p0, v0, :cond_not_su_3
+
+    const-string v0, "|-1|\u1ed0i gi\u1eddi \u01a1i, \u0110\u1ea1i \u0111\u1ebf \u01a1i ch\u1edd em v\u1edbi!"
+
+    filled-new-array {v0}, [Ljava/lang/String;
+
+    move-result-object v0
+
+    return-object v0
+
+    :cond_not_su_3
     const/4 v0, 0x1
 
     const-string v1, "|-1|\u0110\u1eebng v\u1ed9i m\u1eebng, ta s\u1ebd h\u1ed3i sinh v\u00e0 th\u1ecbt h\u1ebft b\u1ecdn mi"

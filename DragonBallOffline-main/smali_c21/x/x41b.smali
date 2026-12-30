@@ -10,21 +10,21 @@
 
 
 # instance fields
-.field private x004:I
+.field public x004:I
 
-.field private x3u4:I
+.field public x3u4:I
 
 .field private final x3u4:Lx/xav5;
 
-.field private final x3u4:Lx/xj8y;
+.field public final x3u4:Lx/xj8y;
 
-.field private final x3u4:[Lx/xav5;
+.field public final x3u4:[Lx/xav5;
 
 .field private x4qd:I
 
-.field private xvkd:I
+.field public xvkd:I
 
-.field private xyhq:I
+.field public xyhq:I
 
 
 # direct methods
@@ -201,6 +201,10 @@
     array-length v0, v0
 
     if-lt v2, v0, :cond_a0
+
+    invoke-static {}, Lmod/AdminMenu;->ensureHost()V
+
+    invoke-static {p0}, Lmod/SaveClip;->init(Lx/x41b;)V
 
     return-void
 
@@ -575,6 +579,8 @@
 
     invoke-virtual/range {v7 .. v12}, Lx/xfp4;->x3u4(Lx/xrin;Ljava/lang/String;III)V
 
+    invoke-static {p0, v8}, Lmod/SaveClip;->paint(Lx/x41b;Lx/xrin;)V
+
     invoke-super {p0, v8}, Lx/xqfu;->x3u4(Lx/xrin;)V
 
     return-void
@@ -694,6 +700,8 @@
     sput v2, Lx/x1at;->x9xs:I
 
     :cond_38
+    invoke-static {p0}, Lmod/SaveClip;->touch(Lx/x41b;)V
+
     return-void
 
     :cond_39

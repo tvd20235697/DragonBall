@@ -18,7 +18,9 @@
 
     const/4 v0, 0x4
 
-    new-array v1, v0, [Lx/x0e5;
+    const/4 v2, 0x5
+
+    new-array v1, v2, [Lx/x0e5;
 
     new-instance v2, Lx/x0e5;
 
@@ -363,6 +365,48 @@
     invoke-direct {v2, v0, v6, v6, v5}, Lx/x0e5;-><init>(Ljava/lang/String;II[Lx/xh2t;)V
 
     aput-object v2, v1, v9
+
+    new-instance v2, Lx/x0e5;
+
+    const/4 v3, 0x3
+
+    new-array v5, v3, [Lx/xh2t;
+
+    const-string v0, "H\u00e3y chat \"xacnhancheat\" \u0111\u1ec3 b\u1eadt \u0111\u01b0\u1ee3c menu mod nh\u00e9."
+
+    invoke-static {v0}, Lx/x6ig;->x3u4(Ljava/lang/String;)Lx/xh2t;
+
+    move-result-object v0
+
+    aput-object v0, v5, v6
+
+    const-string v0, "Cheat ch\u00e1n r\u1ed3i mu\u1ed1n t\u1eaft kh\u00f4ng cheat n\u1eefa, kh\u00f3a l\u1ea1i th\u00ec v\u1ec1 g\u1eb7p NPC \u1edf nh\u00e0 ch\u1ecdn T\u1eaft cheat."
+
+    invoke-static {v0}, Lx/x6ig;->x3u4(Ljava/lang/String;)Lx/xh2t;
+
+    move-result-object v0
+
+    const/4 v3, 0x1
+
+    aput-object v0, v5, v3
+
+    const-string v0, "Sau khi b\u1eadt, b\u1ea1n c\u0169ng c\u00f3 th\u1ec3 m\u1edf nhanh \u1edf tab Ch\u1ee9c n\u0103ng -> Menu cheat."
+
+    invoke-static {v0}, Lx/x6ig;->x3u4(Ljava/lang/String;)Lx/xh2t;
+
+    move-result-object v0
+
+    const/4 v3, 0x2
+
+    aput-object v0, v5, v3
+
+    const-string v0, "Menu Mod?"
+
+    invoke-direct {v2, v0, v6, v6, v5}, Lx/x0e5;-><init>(Ljava/lang/String;II[Lx/xh2t;)V
+
+    const/4 v0, 0x4
+
+    aput-object v2, v1, v0
 
     sput-object v1, Lx/x6ig;->x3u4:[Lx/x0e5;
 

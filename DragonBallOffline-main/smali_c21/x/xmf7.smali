@@ -738,7 +738,7 @@
     return-object v0
 .end method
 
-.method private static x3u4([B)Lx/x7cd;
+.method public static x3u4([B)Lx/x7cd;
     .registers 16
 
     const/4 v1, 0x0
@@ -4463,7 +4463,7 @@
     return-object p0
 .end method
 
-.method private static x3u4(Lx/x7cd;)[B
+.method public static x3u4(Lx/x7cd;)[B
     .registers 2
     .annotation system Ldalvik/annotation/Throws;
         value = {
@@ -7314,7 +7314,7 @@
     return p0
 .end method
 
-.method private static xyhq([B)Z
+.method public static xyhq([B)Z
     .registers 4
 
     const/4 v0, 0x0

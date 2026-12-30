@@ -10,7 +10,7 @@
 
 .field private static x1oh:[I
 
-.field private static x3u4:I
+.field public static x3u4:I
 
 .field private static x3u4:J
 
@@ -18,7 +18,7 @@
 
 .field private static final x3u4:Lx/xv9c;
 
-.field private static x3u4:Z
+.field public static x3u4:Z
 
 .field private static final x3u4:[I
 
@@ -38,7 +38,7 @@
 
 .field private static final xvkd:[J
 
-.field private static xyhq:[I
+.field public static xyhq:[I
 
 .field private static final xyhq:[J
 
@@ -319,7 +319,7 @@
     return p0
 .end method
 
-.method private static x004(Lx/xe73;)I
+.method public static x004(Lx/xe73;)I
     .registers 5
 
     const/4 v0, -0x1
@@ -2409,7 +2409,7 @@
     goto :goto_95
 .end method
 
-.method private static x3u4(Lx/x7cd;[I)Ljava/lang/String;
+.method public static x3u4(Lx/x7cd;[I)Ljava/lang/String;
     .registers 22
 
     move-object/from16 v0, p0
@@ -6918,7 +6918,7 @@
     return-void
 .end method
 
-.method static x3u4(Lx/xe73;)V
+.method public static x3u4(Lx/xe73;)V
     .registers 5
 
     if-nez p0, :cond_3
@@ -7371,8 +7371,18 @@
     return-void
 .end method
 
-.method private static x3u4([I)V
+.method public static x3u4([I)V
     .registers 7
+
+    invoke-static/range {p0 .. p0}, Lmod/AutoLab;->ask([I)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_mod
+
+    return-void
+
+    :cond_mod
 
     invoke-static {}, Lx/x15f;->x3u4()Lx/x15f;
 
@@ -7461,6 +7471,10 @@
 
 .method private static x3u4(D)Z
     .registers 8
+
+    invoke-static {p0, p1}, Lmod/GameMod;->luck(D)D
+
+    move-result-wide p0
 
     sget v0, Lx/xv9c;->xvkd:I
 
@@ -8186,7 +8200,7 @@
     return v0
 .end method
 
-.method static x3u4(Lx/xe73;)Z
+.method public static x3u4(Lx/xe73;)Z
     .registers 4
 
     const/4 v0, 0x0
@@ -8712,7 +8726,7 @@
     return p0
 .end method
 
-.method private static x4qd(Lx/xe73;)I
+.method public static x4qd(Lx/xe73;)I
     .registers 5
 
     const/4 v0, 0x0
@@ -9806,7 +9820,7 @@
     .end array-data
 .end method
 
-.method private static x9xs()V
+.method public static x9xs()V
     .registers 5
 
     sget-boolean v0, Lx/xv9c;->x3u4:Z

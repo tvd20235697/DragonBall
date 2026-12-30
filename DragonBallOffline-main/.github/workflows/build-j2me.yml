@@ -1,4 +1,4 @@
-name: Build J2ME JAR + JAD
+name: Build J2ME JAR + iOS IPA
 
 on:
   workflow_dispatch:
@@ -11,6 +11,10 @@ on:
 
 permissions:
   contents: read
+
+env:
+  # A fork has no releases of its own: take the APK from here instead
+  UPSTREAM_REPO: duykhang020806/DragonBallOffline
 
 jobs:
   build-j2me:
@@ -48,7 +52,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh release download --repo "${{ github.repository }}" --pattern "*.apk" --dir build/j2me/base_apk
+          gh release download --repo "${{ github.repository }}" --pattern "*.apk" --dir build/j2me/base_apk \
+            || gh release download --repo "$UPSTREAM_REPO" --pattern "*.apk" --dir build/j2me/base_apk
           ls -lh build/j2me/base_apk
 
       - name: Assemble smali_c21 (main + x)
@@ -74,6 +79,20 @@ jobs:
           java -cp "build/j2me/lower_tool:build/j2me/tools/Bytecode-Viewer-2.13.2.jar" \
             J2meLowerAndBridge build/j2me/game_d2j.jar build/j2me/game_v47.jar build/j2me/bridge_cls
 
+      - name: Compile shared_src/mod (admin menu shared with the Android build)
+        run: |
+          set -euo pipefail
+          BCV=build/j2me/tools/Bytecode-Viewer-2.13.2.jar
+          LIB=build/j2me/j2me_lib
+          mkdir -p build/j2me/shared_tool build/j2me/shared_named build/j2me/shared_cls
+          javac -nowarn -encoding UTF-8 -cp "$BCV" -d build/j2me/shared_tool tools/shared/SharedTool.java
+          java -cp "build/j2me/shared_tool:$BCV" SharedTool named build/j2me/game_d2j.jar build/j2me/game_named.jar
+          javac -nowarn -source 8 -target 8 -encoding UTF-8 \
+            -cp "build/j2me/game_named.jar:$LIB/cldcapi11-2.0.4.jar:$LIB/midpapi20-2.0.4.jar" \
+            -d build/j2me/shared_named shared_src/mod/*.java
+          java -cp "build/j2me/shared_tool:$BCV" SharedTool back build/j2me/game_d2j.jar build/j2me/shared_named build/j2me/shared_cls
+          java -cp "build/j2me/shared_tool:$BCV" SharedTool api build/j2me/shared_cls "$LIB/cldcapi11-2.0.4.jar" "$LIB/midpapi20-2.0.4.jar"
+
       - name: Compile j2me_src/mod for CLDC 1.1 / MIDP 2.0
         run: |
           set -euo pipefail
@@ -81,7 +100,7 @@ jobs:
           BOOTCP="build/j2me/j2me_lib/cldcapi11-2.0.4.jar:build/j2me/j2me_lib/midpapi20-2.0.4.jar:build/j2me/j2me_lib/microemu-jsr-75-2.0.4.jar:build/j2me/j2me_lib/microemu-jsr-135-2.0.4.jar"
           javac -source 1.3 -target 1.1 -encoding UTF-8 \
             -bootclasspath "$BOOTCP" \
-            -classpath "build/j2me/game_v47.jar:build/j2me/bridge_cls" \
+            -classpath "build/j2me/game_v47.jar:build/j2me/bridge_cls:build/j2me/shared_cls" \
             -d build/j2me/mod_cls \
             j2me_src/mod/*.java
 
@@ -91,6 +110,7 @@ jobs:
           mkdir -p build/j2me/all_cls build/j2me/preverified
           unzip -q -o build/j2me/game_v47.jar -d build/j2me/all_cls
           cp -r build/j2me/bridge_cls/. build/j2me/all_cls/
+          cp -r build/j2me/shared_cls/. build/j2me/all_cls/
           cp -r build/j2me/mod_cls/. build/j2me/all_cls/
           (cd build/j2me/all_cls && jar cf ../all_cls.jar .)
           PG_JAVA="java"
@@ -140,4 +160,56 @@ jobs:
           path: |
             build/j2me/dist/NgocRongOffline.jar
             build/j2me/dist/NgocRongOffline.jad
+          if-no-files-found: error
+
+  build-ipa:
+    needs: build-j2me
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Pillow
+        run: python -m pip install --disable-pip-version-check pillow
+
+      - name: Download the J2ME JAR built above
+        uses: actions/download-artifact@v4
+        with:
+          name: NgocRongOffline-J2ME
+          path: build/j2me/dist
+
+      - name: Download latest release APK for x3 images
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo "${{ github.repository }}" --pattern "*.apk" --dir build/base_apk
+          if ($LASTEXITCODE -ne 0) { gh release download --repo $env:UPSTREAM_REPO --pattern "*.apk" --dir build/base_apk }
+          if ($LASTEXITCODE -ne 0) { throw "No release APK found" }
+
+      - name: Build the unsigned IPA
+        run: |
+          $apk = (Get-ChildItem build/base_apk -Filter *.apk | Select-Object -First 1).FullName
+          ./scripts/build_ipa.ps1 -Apk $apk -Llvm "C:\Program Files\LLVM\bin"
+          Get-FileHash build/NgocRongOffline.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NgocRongOffline-iOS
+          path: build/NgocRongOffline.ipa
+          compression-level: 0
           if-no-files-found: error

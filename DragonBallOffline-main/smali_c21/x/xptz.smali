@@ -440,7 +440,7 @@
     return-object v0
 .end method
 
-.method private static x3u4(Lx/x7cd;)Ljava/lang/String;
+.method public static x3u4(Lx/x7cd;)Ljava/lang/String;
     .registers 6
 
     invoke-static {p0}, Lx/xptz;->x3u4(Lx/x7cd;)Z
@@ -2055,7 +2055,7 @@
     return-void
 .end method
 
-.method private static xvkd(Lx/x7cd;)V
+.method public static xvkd(Lx/x7cd;)V
     .registers 6
 
     sget-object v0, Lx/xptz;->x3u4:Lx/x7cd;

@@ -1,25 +1,25 @@
-.class final Lx/xgl2;
+.class public final Lx/xgl2;
 .super Ljava/lang/Object;
 
 
 # instance fields
 .field final x004:I
 
-.field final x3u4:I
+.field public final x3u4:I
 
 .field final x3u4:Ljava/lang/String;
 
 .field final x3u4:Z
 
-.field final x4qd:I
+.field public final x4qd:I
 
 .field final x9xs:I
 
 .field final xvkd:I
 
-.field final xvkd:Z
+.field public final xvkd:Z
 
-.field final xyhq:I
+.field public final xyhq:I
 
 .field xyhq:Z
 

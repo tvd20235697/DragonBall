@@ -27,14 +27,17 @@ public final class BotNameGen {
     private BotNameGen() {}
 
     public static String pickName(int botId, String origName) {
-        if (origName == null || origName.startsWith("BOT test")) {
-            return origName;
+        long seed = (((long) botId) * 0x9E3779B97F4A7C15L) ^ 0x517CC1B727220A95L;
+        Random rnd = new Random(seed);
+        if (origName == null) {
+            return getName(botId);
         }
         int bucket = Math.abs(botId * 31 + 17) % 100;
         if (bucket < 65) {
-            return getName(botId).toLowerCase();
+            return getName(botId);
         }
-        return origName.toLowerCase();
+        String norm = normalizeName(origName, rnd);
+        return norm.length() >= 5 ? norm : getName(botId);
     }
 
     public static String getName(int botId) {

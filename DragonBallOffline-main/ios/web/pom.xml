@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Chỉ dùng để tải TeaVM về build/ios/teavm; việc biên dịch do scripts/build_ipa.ps1 làm -->
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>nro.offline</groupId>
+  <artifactId>ios-web</artifactId>
+  <version>1</version>
+  <packaging>pom</packaging>
+  <properties><teavm.version>0.17.1</teavm.version></properties>
+  <dependencies>
+    <dependency><groupId>org.teavm</groupId><artifactId>teavm-tooling</artifactId><version>${teavm.version}</version></dependency>
+    <dependency><groupId>org.teavm</groupId><artifactId>teavm-classlib</artifactId><version>${teavm.version}</version></dependency>
+    <dependency><groupId>org.teavm</groupId><artifactId>teavm-jso-apis</artifactId><version>${teavm.version}</version></dependency>
+    <dependency><groupId>org.teavm</groupId><artifactId>teavm-jso-impl</artifactId><version>${teavm.version}</version></dependency>
+  </dependencies>
+</project>

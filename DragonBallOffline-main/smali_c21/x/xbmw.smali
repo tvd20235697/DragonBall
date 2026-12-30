@@ -12,7 +12,7 @@
 
 .field private static final x3u4:Lx/xbmw;
 
-.field private static final x3u4:[I
+.field public static final x3u4:[I
 
 .field private static final x3u4:[J
 
@@ -2540,7 +2540,7 @@
     return-void
 .end method
 
-.method private static x3u4(Lx/x7cd;)V
+.method public static x3u4(Lx/x7cd;)V
     .registers 10
 
     iget-byte v0, p0, Lx/x7cd;->x5p9:B
@@ -3136,7 +3136,7 @@
     return-wide v0
 .end method
 
-.method private static xvkd()V
+.method public static xvkd()V
     .registers 7
 
     invoke-static {}, Lx/x15f;->x3u4()Lx/x15f;

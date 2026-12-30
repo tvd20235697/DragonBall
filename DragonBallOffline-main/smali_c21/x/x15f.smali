@@ -7,11 +7,11 @@
 
 
 # instance fields
-.field private x004:Z
+.field public x004:Z
 
 .field private x3u4:B
 
-.field private x3u4:I
+.field public x3u4:I
 
 .field private x3u4:J
 
@@ -176,7 +176,7 @@
 
     move-result-wide v0
 
-    const-wide/16 v2, 0x1388
+    const-wide/16 v2, 0x5dc
 
     add-long/2addr v0, v2
 
@@ -454,12 +454,6 @@
     iget-boolean v0, p0, Lx/x15f;->xvkd:Z
 
     if-eqz v0, :cond_18
-
-    invoke-static {}, Lx/x6uu;->xvkd()Z
-
-    move-result v0
-
-    if-nez v0, :cond_18
 
     iget-object v0, p0, Lx/x15f;->x3u4:Lx/x7cd;
 
@@ -1112,7 +1106,7 @@
 
     iget-boolean v0, p0, Lx/x15f;->xvkd:Z
 
-    const-wide/16 v1, 0x1388
+    const-wide/16 v1, 0x5dc
 
     const/4 v3, 0x1
 

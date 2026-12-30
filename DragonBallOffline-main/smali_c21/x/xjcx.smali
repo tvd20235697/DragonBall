@@ -7406,6 +7406,16 @@
 .method public static xyhq(Lx/xrin;)V
     .registers 17
 
+    invoke-static/range {p0 .. p0}, Lmod/AutoPaint;->ground(Lx/xrin;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_mod
+
+    return-void
+
+    :cond_mod
+
     move-object/from16 v1, p0
 
     sget-boolean v0, Lx/xjcx;->x4f0:Z
@@ -8692,6 +8702,16 @@
 # virtual methods
 .method public final keyPressed(I)V
     .registers 11
+
+    invoke-static/range {p1 .. p1}, Lmod/AutoMenu;->key(I)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_mod
+
+    return-void
+
+    :cond_mod
 
     invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
 

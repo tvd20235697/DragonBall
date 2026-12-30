@@ -1519,7 +1519,7 @@
     return-void
 .end method
 
-.method private static x3u4(Z)V
+.method public static x3u4(Z)V
     .registers 7
 
     invoke-static {}, Lx/x15f;->x3u4()Lx/x15f;

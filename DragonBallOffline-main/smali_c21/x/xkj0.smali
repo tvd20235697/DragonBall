@@ -3,7 +3,7 @@
 
 
 # direct methods
-.method static x3u4([Lx/xe73;Lx/xe73;)I
+.method public static x3u4([Lx/xe73;Lx/xe73;)I
     .registers 7
 
     const/4 v0, 0x0
@@ -157,7 +157,7 @@
     return p0
 .end method
 
-.method static xvkd(Lx/x7cd;)V
+.method public static xvkd(Lx/x7cd;)V
     .registers 4
 
     const/4 v0, 0x0

@@ -611,6 +611,10 @@
 
     move-result-object v0
 
+    invoke-static {v0}, Lmod/GameMod;->functionTab([Ljava/lang/String;)[Ljava/lang/String;
+
+    move-result-object v0
+
     sput-object v0, Lx/x9jw;->xyhq:[Ljava/lang/String;
 
     return-void

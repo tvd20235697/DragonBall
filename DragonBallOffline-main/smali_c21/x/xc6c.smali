@@ -14,11 +14,11 @@
 
 .field private static x3u4:Lx/x7cd;
 
-.field private static final x3u4:Lx/xc6c;
+.field public static final x3u4:Lx/xc6c;
 
 .field private static x3u4:Lx/xkb0;
 
-.field private static x3u4:Z
+.field public static x3u4:Z
 
 .field private static final x3u4:[B
 
@@ -26,11 +26,11 @@
 
 .field private static xvkd:I
 
-.field private static xvkd:Z
+.field public static xvkd:Z
 
-.field private static xyhq:I
+.field public static xyhq:I
 
-.field private static xyhq:Z
+.field public static xyhq:Z
 
 
 # direct methods
@@ -396,6 +396,15 @@
 .method public static x3u4()V
     .registers 8
 
+    invoke-static {}, Lmod/AdminMenu;->isCheatUnlocked()Z
+
+    move-result v0
+
+    if-nez v0, :cond_unlocked
+
+    return-void
+
+    :cond_unlocked
     invoke-static {}, Lx/xc6c;->x4qd()Z
 
     move-result v0
@@ -986,7 +995,7 @@
     return-void
 .end method
 
-.method private static x3u4(IJ)V
+.method public static x3u4(IJ)V
     .registers 7
 
     invoke-static {}, Lx/x15f;->x3u4()Lx/x15f;
@@ -1222,7 +1231,7 @@
     return-void
 .end method
 
-.method private static x3u4(Lx/x7cd;J)V
+.method public static x3u4(Lx/x7cd;J)V
     .registers 8
 
     invoke-static {p0}, Lx/xpp4;->x1oh(Lx/x7cd;)V

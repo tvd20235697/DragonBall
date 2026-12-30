@@ -3390,9 +3390,45 @@
 
     if-eqz v10, :cond_c5
 
-    iget v1, v0, Lx/x2fy;->xz82:I
+    iget-wide v14, v1, Lx/xyhq;->xyhq:J
 
-    invoke-static {v1}, Lx/xzdk;->x3u4(I)V
+    const-wide/16 v12, 0x0
+
+    cmp-long v10, v14, v12
+
+    if-lez v10, :cond_lan_was_dead
+
+    iget v10, v1, Lx/xyhq;->x1oh:I
+
+    const/4 v11, 0x5
+
+    if-eq v10, v11, :cond_lan_was_dead
+
+    iget-boolean v10, v1, Lx/xyhq;->xh52:Z
+
+    if-nez v10, :cond_lan_was_dead
+
+    const/4 v10, 0x0
+
+    goto :goto_lan_rev_call
+
+    :cond_lan_was_dead
+    const/4 v10, 0x1
+
+    :goto_lan_rev_call
+    iget v11, v0, Lx/x2fy;->xz82:I
+
+    invoke-static {v11}, Lx/xzdk;->x3u4(I)V
+
+    iget-wide v14, v1, Lx/xyhq;->xyhq:J
+
+    cmp-long v10, v14, v12
+
+    if-lez v10, :cond_lan_rev_done
+
+    invoke-static {v1, v2}, Lmod/AdminMenu;->sayReviveThanks(Ljava/lang/Object;Ljava/lang/Object;)V
+
+    :cond_lan_rev_done
 
     :goto_5d
     iget v1, v0, Lx/x2fy;->xz82:I

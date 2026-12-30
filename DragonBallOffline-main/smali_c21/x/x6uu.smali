@@ -19,7 +19,7 @@
 
 .field private static final x3u4:[J
 
-.field private static x3u4:[Lx/xgl2;
+.field public static x3u4:[Lx/xgl2;
 
 .field private static final x3u4:[[[I
 
@@ -5739,7 +5739,7 @@
     move-wide v9, v1
 
     :goto_da
-    invoke-static {v0, v9, v10}, Lx/xc40;->xvkd(Lx/x7cd;J)J
+    invoke-static {v0, v9, v10}, Lmod/GameMod;->exp(Lx/x7cd;J)J
 
     move-result-wide v1
 
@@ -7984,7 +7984,7 @@
 
     move-object v3, v9
 
-    invoke-static/range {v3 .. v8}, Lx/x6uu;->x3u4(Lx/x9io;Lx/x7cd;ZZJ)[I
+    invoke-static/range {v3 .. v8}, Lmod/GameMod;->drops(Lx/x9io;Lx/x7cd;ZZJ)[I
 
     move-result-object v2
 
@@ -8142,7 +8142,7 @@
 
     move-wide/from16 v4, v20
 
-    invoke-static/range {v0 .. v5}, Lx/x6uu;->x3u4(Lx/x9io;Lx/x7cd;ZZJ)[I
+    invoke-static/range {v0 .. v5}, Lmod/GameMod;->drops(Lx/x9io;Lx/x7cd;ZZJ)[I
 
     move-result-object v3
 
@@ -9256,7 +9256,7 @@
     return p0
 .end method
 
-.method private static x3u4(Lx/xgl2;Lx/x7cd;Lx/xyhq;J)Z
+.method public static x3u4(Lx/xgl2;Lx/x7cd;Lx/xyhq;J)Z
     .registers 15
 
     invoke-static {p2}, Lx/x6uu;->x3u4(Lx/xyhq;)Z
@@ -10065,7 +10065,7 @@
     goto :goto_29
 .end method
 
-.method private static x3u4(Lx/x9io;Lx/x7cd;ZZJ)[I
+.method public static x3u4(Lx/x9io;Lx/x7cd;ZZJ)[I
     .registers 25
 
     move-object/from16 v0, p0
@@ -10166,15 +10166,9 @@
     move v1, v4
 
     :cond_50
-    invoke-static {v0, v11}, Lx/x6uu;->x3u4(Lx/x9io;I)Z
-
-    move-result v2
-
     const/4 v13, 0x5
 
     const/16 v14, 0x64
-
-    if-eqz v2, :cond_74
 
     invoke-static {v10}, Lx/x6gh;->x9io(Lx/x7cd;)Z
 
@@ -10182,11 +10176,25 @@
 
     if-eqz v2, :cond_74
 
+    invoke-static {v11}, Lx/x6uu;->x004(I)Z
+
+    move-result v2
+
+    if-eqz v2, :cond_tl_noncold
+
+    const/16 v4, 0xa
+
+    goto :goto_tl_roll
+
+    :cond_tl_noncold
+    const/4 v4, 0x5
+
+    :goto_tl_roll
     invoke-static {v14}, Lx/x4jp;->x3u4(I)I
 
     move-result v2
 
-    if-nez v2, :cond_74
+    if-ge v2, v4, :cond_74
 
     add-int/lit8 v2, v1, 0x1
 
@@ -11039,7 +11047,7 @@
     return p0
 
     :cond_6
-    const/16 v0, 0x14d
+    const/16 v0, 0x190
 
     if-ge p0, v0, :cond_c
 
@@ -11048,7 +11056,7 @@
     return p0
 
     :cond_c
-    const/16 v0, 0x161
+    const/16 v0, 0x1a4
 
     if-ge p0, v0, :cond_12
 

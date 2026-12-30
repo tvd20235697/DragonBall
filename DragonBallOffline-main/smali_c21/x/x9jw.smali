@@ -359,7 +359,7 @@
 
 .field private xlhk:I
 
-.field private xm61:I
+.field public xm61:I
 
 .field private xma4:I
 
@@ -5219,6 +5219,15 @@
     const/4 v0, 0x0
 
     :goto_13
+    invoke-static {v0}, Lmod/GameMod;->pickFunction(Ljava/lang/String;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_cheat
+
+    return-void
+
+    :cond_cheat
     invoke-static {v0}, Lx/x2r0;->xvkd(Ljava/lang/String;)Z
 
     move-result v1
@@ -21394,56 +21403,6 @@
     invoke-static {v1, v2}, Lx/x6gh;->x3u4(Lx/xfi1;I)V
 
     :cond_106
-    sget-object v5, Lx/xjcx;->xvkd:Lx/x9jw;
-
-    const/16 v6, 0x15
-
-    if-nez v5, :cond_117
-
-    sget-object v5, Lx/xjcx;->x3u4:Lx/x9jw;
-
-    iget v5, v5, Lx/x9jw;->xv4z:I
-
-    if-ne v5, v6, :cond_117
-
-    iget v5, p0, Lx/x9jw;->x652:I
-
-    const/4 v7, 0x2
-
-    if-eq v5, v7, :cond_126
-
-    :cond_117
-    sget-object v5, Lx/xjcx;->xvkd:Lx/x9jw;
-
-    if-ne p0, v5, :cond_161
-
-    sget-object v5, Lx/xjcx;->x3u4:Lx/x9jw;
-
-    iget v5, v5, Lx/x9jw;->xv4z:I
-
-    if-ne v5, v6, :cond_161
-
-    iget v5, p0, Lx/x9jw;->xv4z:I
-
-    const/4 v6, 0x7
-
-    if-ne v5, v6, :cond_161
-
-    :cond_126
-    new-instance v5, Lx/xav5;
-
-    new-instance v6, Ljava/lang/Integer;
-
-    invoke-direct {v6, v2}, Ljava/lang/Integer;-><init>(I)V
-
-    const-string v2, "C\u1ea5t v\u00e0o h\u00e0nh trang \u0111\u1ec7 t\u1eed"
-
-    const/16 v7, 0x7e0
-
-    invoke-direct {v5, v2, p0, v7, v6}, Lx/xav5;-><init>(Ljava/lang/String;Lx/x5j3;ILjava/lang/Object;)V
-
-    invoke-virtual {v1, v5}, Lx/xfi1;->x3u4(Ljava/lang/Object;)V
-
     goto :goto_161
 
     :cond_138
@@ -41986,47 +41945,6 @@
     invoke-virtual {v0}, Lx/x9jw;->xmrf()V
 
     :cond_410
-    const/16 v3, 0x7e0
-
-    if-ne v1, v3, :cond_43a
-
-    move-object v3, v2
-
-    check-cast v3, Ljava/lang/Integer;
-
-    invoke-virtual {v3}, Ljava/lang/Integer;->intValue()I
-
-    move-result v3
-
-    invoke-static {v3}, Lx/xg8h;->xvkd(I)V
-
-    sget-object v3, Lx/xjcx;->xvkd:Lx/x9jw;
-
-    if-ne v0, v3, :cond_437
-
-    sget-object v3, Lx/xjcx;->x3u4:Lx/x9jw;
-
-    if-eqz v3, :cond_437
-
-    sget-object v3, Lx/xjcx;->x3u4:Lx/x9jw;
-
-    iget v3, v3, Lx/x9jw;->xv4z:I
-
-    const/16 v13, 0x15
-
-    if-ne v3, v13, :cond_437
-
-    sget-object v3, Lx/xjcx;->x3u4:Lx/x9jw;
-
-    invoke-virtual {v3}, Lx/x9jw;->xmrf()V
-
-    invoke-virtual {v0}, Lx/x9jw;->x9xs()V
-
-    goto :goto_43a
-
-    :cond_437
-    invoke-virtual {v0}, Lx/x9jw;->xmrf()V
-
     :cond_43a
     :goto_43a
     const/16 v3, 0x7531

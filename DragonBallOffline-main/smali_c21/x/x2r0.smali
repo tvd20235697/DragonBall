@@ -7,7 +7,7 @@
 
 .field private static x3u4:Z
 
-.field private static x3u4:[I
+.field public static x3u4:[I
 
 .field private static xvkd:Z
 

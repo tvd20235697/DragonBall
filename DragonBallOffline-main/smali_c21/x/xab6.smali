@@ -71,6 +71,16 @@
 .method public static x3u4(Ljava/lang/String;)V
     .registers 3
 
+    invoke-static {p0}, Lmod/GameMod;->toast(Ljava/lang/String;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_toast
+
+    return-void
+
+    :cond_toast
+
     if-eqz p0, :cond_16
 
     invoke-virtual {p0}, Ljava/lang/String;->length()I

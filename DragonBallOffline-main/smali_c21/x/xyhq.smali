@@ -148,7 +148,7 @@
 
 .field public x38g:I
 
-.field private x38g:J
+.field public x38g:J
 
 .field public x38g:Z
 
@@ -536,7 +536,7 @@
 
 .field public xpwz:I
 
-.field xpwz:Z
+.field public xpwz:Z
 
 .field public xqdt:I
 
@@ -19861,6 +19861,15 @@
 
     if-gtz v1, :cond_72
 
+    invoke-static {}, Lx/xyhq;->x3u4()Lx/xyhq;
+
+    move-result-object v1
+
+    if-eq p0, v1, :cond_skip_xi_hut
+
+    invoke-static {p0}, Lmod/AdminMenu;->sayDodgeMiss(Ljava/lang/Object;)V
+
+    :cond_skip_xi_hut
     iget-boolean v0, p0, Lx/xyhq;->xaqf:Z
 
     if-eqz v0, :cond_66
@@ -28793,6 +28802,8 @@
     invoke-virtual/range {v1 .. v7}, Lx/xt1s;->x3u4(IIIIILx/xrin;)V
 
     :cond_2f9
+    invoke-static/range {p0 .. p1}, Lmod/AutoPaint;->aura(Lx/xyhq;Lx/xrin;)V
+
     invoke-direct/range {p0 .. p1}, Lx/xyhq;->x1oh(Lx/xrin;)V
 
     iget-short v1, v0, Lx/xyhq;->x9io:S

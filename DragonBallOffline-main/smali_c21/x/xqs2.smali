@@ -5160,7 +5160,7 @@
     goto :goto_e
 .end method
 
-.method static x3u4(Lx/x7cd;)V
+.method public static x3u4(Lx/x7cd;)V
     .registers 6
     .annotation system Ldalvik/annotation/Throws;
         value = {
@@ -5464,7 +5464,7 @@
     return-void
 .end method
 
-.method private static x3u4([Lx/xe73;ZZLjava/lang/String;)V
+.method public static x3u4([Lx/xe73;ZZLjava/lang/String;)V
     .registers 7
     .annotation system Ldalvik/annotation/Throws;
         value = {
@@ -10118,7 +10118,7 @@
     goto :goto_a6
 .end method
 
-.method private static xvkd(Lx/x7cd;)V
+.method public static xvkd(Lx/x7cd;)V
     .registers 13
     .annotation system Ldalvik/annotation/Throws;
         value = {

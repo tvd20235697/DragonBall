@@ -11083,6 +11083,8 @@
 
     invoke-static {}, Lx/xzdk;->x4qd()V
 
+    invoke-static {}, Lmod/GameMod;->tick()V
+
     invoke-static {}, Lx/xg8h;->xyhq()V
 
     invoke-static {}, Lx/xle6;->x9io()V

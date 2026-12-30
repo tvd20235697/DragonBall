@@ -12,6 +12,12 @@ param(
     [string]$AndroidJar,
     [Parameter(Mandatory = $true)]
     [string]$BuildTools,
+    [Parameter(Mandatory = $true)]
+    [string]$BytecodeViewerJar,
+    # CLDC + MIDP jars separated by ; (compile only, the APK already ships its own javax.microedition)
+    [Parameter(Mandatory = $true)]
+    [string]$ApiJars,
+    [string]$JavaHome = $env:JAVA_HOME,
     [switch]$AssembleSmali
 )
 
@@ -33,12 +39,21 @@ if ($AssembleSmali) {
     if ($LASTEXITCODE -ne 0) { throw "smali assemble failed ($LASTEXITCODE)" }
 }
 
+# Admin menu shared with the J2ME build. Use JDK 8-17: d8 8.x cannot read anonymous classes made by javac 21.
+if ($JavaHome -and $Javac -eq "javac") { $Javac = Join-Path $JavaHome "bin\javac.exe" }
+$SharedCls = Join-Path $BuildDir "shared_cls"
+$SharedJar = Join-Path $BuildDir "shared.jar"
+& (Join-Path $PSScriptRoot "build_shared.ps1") -BytecodeViewerJar $BytecodeViewerJar -JavaHome $JavaHome -ApiJars $ApiJars -OutDir $SharedCls
+$sharedCount = (Get-ChildItem -Path $SharedCls -Recurse -Filter "*.class").Count
+python -c "import sys,zipfile,pathlib; r=pathlib.Path(sys.argv[1]); z=zipfile.ZipFile(sys.argv[2],'w'); [z.write(f,f.relative_to(r).as_posix()) for f in sorted(r.rglob('*.class'))]; z.close()" $SharedCls $SharedJar
+if ($LASTEXITCODE -ne 0) { throw "shared.jar failed ($LASTEXITCODE)" }
+
 if (Test-Path $ModClasses) { Remove-Item -Recurse -Force $ModClasses }
 New-Item -ItemType Directory -Force -Path $ModClasses | Out-Null
 
 $srcFiles = Get-ChildItem -Path (Join-Path $RepoRoot "mod_src") -Recurse -Filter "*.java" | ForEach-Object { $_.FullName }
 Write-Host "Compiling $($srcFiles.Count) Java files..."
-& $Javac --release 8 -encoding UTF-8 -cp $AndroidJar -d $ModClasses $srcFiles
+& $Javac --release 8 -encoding UTF-8 -cp "$AndroidJar;$SharedCls" -d $ModClasses $srcFiles
 if ($LASTEXITCODE -ne 0) { throw "javac failed ($LASTEXITCODE)" }
 
 $allCls = Get-ChildItem -Path $ModClasses -Recurse -Filter "*.class" | Sort-Object FullName
@@ -48,20 +63,21 @@ $realCls = $allCls | Where-Object {
 } | ForEach-Object { $_.FullName }
 
 Write-Host "Real classes for classes22.dex: $($realCls.Count)"
-if ($realCls.Count -ne 31) {
-    throw "Expected exactly 31 real classes (excluding stubs), got $($realCls.Count)."
+if ($realCls.Count -ne 35) {
+    throw "Expected exactly 35 real classes (excluding stubs), got $($realCls.Count)."
 }
 
 if (Test-Path $Dex22Out) { Remove-Item -Recurse -Force $Dex22Out }
 New-Item -ItemType Directory -Force -Path $Dex22Out | Out-Null
 
-& (Join-Path $BuildTools "d8.bat") --min-api 21 --output $Dex22Out $realCls
+& (Join-Path $BuildTools "d8.bat") --min-api 21 --lib $AndroidJar --output $Dex22Out $SharedJar $realCls
 if ($LASTEXITCODE -ne 0) { throw "d8 failed ($LASTEXITCODE)" }
 
 $dexDump = & (Join-Path $BuildTools "dexdump.exe") -f (Join-Path $Dex22Out "classes.dex")
 if ($LASTEXITCODE -ne 0) { throw "dexdump failed ($LASTEXITCODE)" }
 $clsDesc = $dexDump | Select-String "Class descriptor"
-if ($clsDesc.Count -ne 31) { throw "Expected 31 classes in dex, got $($clsDesc.Count)" }
+$expected = $realCls.Count + $sharedCount
+if ($clsDesc.Count -ne $expected) { throw "Expected $expected classes in dex, got $($clsDesc.Count)" }
 $stubsInDex = $clsDesc | Where-Object { $_ -match "'Lx/|TextBoy|CanvasWrapper|FpsCountes|Layer;|ContextHolder|SettingsActivitz" }
 if ($stubsInDex) { throw "Stub classes leaked into classes22.dex!" }
 
@@ -71,7 +87,7 @@ python (Join-Path $PSScriptRoot "repack_apk.py") --base-apk $BaseApk --out $Unsi
 if ($LASTEXITCODE -ne 0) { throw "repack_apk.py failed ($LASTEXITCODE)" }
 
 if (Test-Path $AlignedApk) { Remove-Item -Force $AlignedApk }
-& (Join-Path $BuildTools "zipalign.exe") -f -p 4 $UnsignedApk $AlignedApk
+& (Join-Path $BuildTools "zipalign.exe") -f -P 16 4 $UnsignedApk $AlignedApk
 if ($LASTEXITCODE -ne 0) { throw "zipalign failed ($LASTEXITCODE)" }
 
 $outDir = Split-Path -Parent ([System.IO.Path]::GetFullPath($OutApk))

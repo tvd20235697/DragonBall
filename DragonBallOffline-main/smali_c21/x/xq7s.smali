@@ -1724,6 +1724,118 @@
     return-void
 .end method
 
+.method public static x_dctt_boss(III)Z
+    .registers 14
+
+    invoke-static {}, Lx/x15f;->x3u4()Lx/x15f;
+
+    move-result-object v0
+
+    if-eqz v0, :cond_db_fail
+
+    iget-object v0, v0, Lx/x15f;->x3u4:Lx/x7cd;
+
+    if-nez v0, :cond_db_p_ok
+
+    goto :goto_db_fail
+
+    :cond_db_p_ok
+    invoke-static {}, Lx/xyhq;->x3u4()Lx/xyhq;
+
+    move-result-object v10
+
+    if-eqz v10, :cond_db_fail
+
+    iget-wide v1, v10, Lx/xyhq;->xyhq:J
+
+    const-wide/16 v3, 0x0
+
+    cmp-long v5, v1, v3
+
+    if-lez v5, :cond_db_fail
+
+    iget v1, v10, Lx/xyhq;->x1oh:I
+
+    const/4 v2, 0x5
+
+    if-eq v1, v2, :cond_db_fail
+
+    const/16 v2, 0xe
+
+    if-eq v1, v2, :cond_db_fail
+
+    invoke-static {}, Lx/x6uu;->xvkd()Z
+
+    move-result v1
+
+    if-nez v1, :cond_db_fail
+
+    sget v1, Lx/xq7s;->xz82:I
+
+    if-eqz v1, :cond_db_go
+
+    goto :goto_db_fail
+
+    :cond_db_go
+    sget v1, Lx/x2qg;->xz82:I
+
+    if-gez v1, :cond_db_map_ok
+
+    iget v1, v0, Lx/x7cd;->xvkd:I
+
+    :cond_db_map_ok
+    if-eq v1, p0, :cond_db_same
+
+    const/4 v2, 0x1
+
+    invoke-static {v0, p0, v2}, Lx/xq7s;->x3u4(Lx/x7cd;IZ)Z
+
+    move-result v0
+
+    if-nez v0, :cond_db_cross_ok
+
+    const/4 p0, 0x0
+
+    return p0
+
+    :cond_db_cross_ok
+    const/4 v0, 0x2
+
+    goto :goto_db_fire
+
+    :cond_db_same
+    const/4 v0, 0x1
+
+    :goto_db_fire
+    iget v2, v10, Lx/xyhq;->xvkd:I
+
+    iget v3, v10, Lx/xyhq;->xyhq:I
+
+    move v4, p0
+
+    move v5, p1
+
+    move v6, p2
+
+    const/4 v7, 0x0
+
+    const/4 v8, -0x1
+
+    const/4 v9, -0x1
+
+    invoke-static/range {v0 .. v10}, Lx/xq7s;->x3u4(IIIIIIIZIILx/xyhq;)V
+
+    const/4 p0, 0x1
+
+    return p0
+
+    :cond_db_fail
+    :goto_db_fail
+    const/4 p0, 0x0
+
+    return p0
+.end method
+
 .method public static x3u4()Z
     .registers 4
 

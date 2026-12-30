@@ -18,7 +18,7 @@
 
 .field private x4qd:I
 
-.field private xvkd:I
+.field public xvkd:I
 
 .field private xvkd:J
 

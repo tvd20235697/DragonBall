@@ -86,8 +86,24 @@ public final class SmartBotAI implements x5j3 {
         "thôi bỏ đi"
     };
 
+    private static final String[] AFK_IDLE_CHATS = {
+        "chà chà chán ghê",
+        "đứng đây hóng gió tí",
+        "có gì vui không ta",
+        "hôm nay yên ắng quá nhỉ",
+        "ai đi săn boss không",
+        "treo máy mệt ghê",
+        "đợi boss ra lâu quá",
+        "buồn ngủ quá đi mất",
+        "nay không biết rớt đồ gì ngon không",
+        "ngồi chill tí rồi cày tiếp",
+        "ủa giờ làm gì tiếp nhỉ",
+        "đói bụng quá, đi kiếm đậu ăn đã"
+    };
+
     private static final int MAX_BH = 24;
     private static final int MAX_ULT_CD = 32;
+    private static final int MAX_AFK_CHAT = 32;
 
     private static int lastMapId = -1;
     private static long lastNow = 0L;
@@ -123,6 +139,10 @@ public final class SmartBotAI implements x5j3 {
     private static final int[] ultBotIds = new int[MAX_ULT_CD];
     private static final long[] ultLastAt = new long[MAX_ULT_CD];
     private static int ultRingIdx = 0;
+
+    private static final int[] afkBotIds = new int[MAX_AFK_CHAT];
+    private static final long[] afkNextChatAt = new long[MAX_AFK_CHAT];
+    private static int afkChatTickCounter = 0;
 
     private SmartBotAI() {}
 
@@ -384,23 +404,80 @@ public final class SmartBotAI implements x5j3 {
         } catch (Throwable ignored) {}
     }
 
+    private static long sLastUltChatGlobalAt = 0L;
+    private static long sLastBossKsGlobalAt = 0L;
+    private static long sNextBossKsCooldownMs = 20000L;
+    private static long sLastBossVolleyAt = 0L;
+    private static long sNextBossVolleyCooldownMs = 22000L;
+    private static int[] ksBotIds = new int[MAX_ULT_CD];
+    private static long[] ksBotLastAt = new long[MAX_ULT_CD];
+    private static int ksRingIdx = 0;
+
+    public static boolean allowBossKsVolley() {
+        long now = System.currentTimeMillis();
+        if (now - sLastBossVolleyAt < sNextBossVolleyCooldownMs) {
+            return false;
+        }
+        if (RNG.nextInt(100) >= 50) {
+            return false;
+        }
+        sLastBossVolleyAt = now;
+        sNextBossVolleyCooldownMs = 20000L + RNG.nextInt(10000);
+        return true;
+    }
+
+    public static boolean allowBossKsUlt(int botId, int skillId) {
+        if (skillId != 10 && skillId != 11 && skillId != 14) {
+            return true;
+        }
+        long now = System.currentTimeMillis();
+        if (now - sLastBossKsGlobalAt < sNextBossKsCooldownMs) {
+            return false;
+        }
+        for (int i = 0; i < MAX_ULT_CD; i++) {
+            if (ksBotIds[i] == botId && now - ksBotLastAt[i] < 35000L) {
+                return false;
+            }
+        }
+        if (RNG.nextInt(100) >= 45) {
+            return false;
+        }
+        sLastBossKsGlobalAt = now;
+        sNextBossKsCooldownMs = 18000L + RNG.nextInt(7000);
+        for (int i = 0; i < MAX_ULT_CD; i++) {
+            if (ksBotIds[i] == botId) {
+                ksBotLastAt[i] = now;
+                return true;
+            }
+        }
+        ksBotIds[ksRingIdx] = botId;
+        ksBotLastAt[ksRingIdx] = now;
+        ksRingIdx = (ksRingIdx + 1) % MAX_ULT_CD;
+        return true;
+    }
+
     public static void onBotCastUlt(Object bot, Object aiState) {
         try {
             if (bot == null || aiState == null) return;
             if (XAccess.getBotRole(aiState) != 3) return;
             int botId = XAccess.getCharId(bot);
-            long now = lastNow;
+            long now = System.currentTimeMillis();
+            if (now - sLastUltChatGlobalAt < 15000L) return;
             for (int i = 0; i < MAX_ULT_CD; i++) {
                 if (ultBotIds[i] == botId) {
-                    if (now - ultLastAt[i] < 1200L) return;
+                    if (now - ultLastAt[i] < 25000L) return;
+                    if (RNG.nextInt(100) >= 50) return;
                     ultLastAt[i] = now;
+                    sLastUltChatGlobalAt = now;
                     chat(bot, pick(BOSS_ULT_CHATS));
                     return;
                 }
             }
+            if (RNG.nextInt(100) >= 50) return;
             ultBotIds[ultRingIdx] = botId;
             ultLastAt[ultRingIdx] = now;
             ultRingIdx = (ultRingIdx + 1) % MAX_ULT_CD;
+            sLastUltChatGlobalAt = now;
             chat(bot, pick(BOSS_ULT_CHATS));
         } catch (Throwable ignored) {}
     }
@@ -492,6 +569,69 @@ public final class SmartBotAI implements x5j3 {
         }
     }
 
+    private static void clearAfkChatState() {
+        afkChatTickCounter = 0;
+        for (int i = 0; i < MAX_AFK_CHAT; i++) {
+            afkBotIds[i] = 0;
+            afkNextChatAt[i] = 0L;
+        }
+    }
+
+    private static void tickAfkIdleChat(long now) {
+        try {
+            afkChatTickCounter++;
+            if (afkChatTickCounter % 15 != 0) return;
+            if (XAccess.getActiveDuel() != null) return;
+            if (XAccess.callIsLanBusy()) return;
+            Object player = XAccess.callGetMyChar();
+            Object listObj = XAccess.getMapChars();
+            if (!(listObj instanceof Vector)) return;
+            Vector chars = (Vector) listObj;
+            int n = chars.size();
+            for (int i = 0; i < n; i++) {
+                Object ch = chars.elementAt(i);
+                if (ch == null || ch == player) continue;
+                int id = XAccess.getCharId(ch);
+                if (id <= 0 || id == activeBotId) continue;
+                if (!isPlayerAlive(ch)) continue;
+                if (XAccess.getCharFlagVkd(ch)) continue;
+                Object stObj = XAccess.callGetBotState(id, false);
+                if (stObj == null) continue;
+                byte active = XAccess.getBotActive(stObj);
+                byte role = XAccess.getBotRole(stObj);
+                byte st = XAccess.getBotState(stObj);
+                if (active != 1 || role != 2 || st == 3) continue;
+
+                int slot = -1;
+                int free = -1;
+                int oldest = 0;
+                for (int j = 0; j < MAX_AFK_CHAT; j++) {
+                    if (afkBotIds[j] == id) {
+                        slot = j;
+                        break;
+                    }
+                    if (free < 0 && afkBotIds[j] <= 0) {
+                        free = j;
+                    }
+                    if (afkNextChatAt[j] < afkNextChatAt[oldest]) {
+                        oldest = j;
+                    }
+                }
+                if (slot < 0) {
+                    slot = free >= 0 ? free : oldest;
+                    afkBotIds[slot] = id;
+                    afkNextChatAt[slot] = now + 30000L + RNG.nextInt(90001);
+                    continue;
+                }
+                if (now >= afkNextChatAt[slot]) {
+                    chat(ch, pick(AFK_IDLE_CHATS));
+                    afkNextChatAt[slot] = now + 180000L;
+                    break;
+                }
+            }
+        } catch (Throwable ignored) {}
+    }
+
     public static void tick(int currentMapId, long now) {
         try {
             lastNow = now;
@@ -506,6 +646,7 @@ public final class SmartBotAI implements x5j3 {
                 pendingEndChatAt = 0L;
                 pendingEndChatCapsule = false;
                 clearBossHunterState();
+                clearAfkChatState();
                 resetToIdle(now, 60000L, 60000L, false);
                 return;
             }
@@ -532,6 +673,7 @@ public final class SmartBotAI implements x5j3 {
             }
 
             tickBossHunterCombat(currentMapId, now);
+            tickAfkIdleChat(now);
 
             Object player = XAccess.callGetMyChar();
             boolean blocked = isBusyForInvite() || !isPlayerAlive(player);

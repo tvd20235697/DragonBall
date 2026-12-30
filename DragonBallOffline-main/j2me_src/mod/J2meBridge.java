@@ -94,6 +94,7 @@ public final class J2meBridge {
     }
 
     public static void onGameTick() {
+        AdminMenu.ensureHost();
         tickCount++;
         if (tickCount >= 40 && (tickCount & 1) == 0) {
             AdminMenu.onTick();
