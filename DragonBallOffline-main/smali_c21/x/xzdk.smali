@@ -8680,11 +8680,8 @@
     return-void
 
     :cond_19
-    if-eqz p0, :cond_1d
-
     iput-boolean v0, v1, Lx/xyhq;->xfi1:Z
 
-    :cond_1d
     iput-boolean v0, v1, Lx/xyhq;->x5p9:Z
 
     iput v0, v1, Lx/xyhq;->xpwz:I
@@ -9833,6 +9830,8 @@
     iput-wide v1, p0, Lx/xyhq;->xyhq:J
 
     invoke-static {}, Lx/xzdk;->x1uf()V
+
+    invoke-static {p0}, Lmod/SeasonalEvent;->onKaiokenAttack(Lx/xyhq;)V
 
     :cond_57
     :goto_57

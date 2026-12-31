@@ -88,22 +88,68 @@ public final class SmartBotAI implements x5j3 {
 
     private static final String[] AFK_IDLE_CHATS = {
         "chà chà chán ghê",
-        "đứng đây hóng gió tí",
-        "có gì vui không ta",
-        "hôm nay yên ắng quá nhỉ",
-        "ai đi săn boss không",
-        "treo máy mệt ghê",
-        "đợi boss ra lâu quá",
-        "buồn ngủ quá đi mất",
-        "nay không biết rớt đồ gì ngon không",
-        "ngồi chill tí rồi cày tiếp",
-        "ủa giờ làm gì tiếp nhỉ",
-        "đói bụng quá, đi kiếm đậu ăn đã"
+        "đứng đây hóng gió tí, ai đi ngang thì vẫy tay nha",
+        "gió thổi nhẹ quá, tự nhiên thấy đời dịu lại hẳn",
+        "ngẩng lên nhìn mây trôi, quên mất định làm gì luôn",
+        "ủa mình đang đứng ở map nào vậy ta",
+        "đợi ai đó không hẹn mà lòng cứ mong",
+        "hôm nay trời đẹp lạ lùng, chỉ thiếu mỗi người đi săn chung",
+        "đứng yên một chỗ cũng là một loại tu luyện chứ bộ",
+        "tự hỏi hạt đậu thần kia có vị gì mà ăn hoài không ngán",
+        "nhớ hồi mới tạo acc, đánh con khủng long muốn xỉu",
+        "mây trôi về đâu, còn ta đứng đây chờ boss về",
+        "đôi khi chẳng muốn farm gì, chỉ muốn đứng nghe gió thôi",
+        "sống chậm lại tí, nhìn đời nó hiền hẳn ra",
+        "ủa nãy giờ mình đứng đây bao lâu rồi nhỉ",
+        "tính bay đi chơi mà chân nó bảo thôi đứng nghỉ tí",
+        "ai đi săn boss không, cho mình ké một slot với",
+        "có những ngày chỉ muốn làm một chiếc npc giữa bản đồ",
+        "đói bụng quá, kiếm hạt đậu ăn cho đỡ buồn miệng",
+        "trời cao đất rộng, mỗi tội túi đồ lúc nào cũng chật",
+        "nhìn người ta qua lại tấp nập, mình đứng chill như đại hiệp ẩn cư",
+        "đứng lâu quá sợ mọc rễ xuống nền đất luôn rồi",
+        "nay không biết rớt đồ gì ngon không ta",
+        "lặng im một chút cho tâm hồn nó hồi KI",
+        "tự nhiên thấy buồn ngủ quá trời quá đất",
+        "giấc mơ làm trùm vũ trụ hôm nay tạm gác lại ngủ trưa đã",
+        "hôm nay yên ắng quá nhỉ, chim bay qua còn nghe rõ tiếng cánh",
+        "đợi boss ra lâu tới mức thuộc luôn từng bụi cỏ ở đây",
+        "đứng nghĩ chuyện đời một tí rồi cày tiếp vậy",
+        "chào người lạ đi ngang nhé, chúc hôm nay rớt full đồ ngon",
+        "ngơ ngẩn nhìn trời đất, tự hỏi sao mình lại đẹp trai thế"
+    };
+
+    private static final String[] GRIND_CHATS = {
+        "cày mãi mà thanh kinh nghiệm nhích chậm quá",
+        "quái ở đây hôm nay ăn gì mà trâu thế không biết",
+        "ước gì đánh con này rớt liền món 7 sao",
+        "farm nãy giờ mỏi cả tay rồi nè",
+        "đệ tử ơi đánh phụ coi, đừng đứng nhìn nữa",
+        "rớt thức ăn đi làm ơn, đánh cả buổi chưa thấy đâu",
+        "cày sức mạnh lên tỉ thôi, cố lên nào",
+        "hôm nay nhân phẩm hơi xui, chưa thấy đồ ngon rơi",
+        "ai rảnh qua farm chung cho đỡ buồn đi",
+        "đánh hoài không chán, miễn sao đừng hết đậu thần",
+        "từng con quái một, đường lên đại gia không xa đâu",
+        "làm set kích hoạt mệt xỉu mà vẫn mê cày",
+        "quái mọc nhanh quá đánh không kịp thở luôn",
+        "nay cày thêm tí nữa rồi mới đi ngủ",
+        "bật nhạc lên farm quái đúng bài luôn",
+        "đồ cùi rớt đầy đất, món mình cần thì trốn mất tiêu",
+        "chăm chỉ cày cuốc rồi trời cũng thương thôi",
+        "sao nay đánh quái toàn thấy chí mạng thế này, sướng quá",
+        "luyện công chăm chỉ để tối nay còn đi săn boss",
+        "rớt sao pha lê đi nào, mình đang chờ lắm rồi",
+        "cố thêm trăm nghìn sức mạnh nữa thôi là nghỉ tay",
+        "tụi quái đông thế này gom lại đánh một lượt cho gọn",
+        "vừa đánh vừa ngắm cảnh, chill phết đấy chứ",
+        "chừng nào mới giàu như mấy ông top server đây ta",
+        "đánh xong đợt này qua map khác đổi gió thử"
     };
 
     private static final int MAX_BH = 24;
     private static final int MAX_ULT_CD = 32;
-    private static final int MAX_AFK_CHAT = 32;
+    private static final int MAX_AFK_CHAT = 64;
 
     private static int lastMapId = -1;
     private static long lastNow = 0L;
@@ -600,7 +646,7 @@ public final class SmartBotAI implements x5j3 {
                 byte active = XAccess.getBotActive(stObj);
                 byte role = XAccess.getBotRole(stObj);
                 byte st = XAccess.getBotState(stObj);
-                if (active != 1 || role != 2 || st == 3) continue;
+                if (active != 1 || (role != 1 && role != 2) || st == 3) continue;
 
                 int slot = -1;
                 int free = -1;
@@ -620,12 +666,12 @@ public final class SmartBotAI implements x5j3 {
                 if (slot < 0) {
                     slot = free >= 0 ? free : oldest;
                     afkBotIds[slot] = id;
-                    afkNextChatAt[slot] = now + 30000L + RNG.nextInt(90001);
+                    afkNextChatAt[slot] = now + 30000L + RNG.nextInt(170001);
                     continue;
                 }
                 if (now >= afkNextChatAt[slot]) {
-                    chat(ch, pick(AFK_IDLE_CHATS));
-                    afkNextChatAt[slot] = now + 180000L;
+                    chat(ch, pick(role == 1 ? GRIND_CHATS : AFK_IDLE_CHATS));
+                    afkNextChatAt[slot] = now + 30000L + RNG.nextInt(170001);
                     break;
                 }
             }

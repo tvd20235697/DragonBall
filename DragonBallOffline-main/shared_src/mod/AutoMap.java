@@ -92,7 +92,7 @@ final class AutoMap {
    /** Cùng điều kiện với cụm nút của game. */
    private static boolean shown() {
       xyhq me = xyhq.x3u4_xyhq();
-      return xjcx.x004_Z && !AutoSet.on[AutoSet.HIDE_NEXT] && AutoMenu.free() && me != null && me.x1oh_I != 14 && AutoMod.alive(me)
+      return xjcx.x004_Z && AutoMod.isQuickMapEnabled() && AutoMenu.free() && me != null && me.x1oh_I != 14 && AutoMod.alive(me)
          && me.x3u4_xmrf != null && me.x3u4_xmrf.x3u4_S != 0 && !x6uu.xvkd_Z();
    }
 

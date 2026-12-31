@@ -453,6 +453,20 @@
 
     :cond_56
     :try_start_56
+    invoke-static {v0, p0}, Lmod/BotBeggar;->handleTradeMessage(I[B)Z
+
+    move-result v2
+
+    if-eqz v2, :cond_bot_gd_next
+    :try_end_56_bot
+    .catchall {:try_start_56 .. :try_end_56_bot} :catchall_316
+
+    invoke-static {v0}, Lx/xpp4;->x3u4(I)V
+
+    return-void
+
+    :cond_bot_gd_next
+    :try_start_56_orig
     invoke-static {v0, p0}, Lx/xyha;->x3u4(I[B)Z
 
     move-result v2
@@ -461,7 +475,7 @@
 
     sget-object p0, Ljava/lang/System;->out:Ljava/io/PrintStream;
     :try_end_5e
-    .catchall {:try_start_56 .. :try_end_5e} :catchall_316
+    .catchall {:try_start_56_orig .. :try_end_5e} :catchall_316
 
     invoke-static {v0}, Lx/xpp4;->x3u4(I)V
 

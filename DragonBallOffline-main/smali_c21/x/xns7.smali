@@ -1,25 +1,25 @@
-.class final Lx/xns7;
+.class public final Lx/xns7;
 .super Ljava/lang/Object;
 
 
 # instance fields
-.field x004:I
+.field public x004:I
 
-.field x3u4:B
+.field public x3u4:B
 
-.field x3u4:I
+.field public x3u4:I
 
-.field x3u4:Ljava/lang/String;
+.field public x3u4:Ljava/lang/String;
 
-.field x3u4:Lx/xe73;
+.field public x3u4:Lx/xe73;
 
-.field x3u4:Z
+.field public x3u4:Z
 
-.field xvkd:I
+.field public xvkd:I
 
-.field xvkd:Z
+.field public xvkd:Z
 
-.field xyhq:I
+.field public xyhq:I
 
 
 # direct methods
@@ -31,7 +31,7 @@
     return-void
 .end method
 
-.method constructor <init>(Lx/xns7;)V
+.method public constructor <init>(Lx/xns7;)V
     .registers 2
 
     invoke-direct {p0}, Lx/xns7;-><init>()V

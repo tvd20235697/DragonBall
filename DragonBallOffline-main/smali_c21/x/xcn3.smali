@@ -1,4 +1,4 @@
-.class final Lx/xcn3;
+.class public final Lx/xcn3;
 .super Ljava/lang/Object;
 
 
@@ -28,7 +28,7 @@
 
 
 # virtual methods
-.method x3u4(I)I
+.method public x3u4(I)I
     .registers 7
 
     const/4 v0, 0x1

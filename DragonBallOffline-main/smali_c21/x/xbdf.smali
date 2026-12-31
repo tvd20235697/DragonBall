@@ -3689,6 +3689,13 @@
     :cond_2e
     iget-byte v2, v2, Lx/xkok;->x3u4:B
 
+    const/4 v3, 0x5
+
+    if-ne v2, v3, :cond_not_ct_lock
+
+    return v0
+
+    :cond_not_ct_lock
     const/16 v3, 0x1b
 
     if-ne v2, v3, :cond_3c

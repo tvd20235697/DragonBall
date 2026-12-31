@@ -14161,7 +14161,6 @@
 
     return p0
 .end method
-
 .method private static x9xs(Lx/x7cd;I)Z
     .registers 7
 
@@ -22542,4 +22541,77 @@
     const/4 p0, 0x0
 
     return p0
+.end method
+
+.method public static x_has_dophale(Lx/x7cd;)Z
+    .registers 10
+
+    const/4 v0, 0x0
+
+    if-nez p0, :cond_dpl_go
+
+    return v0
+
+    :cond_dpl_go
+    iget-object v1, p0, Lx/x7cd;->xyhq:[Lx/xe73;
+
+    if-nez v1, :cond_dpl_body
+
+    return v0
+
+    :cond_dpl_body
+    const/4 v2, 0x0
+
+    array-length v3, v1
+
+    :goto_dpl_item
+    if-lt v2, v3, :cond_dpl_chk
+
+    return v0
+
+    :cond_dpl_chk
+    aget-object v4, v1, v2
+
+    if-eqz v4, :cond_dpl_next
+
+    iget-object v5, v4, Lx/xe73;->x3u4:[I
+
+    if-eqz v5, :cond_dpl_next
+
+    iget v4, v4, Lx/xe73;->x4qd:I
+
+    array-length v6, v5
+
+    if-le v4, v6, :cond_dpl_len
+
+    move v4, v6
+
+    :cond_dpl_len
+    const/4 v6, 0x0
+
+    :goto_dpl_opt
+    if-lt v6, v4, :cond_dpl_cmp
+
+    goto :cond_dpl_next
+
+    :cond_dpl_cmp
+    aget v7, v5, v6
+
+    const/16 v8, 0x6e
+
+    if-ne v7, v8, :cond_dpl_onext
+
+    const/4 v0, 0x1
+
+    return v0
+
+    :cond_dpl_onext
+    add-int/lit8 v6, v6, 0x1
+
+    goto :goto_dpl_opt
+
+    :cond_dpl_next
+    add-int/lit8 v2, v2, 0x1
+
+    goto :goto_dpl_item
 .end method

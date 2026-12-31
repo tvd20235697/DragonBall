@@ -1,12 +1,3 @@
-# DragonBallOffline
-
-> **Lưu ý:** Đây là bản **Ngọc Rồng Offline phi lợi nhuận**, được phát triển chỉ nhằm **mục đích giải trí**.
-
-Bản nâng cấp từ **Ngọc Rồng Offline 2.0.6 by Kkrot**, tích hợp sẵn **Auto-Update qua GitHub Releases**.
-
-- **Tải bản phát hành mới nhất:** https://github.com/duykhang020806/DragonBallOffline/releases
-- **Góp ý & báo lỗi tại:** https://ngoc-rong-offline.userjot.com
-
 ## Hướng dẫn mở Menu Cheat đầy đủ
 
 - Khi mới vào game, menu cheat mặc định ở **chế độ an toàn** (chỉ gồm `Tốc độ game`, `Boss`, `Mini Boss` và không thể dịch chuyển thẳng tới Boss).
@@ -19,6 +10,7 @@ Bản nâng cấp từ **Ngọc Rồng Offline 2.0.6 by Kkrot**, tích hợp s�
 - **Android (`.apk`):** Hỗ trợ Android 11–17, cài đè giữ nguyên dữ liệu save.
 - **J2ME (`.jar` / `.jad`):** Tương thích chuẩn CLDC 1.1 / MIDP 2.0 (giả lập J2ME trên điện thoại, PC, máy console).
 - **iOS (`.ipa`):** Hỗ trợ build IPA qua GitHub Actions hoặc công cụ build đi kèm trong repo.
+- **macOS (`.dmg`):** macOS 12 trở lên, Apple Silicon và Intel; build qua GitHub Actions hoặc `scripts/build_macos.sh`. Xem [docs/macos.md](docs/macos.md).
 
 ---
 

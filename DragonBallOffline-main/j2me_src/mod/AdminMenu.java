@@ -51,6 +51,7 @@ public final class AdminMenu {
         "Ở dơ",
         "Ăn trộm",
         "Sói Héc Quyn",
+        "Xinbatô",
         "Broly",
         "Virut",
         "Raiti",
@@ -66,6 +67,7 @@ public final class AdminMenu {
         {"ở dơ", "o do"},
         {"ăn trộm", "an trom"},
         {"sói hẹc quyn", "sói héc quyn", "soi hec quyn"},
+        {"xinbatô", "xinbato"},
         {"broly"},
         {"virut"},
         {"raiti"},
@@ -109,7 +111,7 @@ public final class AdminMenu {
     private static int osinBuffTick = 0;
 
     // NPC Ký gửi (xb73) - add level-2 buffs (1150-1153) + Bánh tét (752) & Bánh chưng (753)
-    private static final int[] KYGUI_BUFF_V2_IDS = {1150, 1151, 1152, 1153, 752, 753};
+    private static final int[] KYGUI_BUFF_V2_IDS = {1150, 1151, 1152, 1153};
     private static final int[] CAKE_ITEM_IDS = {752, 753};
     private static final int[] CAKE_ICON_IDS = {7079, 7080};
     private static final int[] CAKE_BONUS_PCT = {20, 30};
@@ -722,7 +724,10 @@ public final class AdminMenu {
                         if (botNameMap.size() >= 512) {
                             botNameMap.clear();
                         }
-                        target = BotNameGen.pickName(id, cur);
+                        target = BotWorld.nameOf(id);
+                        if (target == null) {
+                            target = BotNameGen.pickName(id, cur);
+                        }
                         if (target != null) {
                             botNameMap.put(key, target);
                         }
@@ -1420,7 +1425,7 @@ public final class AdminMenu {
 
     private static void syncLyTieuNuongNpc() {
         ltnTick++;
-        if (ltnTick % 30 != 0) return;
+        if (ltnTick % 10 != 0) return;
         if (false || false || false
                 || false || false) {
             return;
@@ -1468,6 +1473,34 @@ public final class AdminMenu {
                 XAccess.setMyCharGem(myChar, ng);
                 
             }
+        } catch (Throwable ignored) {}
+    }
+
+    public static void appendClanMsgMenu(xfi1 menuItems, Object clanMsgObj) {
+    }
+
+    public static void openToriBotMenuSafe() {
+    }
+
+    public static void openNoiBanhMenuSafe() {
+        try {
+            xvdb menu = XAccess.getMenu();
+            if (menu == null) return;
+            xfi1 items = new xfi1("noi_banh");
+            items.addElement(new xav5("Bánh chưng\n20 Tr vàng", ADMIN_LISTENER, 460, null));
+            items.addElement(new xav5("Bánh tét\n20 Tr vàng", ADMIN_LISTENER, 461, null));
+            items.addElement(new xav5("x5 Bánh chưng\n100 Tr vàng", ADMIN_LISTENER, 462, null));
+            items.addElement(new xav5("x5 Bánh tét\n100 Tr vàng", ADMIN_LISTENER, 463, null));
+            items.addElement(new xav5("Đóng", ADMIN_LISTENER, 99, null));
+            XAccess.setMenuShow(menu, false);
+            menu.x3u4(items);
+            showWarningPopup("|0|Nồi bánh Tết!\nBánh chưng (+30% HP/KI/SĐ 45p) & Bánh tét (+20% HP/KI/SĐ 45p)\nGiá: 20 Tr vàng / 1 cái.");
+        } catch (Throwable ignored) {}
+    }
+
+    public static void openLyTieuNuongMenuSafe() {
+        try {
+            openLyTieuNuongMenu();
         } catch (Throwable ignored) {}
     }
 
@@ -1614,6 +1647,10 @@ public final class AdminMenu {
     }
 
     static void openLtnChonAiDayMenu() throws Exception {
+        openLtnChonAiDayMenu("Chọn ai đây!\nĐặt 10 Tr vàng hoặc 10 ngọc để quay thưởng 50/50.\nThắng ăn gấp đôi, thua mất tiền cược!");
+    }
+
+    static void openLtnChonAiDayMenu(String msg) throws Exception {
         xvdb menu = XAccess.getMenu();
         if (menu == null) return;
         xfi1 items = new xfi1("ltn_cad");
@@ -1623,6 +1660,7 @@ public final class AdminMenu {
         items.addElement(new xav5("Đóng", ADMIN_LISTENER, 99, null));
         XAccess.setMenuShow(menu, false);
         menu.x3u4(items);
+        showWarningPopup(msg);
     }
 
     private static void playLtnChonAiDay(boolean isGem) throws Exception {
@@ -2079,7 +2117,7 @@ public final class AdminMenu {
     }
 
     private static boolean isAnyMiniBoss(String nameLower) {
-        if (nameLower != null && nameLower.indexOf("ssj broly") >= 0) return false;
+        if (nameLower != null && (nameLower.indexOf("ssj broly") >= 0 || nameLower.indexOf("super broly") >= 0)) return false;
         for (int i = 0; i < MINI_BOSS_MATCH.length; i++) {
             if (matchesMiniBoss(nameLower, i)) return true;
         }
@@ -2161,6 +2199,7 @@ public final class AdminMenu {
         if (s.indexOf("chilled") >= 0) return 100;
         if (s.indexOf("cumber") >= 0) return 110;
         if (s.startsWith("fide vàng")) return 120;
+        if (s.indexOf("super broly") >= 0) return 125;
         if (s.indexOf("ssj broly") >= 0) return 130;
         return 900;
     }
@@ -2178,6 +2217,7 @@ public final class AdminMenu {
         if (XAccess.getBFlagXss0(b)) return "xen_bo_hung";
         if (s.startsWith("fide đại ca")) return "fide đại ca";
         if (s.equals("cooler") || s.equals("cooler 2")) return "cooler";
+        if (s.indexOf("super broly") >= 0) return "super broly";
         if (s.indexOf("ssj broly") >= 0) return "ssj broly";
         if (s.equals("xên bọ hung") || s.equals("xên hoàn thiện") || s.equals("siêu xên hoàn thiện")) return "xen_bo_hung";
         if (s.startsWith("xên con")) return "xên con";
@@ -2443,8 +2483,8 @@ public final class AdminMenu {
                 } else if (miniIdx == ALL_MINI_BOSS) {
                     if (!isAnyMiniBoss(nameLower)) continue;
                     if (nameLower.indexOf("[test]") >= 0 || nameLower.indexOf("(test)") >= 0) continue;
-                    // Hide normal Broly, keep Super Broly
-                    if (nameLower.indexOf("broly") >= 0 && nameLower.indexOf("super broly") < 0) continue;
+                    // Hide Broly from Mini Boss (Super Broly is in Boss thế giới)
+                    if (nameLower.indexOf("broly") >= 0) continue;
                 } else {
                     if (isAnyMiniBoss(nameLower) || isExcludedWorldBoss(nameLower, tplId)) continue;
                 }
@@ -2898,15 +2938,8 @@ public final class AdminMenu {
                 return true;
             }
             SmartBotAI.onPlayerChat(s);
-            if (t.length() < 2 || t.length() > 5 || t.charAt(0) != 'm') return false;
-            for (int i = 1; i < t.length(); i++) {
-                char c = t.charAt(i);
-                if (c < '0' || c > '9') return false;
-            }
-            int mapId = Integer.parseInt(t.substring(1));
-            if (mapId < 0) return false;
-            pendingTpMapId = mapId;
-            return true;
+            ClanTroi.onPlayerChat(s);
+            return false;
         } catch (Throwable ignored) {
             return false;
         }

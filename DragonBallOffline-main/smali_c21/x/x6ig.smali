@@ -11,6 +11,10 @@
 
 .field private static x3u4:[Lx/xgxx;
 
+.field private static x_sub_mode:Z
+
+.field private static final x_sub_list:[Lx/x0e5;
+
 
 # direct methods
 .method static constructor <clinit>()V
@@ -18,89 +22,43 @@
 
     const/4 v0, 0x4
 
-    const/4 v2, 0x5
-
-    new-array v1, v2, [Lx/x0e5;
-
-    new-instance v2, Lx/x0e5;
-
-    const/4 v3, 0x5
-
-    new-array v4, v3, [Lx/xh2t;
-
-    const-string v5, "Ch\u00e0o m\u1eebng b\u1ea1n \u0111\u1ebfn v\u1edbi Ng\u1ecdc R\u1ed3ng Offline!"
-
-    invoke-static {v5}, Lx/x6ig;->x3u4(Ljava/lang/String;)Lx/xh2t;
-
-    move-result-object v5
+    new-array v1, v0, [Lx/x0e5;
 
     const/4 v6, 0x0
 
-    aput-object v5, v4, v6
-
-    const-string v5, "\u0110\u00e2y l\u00e0 b\u1ea3n game offline \u0111\u01b0\u1ee3c th\u1ef1c hi\u1ec7n v\u1edbi m\u1ee5c \u0111\u00edch gi\u1ea3i tr\u00ed, phi l\u1ee3i nhu\u1eadn; b\u1ea1n c\u00f3 th\u1ec3 tr\u1ea3i nghi\u1ec7m m\u00e0 kh\u00f4ng c\u1ea7n k\u1ebft n\u1ed1i m\u00e1y ch\u1ee7."
-
-    invoke-static {v5}, Lx/x6ig;->x3u4(Ljava/lang/String;)Lx/xh2t;
-
-    move-result-object v5
-
     const/4 v7, 0x1
-
-    aput-object v5, v4, v7
-
-    const-string v5, "Trong m\u1ee5c h\u01b0\u1edbng d\u1eabn, b\u1ea1n s\u1ebd t\u00ecm th\u1ea5y th\u00f4ng tin v\u1ec1 t\u00ednh n\u0103ng t\u1ef1 \u0111\u1ed9ng, h\u1ec7 th\u1ed1ng bot v\u00e0 skin."
-
-    invoke-static {v5}, Lx/x6ig;->x3u4(Ljava/lang/String;)Lx/xh2t;
-
-    move-result-object v5
 
     const/4 v8, 0x2
 
-    aput-object v5, v4, v8
-
-    const-string v5, "H\u00e3y ch\u1ecdn ch\u1ee7 \u0111\u1ec1 b\u1ea1n mu\u1ed1n t\u00ecm hi\u1ec3u, \u0111\u1ecdc k\u1ef9 t\u1eebng b\u01b0\u1edbc v\u00e0 ch\u00fac b\u1ea1n ch\u01a1i vui v\u1ebb!"
-
-    invoke-static {v5}, Lx/x6ig;->x3u4(Ljava/lang/String;)Lx/xh2t;
-
-    move-result-object v5
-
     const/4 v9, 0x3
 
-    aput-object v5, v4, v9
-
-    invoke-static {}, Lx/x6ig;->x3u4()Lx/xh2t;
-
-    move-result-object v5
-
-    aput-object v5, v4, v0
-
-    const-string v5, "Gi\u1edbi thi\u1ec7u"
-
-    invoke-direct {v2, v5, v6, v6, v4}, Lx/x0e5;-><init>(Ljava/lang/String;II[Lx/xh2t;)V
-
-    aput-object v2, v1, v6
+    const/4 v3, 0x5
 
     new-instance v2, Lx/x0e5;
 
-    const/16 v4, 0x8
+    const/16 v4, 0xb
 
     new-array v5, v4, [Lx/xh2t;
 
-    const-string v10, "B\u1ea3n offline n\u00e0y s\u1ebd kh\u00f4ng c\u00f3 c\u00e1c ch\u1ee9c n\u0103ng nh\u01b0 c\u00e1c b\u1ea3n mod wapvip m\u00e0 b\u1ea1n \u0111\u00e3 ch\u01a1i tr\u01b0\u1edbc \u0111\u00f3, nh\u01b0ng m\u00ecnh \u0111\u00e3 l\u00e0m v\u00e0i ch\u1ee9c n\u0103ng \u0111\u1ec3 b\u1ea1n c\u00f3 th\u1ec3 y\u00ean t\u00e2m c\u00e0y cu\u1ed1c."
+    new-instance v10, Lx/xh2t;
+
+    const/4 v11, -0x1
+
+    const-string v12, "1. Bot ng\u01b0\u1eddi ch\u01a1i tr\u00ean b\u1ea3n \u0111\u1ed3"
+
+    invoke-direct {v10, v7, v11, v12}, Lx/xh2t;-><init>(IILjava/lang/String;)V
+
+    aput-object v10, v5, v6
+
+    const-string v10, "Th\u1ebf gi\u1edbi c\u00f3 h\u00e0ng ch\u1ee5c bot mang t\u00ean, s\u1ee9c m\u1ea1nh v\u00e0 t\u00ednh c\u00e1ch ri\u00eang (l\u01b0u l\u1ea1i qua c\u00e1c l\u1ea7n m\u1edf game). Bot t\u1ef1 di chuy\u1ec3n, c\u00e0y qu\u00e1i, treo m\u00e1y, \u0111i ngang qua map v\u00e0 th\u1ec9nh tho\u1ea3ng tr\u00f2 chuy\u1ec7n vu v\u01a1 cho map sinh \u0111\u1ed9ng."
 
     invoke-static {v10}, Lx/x6ig;->x3u4(Ljava/lang/String;)Lx/xh2t;
 
     move-result-object v10
 
-    aput-object v10, v5, v6
-
-    invoke-static {}, Lx/x6ig;->x3u4()Lx/xh2t;
-
-    move-result-object v10
-
     aput-object v10, v5, v7
 
-    const-string v10, "Mua Item t\u1ef1 \u0111\u1ed9ng luy\u1ec7n t\u1eadp \u1edf NPC bunma, dende, apple \u0111\u1ec3 t\u1ef1 \u0111\u1ed9ng \u0111\u00e1nh, \u0111\u1ec3 \u0111\u00e1nh 1 lo\u1ea1i qu\u00e1i th\u00ec b\u1ea1n h\u00e3y b\u1eadt \u0110\u01a1n m\u1ee5c ti\u00eau."
+    const-string v10, "- 20% bot c\u00e0y qu\u00e1i / di chuy\u1ec3n c\u00f3 d\u1eaft \u0111\u1ec7 t\u1eed \u0111i c\u00f9ng v\u00e0 c\u00f9ng \u0111\u00e1nh qu\u00e1i (k\u1ec3 c\u1ea3 d\u1ea1ng h\u1ee3p th\u1ec3)."
 
     invoke-static {v10}, Lx/x6ig;->x3u4(Ljava/lang/String;)Lx/xh2t;
 
@@ -108,35 +66,29 @@
 
     aput-object v10, v5, v8
 
-    const-string v10, "T\u1ef1 \u0111\u1ed9ng luy\u1ec7n t\u1eadp"
-
-    const/16 v11, 0x209
-
-    invoke-static {v11, v10}, Lx/x6ig;->x3u4(ILjava/lang/String;)Lx/xh2t;
-
-    move-result-object v10
-
-    aput-object v10, v5, v9
-
-    const-string v10, "\u0110\u1ec3 t\u1ef1 \u0111\u1ed9ng nh\u1eb7t v\u1eadt ph\u1ea9m b\u1ea1n h\u00e3y mua b\u00f9a thu h\u00fat \u1edf NPC b\u00e0 h\u1ea1t m\u00edt, v\u1ecb tr\u00ed t\u1ea1i c\u00e1c map v\u00e1ch n\u00fai aru, moori, kakarot."
+    const-string v10, "- C\u00f3 th\u1ec3 ch\u1ec9nh m\u1ee9c \u0111\u1ed9 bot (T\u1eaft / V\u1eeba / Kh\u00f3) trong Menu Mod -> Ti\u1ec7n \u00edch -> T\u00f9y ch\u1ec9nh -> Bot nh\u01b0 ng\u01b0\u1eddi."
 
     invoke-static {v10}, Lx/x6ig;->x3u4(Ljava/lang/String;)Lx/xh2t;
 
     move-result-object v10
 
-    aput-object v10, v5, v0
+    aput-object v10, v5, v9
 
-    const/16 v10, 0xdb
-
-    const-string v12, "B\u00f9a thu h\u00fat"
-
-    invoke-static {v10, v12}, Lx/x6ig;->x3u4(ILjava/lang/String;)Lx/xh2t;
+    invoke-static {}, Lx/x6ig;->x3u4()Lx/xh2t;
 
     move-result-object v10
 
+    aput-object v10, v5, v0
+
+    new-instance v10, Lx/xh2t;
+
+    const-string v12, "2. \u0110\u1ed9i s\u0103n Boss & K\u00fd g\u1eedi"
+
+    invoke-direct {v10, v7, v11, v12}, Lx/xh2t;-><init>(IILjava/lang/String;)V
+
     aput-object v10, v5, v3
 
-    const-string v10, "\u0110\u1ec7 t\u1eed gi\u1ee5c \u0111\u1eadu th\u1ea7n qu\u00e1 nhi\u1ec1u? h\u00e3y b\u1ecf th\u1eadt nhi\u1ec1u \u0111\u1eadu th\u1ea7n v\u00e0o m\u1ee5c h\u00e0nh trang \u0111\u1ec7 t\u1eed v\u00e0 \u0111\u1ec7 t\u1eed s\u1ebd t\u1ef1 s\u1eed d\u1ee5ng \u0111\u1eadu."
+    const-string v10, "Khi Boss th\u1ebf gi\u1edbi xu\u1ea5t hi\u1ec7n (k\u1ec3 c\u1ea3 Super Broly, SSJ Broly, Baby, Cumber...), \u0111\u1ed9i bot s\u0103n boss s\u1ebd t\u1ef1 t\u1eadp h\u1ee3p \u0111\u00e1nh c\u00f9ng v\u00e0 t\u1ef1 quay l\u1ea1i map n\u1ebfu b\u1ecb h\u1ea1."
 
     invoke-static {v10}, Lx/x6ig;->x3u4(Ljava/lang/String;)Lx/xh2t;
 
@@ -146,7 +98,7 @@
 
     aput-object v10, v5, v12
 
-    const-string v10, "Ngo\u00e0i ra c\u00f2n v\u00e0i ch\u1ee9c n\u0103ng \u0111\u1ec3 b\u1ea1n t\u1ef1 kh\u00e1m ph\u00e1."
+    const-string v10, "Khi b\u1ea1n k\u00fd g\u1eedi v\u1eadt ph\u1ea9m t\u1ea1i c\u1eeda h\u00e0ng, bot c\u0169ng s\u1ebd t\u1ef1 \u0111\u1ed9ng t\u00ecm mua nh\u01b0 ng\u01b0\u1eddi ch\u01a1i th\u1eadt."
 
     invoke-static {v10}, Lx/x6ig;->x3u4(Ljava/lang/String;)Lx/xh2t;
 
@@ -156,17 +108,45 @@
 
     aput-object v10, v5, v13
 
-    const-string v10, "Auto?"
+    invoke-static {}, Lx/x6ig;->x3u4()Lx/xh2t;
 
-    invoke-direct {v2, v10, v7, v11, v5}, Lx/x0e5;-><init>(Ljava/lang/String;II[Lx/xh2t;)V
+    move-result-object v10
 
-    aput-object v2, v1, v7
+    const/16 v4, 0x8
+
+    aput-object v10, v5, v4
+
+    new-instance v10, Lx/xh2t;
+
+    const-string v4, "3. Bot bang h\u1ed9i"
+
+    invoke-direct {v10, v7, v11, v4}, Lx/xh2t;-><init>(IILjava/lang/String;)V
+
+    const/16 v4, 0x9
+
+    aput-object v10, v5, v4
+
+    const-string v10, "M\u1eddi bot v\u00e0o bang h\u1ed9i, xem ch\u1ec9 s\u1ed1, c\u1ed9ng \u0111i\u1ec3m s\u1ee9c m\u1ea1nh v\u00e0 tri\u1ec7u t\u1eadp t\u1ed1i \u0111a 3 bot \u0111i c\u00f9ng (Menu -> Bang h\u1ed9i -> Th\u00e0nh vi\u00ean). \u1ea4n Chat bang \u0111\u1ec3 ra l\u1ec7nh ho\u1eb7c t\u1eaft T\u1ef1 \u0111\u1ed9ng r\u1ed3i ch\u1ea1m bi\u1ec3u t\u01b0\u1ee3ng bot \u0111\u1ec3 t\u1ef1 tay \u0111i\u1ec1u khi\u1ec3n."
+
+    invoke-static {v10}, Lx/x6ig;->x3u4(Ljava/lang/String;)Lx/xh2t;
+
+    move-result-object v10
+
+    const/16 v4, 0xa
+
+    aput-object v10, v5, v4
+
+    const-string v10, "H\u1ec7 th\u1ed1ng bot"
+
+    invoke-direct {v2, v10, v6, v6, v5}, Lx/x0e5;-><init>(Ljava/lang/String;II[Lx/xh2t;)V
+
+    aput-object v2, v1, v6
 
     new-instance v2, Lx/x0e5;
 
     new-array v5, v9, [Lx/xh2t;
 
-    const-string v10, "B\u1ea1n c\u00f3 th\u1ec3 m\u1eddi c\u00e1c bot v\u00e0o bang h\u1ed9i c\u1ee7a b\u1ea1n, m\u1ed7i bot c\u00f3 \u0111i\u1ec3m m\u1ea1nh v\u00e0 y\u1ebfu ri\u00eang, b\u1ea1n xem x\u00e9t ch\u1ecdn bot n\u00e0o c\u00f3 ch\u1ec9 s\u1ed1 t\u1ed1t \u0111\u1ec3 m\u1eddi nh\u00e9, b\u1ea1n c\u00f2n c\u00f3 th\u1ec3 c\u1ed9ng \u0111i\u1ec3m ch\u1ec9 s\u1ed1 cho n\u00f3 \u0111\u1ec3 bot \u0111\u01b0\u1ee3c m\u1ea1nh h\u01a1n."
+    const-string v10, "H\u00e3y chat \"xacnhancheat\" \u0111\u1ec3 b\u1eadt \u0111\u01b0\u1ee3c menu mod nh\u00e9."
 
     invoke-static {v10}, Lx/x6ig;->x3u4(Ljava/lang/String;)Lx/xh2t;
 
@@ -174,7 +154,7 @@
 
     aput-object v10, v5, v6
 
-    const-string v10, "Tri\u1ec7u t\u1eadp bot b\u1eb1ng c\u00e1ch m\u1edf menu, m\u1ee5c bang h\u1ed9i, \u1ea5n th\u00e0nh vi\u00ean v\u00e0 ch\u1ecdn bot mu\u1ed1n tri\u1ec7u t\u1eadp. Ra l\u1ec7nh cho bot b\u1eb1ng c\u00e1ch \u1ea5n chat bang v\u00e0 ch\u1ecdn l\u1ec7nh."
+    const-string v10, "Cheat ch\u00e1n r\u1ed3i mu\u1ed1n t\u1eaft kh\u00f4ng cheat n\u1eefa, kh\u00f3a l\u1ea1i th\u00ec v\u1ec1 g\u1eb7p NPC \u1edf nh\u00e0 ch\u1ecdn T\u1eaft cheat."
 
     invoke-static {v10}, Lx/x6ig;->x3u4(Ljava/lang/String;)Lx/xh2t;
 
@@ -182,7 +162,7 @@
 
     aput-object v10, v5, v7
 
-    const-string v10, "Khi \u1ea5n chat bang b\u1ea1n s\u1ebd th\u1ea5y ch\u1ee9c n\u0103ng t\u1ef1 \u0111\u1ed9ng, khi t\u1eaft t\u1ef1 \u0111\u1ed9ng th\u00ec bot ch\u1ec9 \u0111\u01b0\u1ee3c d\u00f9ng skill \u0111\u1ea5m v\u00e0 ch\u01b0\u1edfng, b\u1ea1n c\u00f3 th\u1ec3 \u1ea5n v\u00e0o bi\u1ec3u t\u01b0\u1ee3ng bot \u1edf m\u00e0n h\u00ecnh v\u00e0 t\u1ef1 tay \u0111i\u1ec1u khi\u1ec3n con bot b\u1ea1n mu\u1ed1n."
+    const-string v10, "Sau khi b\u1eadt, b\u1ea1n c\u0169ng c\u00f3 th\u1ec3 m\u1edf nhanh \u1edf tab Ch\u1ee9c n\u0103ng -> Menu cheat."
 
     invoke-static {v10}, Lx/x6ig;->x3u4(Ljava/lang/String;)Lx/xh2t;
 
@@ -190,13 +170,25 @@
 
     aput-object v10, v5, v8
 
-    const-string v10, "H\u1ec7 th\u1ed1ng bot"
+    const-string v10, "Menu Mod?"
+
+    invoke-direct {v2, v10, v6, v6, v5}, Lx/x0e5;-><init>(Ljava/lang/String;II[Lx/xh2t;)V
+
+    aput-object v2, v1, v7
+
+    new-instance v2, Lx/x0e5;
+
+    new-array v5, v6, [Lx/xh2t;
+
+    const-string v10, "C\u01a1 ch\u1ebf game"
 
     invoke-direct {v2, v10, v6, v6, v5}, Lx/x0e5;-><init>(Ljava/lang/String;II[Lx/xh2t;)V
 
     aput-object v2, v1, v8
 
     new-instance v2, Lx/x0e5;
+
+    const/16 v4, 0x8
 
     const/16 v5, 0x12
 
@@ -366,31 +358,39 @@
 
     aput-object v2, v1, v9
 
+    sput-object v1, Lx/x6ig;->x3u4:[Lx/x0e5;
+
+    const/4 v0, 0x1
+
+    new-array v1, v0, [Lx/x0e5;
+
     new-instance v2, Lx/x0e5;
 
-    const/4 v3, 0x3
+    const/4 v0, 0x6
 
-    new-array v5, v3, [Lx/xh2t;
+    new-array v5, v0, [Lx/xh2t;
 
-    const-string v0, "H\u00e3y chat \"xacnhancheat\" \u0111\u1ec3 b\u1eadt \u0111\u01b0\u1ee3c menu mod nh\u00e9."
-
-    invoke-static {v0}, Lx/x6ig;->x3u4(Ljava/lang/String;)Lx/xh2t;
-
-    move-result-object v0
-
-    aput-object v0, v5, v6
-
-    const-string v0, "Cheat ch\u00e1n r\u1ed3i mu\u1ed1n t\u1eaft kh\u00f4ng cheat n\u1eefa, kh\u00f3a l\u1ea1i th\u00ec v\u1ec1 g\u1eb7p NPC \u1edf nh\u00e0 ch\u1ecdn T\u1eaft cheat."
-
-    invoke-static {v0}, Lx/x6ig;->x3u4(Ljava/lang/String;)Lx/xh2t;
-
-    move-result-object v0
+    new-instance v0, Lx/xh2t;
 
     const/4 v3, 0x1
 
+    const/4 v4, -0x1
+
+    const-string v7, "Ng\u1ecdc xanh"
+
+    invoke-direct {v0, v3, v4, v7}, Lx/xh2t;-><init>(IILjava/lang/String;)V
+
+    aput-object v0, v5, v6
+
+    const-string v0, "+ \u0110i DHVT \u0111\u0103ng k\u00fd gi\u1ea3i ngo\u1ea1i h\u1ea1ng, win 1 v\u00f2ng + 50 ng\u1ecdc, v\u00f4 \u0111\u1ecbch +500 ng\u1ecdc."
+
+    invoke-static {v0}, Lx/x6ig;->x3u4(Ljava/lang/String;)Lx/xh2t;
+
+    move-result-object v0
+
     aput-object v0, v5, v3
 
-    const-string v0, "Sau khi b\u1eadt, b\u1ea1n c\u0169ng c\u00f3 th\u1ec3 m\u1edf nhanh \u1edf tab Ch\u1ee9c n\u0103ng -> Menu cheat."
+    const-string v0, "+ S\u0103n \u0103n tr\u1ed9m s\u1ebd r\u01a1i c\u01a1n m\u01b0a ng\u1ecdc xanh (gi\u1ed1ng sk s\u0103n \u0103n tr\u1ed9m 2017)"
 
     invoke-static {v0}, Lx/x6ig;->x3u4(Ljava/lang/String;)Lx/xh2t;
 
@@ -400,15 +400,45 @@
 
     aput-object v0, v5, v3
 
-    const-string v0, "Menu Mod?"
+    const-string v0, "+ S\u0103n ti\u1ec3u \u0111\u1ed9i Bojack tr\u00e1i \u0111\u1ea5t v\u00e0 ti\u1ec3u \u0111\u1ed9i s\u00e1t th\u1ee7 Namek"
+
+    invoke-static {v0}, Lx/x6ig;->x3u4(Ljava/lang/String;)Lx/xh2t;
+
+    move-result-object v0
+
+    const/4 v3, 0x3
+
+    aput-object v0, v5, v3
+
+    const-string v0, "+ L\u00e0m nhi\u1ec7m v\u1ee5 h\u00e0ng ng\u00e0y t\u1ea1i B\u00f2 M\u1ed9ng (d\u1ec5 10, bth 20, kh\u00f3 30)"
+
+    invoke-static {v0}, Lx/x6ig;->x3u4(Ljava/lang/String;)Lx/xh2t;
+
+    move-result-object v0
+
+    const/4 v3, 0x4
+
+    aput-object v0, v5, v3
+
+    const-string v0, "+ B\u00e1n \u0111\u1ed3 k\u00fd g\u1eedi t\u1ea1i c\u1eeda h\u00e0ng (c\u00f3 bot mua y nh\u01b0 ng\u01b0\u1eddi th\u1eadt lu\u00f4n nh\u00e9)"
+
+    invoke-static {v0}, Lx/x6ig;->x3u4(Ljava/lang/String;)Lx/xh2t;
+
+    move-result-object v0
+
+    const/4 v3, 0x5
+
+    aput-object v0, v5, v3
+
+    const-string v0, "Ki\u1ebfm ng\u1ecdc xanh?"
 
     invoke-direct {v2, v0, v6, v6, v5}, Lx/x0e5;-><init>(Ljava/lang/String;II[Lx/xh2t;)V
 
-    const/4 v0, 0x4
+    aput-object v2, v1, v6
 
-    aput-object v2, v1, v0
+    sput-object v1, Lx/x6ig;->x_sub_list:[Lx/x0e5;
 
-    sput-object v1, Lx/x6ig;->x3u4:[Lx/x0e5;
+    sput-boolean v6, Lx/x6ig;->x_sub_mode:Z
 
     const/4 v0, -0x1
 
@@ -424,6 +454,17 @@
 .method public static x3u4()I
     .registers 1
 
+    sget-boolean v0, Lx/x6ig;->x_sub_mode:Z
+
+    if-eqz v0, :cond_main_len
+
+    sget-object v0, Lx/x6ig;->x_sub_list:[Lx/x0e5;
+
+    array-length v0, v0
+
+    return v0
+
+    :cond_main_len
     sget-object v0, Lx/x6ig;->x3u4:[Lx/x0e5;
 
     array-length v0, v0
@@ -460,6 +501,23 @@
 .method public static x3u4(II)I
     .registers 13
 
+    sget-boolean v0, Lx/x6ig;->x_sub_mode:Z
+
+    if-nez v0, :cond_open_normal
+
+    const/4 v1, 0x2
+
+    if-ne p0, v1, :cond_open_normal
+
+    const/4 v0, 0x1
+
+    sput-boolean v0, Lx/x6ig;->x_sub_mode:Z
+
+    const/4 v0, -0x1
+
+    return v0
+
+    :cond_open_normal
     invoke-static {p0}, Lx/x6ig;->x3u4(I)Lx/x0e5;
 
     move-result-object v0
@@ -678,6 +736,28 @@
 .method private static x3u4(I)Lx/x0e5;
     .registers 2
 
+    sget-boolean v0, Lx/x6ig;->x_sub_mode:Z
+
+    if-eqz v0, :cond_main_get
+
+    if-ltz p0, :cond_d
+
+    sget-object v0, Lx/x6ig;->x_sub_list:[Lx/x0e5;
+
+    array-length v0, v0
+
+    if-lt p0, v0, :cond_sub_ok
+
+    goto :goto_d
+
+    :cond_sub_ok
+    sget-object v0, Lx/x6ig;->x_sub_list:[Lx/x0e5;
+
+    aget-object p0, v0, p0
+
+    return-object p0
+
+    :cond_main_get
     if-ltz p0, :cond_d
 
     sget-object v0, Lx/x6ig;->x3u4:[Lx/x0e5;
@@ -862,6 +942,25 @@
     return-void
 .end method
 
+.method public static x_exit_sub()Z
+    .registers 2
+
+    sget-boolean v0, Lx/x6ig;->x_sub_mode:Z
+
+    const/4 v1, 0x0
+
+    if-eqz v0, :cond_no_sub
+
+    sput-boolean v1, Lx/x6ig;->x_sub_mode:Z
+
+    const/4 v0, 0x1
+
+    return v0
+
+    :cond_no_sub
+    return v1
+.end method
+
 .method public static x3u4()Z
     .registers 1
 
@@ -1031,6 +1130,8 @@
     const/4 v0, 0x0
 
     sput-boolean v0, Lx/x6ig;->x3u4:Z
+
+    sput-boolean v0, Lx/x6ig;->x_sub_mode:Z
 
     const/4 v1, -0x1
 

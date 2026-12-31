@@ -129,6 +129,10 @@ final class HostImpl extends Host implements Runnable {
         return AdminMenu.isCheatUnlocked();
     }
 
+    public String botName(int seed) {
+        return BotNameGen.getName(seed);
+    }
+
     public void lock() {
         AdminMenu.openDisableCheatConfirm();
     }

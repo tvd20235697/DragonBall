@@ -182,7 +182,7 @@ public class J2meLowerAndBridge {
         f("PlayerBody", "x/x7cd", "xyhq", "[Lx/xe73;", false, false, "[Ljava/lang/Object;");
         f("PlayerHasPet", "x/x7cd", "x5p9", "Z", false, false, "Z");
         f("PlayerFusion", "x/x7cd", "x38g", "B", false, true, "B");
-        f("PlayerGender", "x/x7cd", "x9xs", "B", false, false, "B");
+        f("PlayerGender", "x/x7cd", "x3u4", "B", false, false, "B");
         f("PlayerGold", "x/x7cd", "x3u4", "J", false, true, "J");
         f("PlayerGem", "x/x7cd", "x4qd", "I", false, true, "I");
         f("PetBody", "x/x7cd", "x3u4", "[Lx/xe73;", false, false, "[Ljava/lang/Object;");
@@ -199,6 +199,7 @@ public class J2meLowerAndBridge {
 
         // --- Char (x.xyhq) ---
         m("GetMyChar", "x/xyhq", "x3u4", "()Lx/xyhq;", true, "()Ljava/lang/Object;");
+        m("GetMyPet", "x/xyhq", "xyhq", "()Lx/xyhq;", true, "()Ljava/lang/Object;");
         m("CharChat", "x/xyhq", "x3u4", "(Ljava/lang/String;)V", false, "(Ljava/lang/Object;Ljava/lang/String;)V");
         m("CharFocusManual", "x/xyhq", "x3u4", "(Ljava/lang/Object;)V", false, "(Ljava/lang/Object;Ljava/lang/Object;)V");
         f("CharId", "x/xyhq", "x652", "I", false, false, "I");
@@ -228,7 +229,10 @@ public class J2meLowerAndBridge {
         f("CharFlagRzw", "x/xyhq", "xrzw", "Z", false, true, "Z");
         f("CharFlag99k", "x/xyhq", "x99k", "Z", false, true, "Z");
         f("CharFlagVkd", "x/xyhq", "xvkd", "Z", false, false, "Z");
-        f("CharBlinded", "x/xyhq", "x5p9", "Z", false, false, "Z");
+        f("CharBlinded", "x/xyhq", "x5p9", "Z", false, true, "Z");
+        f("CharHead", "x/xyhq", "xkmf", "I", false, true, "I");
+        f("CharBody", "x/xyhq", "x7p7", "I", false, true, "I");
+        f("CharLeg", "x/xyhq", "xy1y", "I", false, true, "I");
 
         // --- Mob (x.x9io) ---
         f("MobHp", "x/x9io", "xvkd", "J", false, true, "J");
@@ -518,15 +522,18 @@ public class J2meLowerAndBridge {
             throw new RuntimeException("Bridge verification failed with " + errors.size() + " errors");
         }
 
-        // Emit mod/XAccess.class
+        // Emit mod/XAccess.class + mod/ClipHelper.class
         byte[] xaccessBytes = generateXAccess();
         File modDir = new File(outBridgeDir, "mod");
         modDir.mkdirs();
         try (FileOutputStream fos = new FileOutputStream(new File(modDir, "XAccess.class"))) {
             fos.write(xaccessBytes);
         }
+        try (FileOutputStream fos = new FileOutputStream(new File(modDir, "ClipHelper.class"))) {
+            fos.write(generateClipHelper());
+        }
         System.out.println("Lowered game JAR + verified " + FIELDS.size() + " fields, "
-                + METHODS.size() + " methods, " + CTORS.size() + " ctors -> mod/XAccess.class");
+                + METHODS.size() + " methods, " + CTORS.size() + " ctors -> mod/XAccess.class + mod/ClipHelper.class");
     }
 
     private static void emitCldcArrayDecode(MethodVisitor mv, String owner, String name, char kind) {
@@ -753,6 +760,810 @@ public class J2meLowerAndBridge {
         mXns.visitInsn(Opcodes.ARETURN);
         mXns.visitMaxs(0, 0);
         mXns.visitEnd();
+
+        // Clipboard delegates -> mod/ClipHelper (guarded so strict CLDC 1.1 phones/consoles never crash)
+        emitClipDelegate(cw, "clipHas", "()Z", "has", Opcodes.ICONST_0, Opcodes.IRETURN);
+        emitClipDelegate(cw, "clipCopy", "(Ljava/lang/String;)Z", "copy", Opcodes.ICONST_0, Opcodes.IRETURN);
+        emitClipDelegate(cw, "clipPaste", "()Ljava/lang/String;", "paste", Opcodes.ACONST_NULL, Opcodes.ARETURN);
+
+        cw.visitEnd();
+        return cw.toByteArray();
+    }
+
+    private static void emitClipDelegate(ClassWriter cw, String name, String desc, String target, int fallbackOp, int retOp) {
+        MethodVisitor mv = cw.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, name, desc, null, null);
+        mv.visitCode();
+        Label lStart = new Label();
+        Label lEnd = new Label();
+        Label lCatch = new Label();
+        mv.visitTryCatchBlock(lStart, lEnd, lCatch, "java/lang/Throwable");
+        mv.visitLabel(lStart);
+        if (desc.startsWith("(Ljava/lang/String;)")) {
+            mv.visitVarInsn(Opcodes.ALOAD, 0);
+        }
+        mv.visitMethodInsn(Opcodes.INVOKESTATIC, "mod/ClipHelper", target, desc, false);
+        mv.visitLabel(lEnd);
+        mv.visitInsn(retOp);
+        mv.visitLabel(lCatch);
+        mv.visitInsn(Opcodes.POP);
+        mv.visitInsn(fallbackOp);
+        mv.visitInsn(retOp);
+        mv.visitMaxs(0, 0);
+        mv.visitEnd();
+    }
+
+    /**
+     * Generates mod/ClipHelper.class (V1_3 bytecode) using pure reflection so it compiles/verifies
+     * cleanly under CLDC 1.1/MIDP 2.0 while supporting:
+     *  - Backend 1: Desktop Java emulators (java.awt.Toolkit system clipboard)
+     *  - Backend 2: Android J2ME Loader (javax.microedition.util.ContextHolder + ClipboardManager)
+     *  - Backend -1: Feature phones / consoles (silently returns false / null)
+     */
+    private static byte[] generateClipHelper() {
+        final String SELF = "mod/ClipHelper";
+        final String O = "Ljava/lang/Object;";
+        final String S = "Ljava/lang/String;";
+        final String C = "Ljava/lang/Class;";
+        final String OA = "[Ljava/lang/Object;";
+        final String CA = "[Ljava/lang/Class;";
+
+        ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        cw.visit(Opcodes.V1_3, Opcodes.ACC_PUBLIC | Opcodes.ACC_FINAL | Opcodes.ACC_SUPER,
+                SELF, null, "java/lang/Object", new String[]{"java/lang/Runnable"});
+
+        // Static state
+        cw.visitField(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, "mode", "I", null, null).visitEnd();
+        cw.visitField(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, "lock", O, null, null).visitEnd();
+        cw.visitField(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, "op", "I", null, null).visitEnd();
+        cw.visitField(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, "arg", S, null, null).visitEnd();
+        cw.visitField(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, "res", S, null, null).visitEnd();
+        cw.visitField(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, "ok", "Z", null, null).visitEnd();
+        cw.visitField(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, "done", "Z", null, null).visitEnd();
+
+        // <clinit>: lock = new Object();
+        MethodVisitor clinit = cw.visitMethod(Opcodes.ACC_STATIC, "<clinit>", "()V", null, null);
+        clinit.visitCode();
+        clinit.visitTypeInsn(Opcodes.NEW, "java/lang/Object");
+        clinit.visitInsn(Opcodes.DUP);
+        clinit.visitMethodInsn(Opcodes.INVOKESPECIAL, "java/lang/Object", "<init>", "()V", false);
+        clinit.visitFieldInsn(Opcodes.PUTSTATIC, SELF, "lock", O);
+        clinit.visitInsn(Opcodes.RETURN);
+        clinit.visitMaxs(0, 0);
+        clinit.visitEnd();
+
+        // <init>()V
+        MethodVisitor init = cw.visitMethod(Opcodes.ACC_PUBLIC, "<init>", "()V", null, null);
+        init.visitCode();
+        init.visitVarInsn(Opcodes.ALOAD, 0);
+        init.visitMethodInsn(Opcodes.INVOKESPECIAL, "java/lang/Object", "<init>", "()V", false);
+        init.visitInsn(Opcodes.RETURN);
+        init.visitMaxs(0, 0);
+        init.visitEnd();
+
+        // private static Object reflCall(Object target, String clsName, String mName, Class[] pTypes, Object[] args) throws Exception
+        MethodVisitor rc = cw.visitMethod(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, "rc",
+                "(" + O + S + S + CA + OA + ")" + O, null, new String[]{"java/lang/Exception"});
+        rc.visitCode();
+        rc.visitVarInsn(Opcodes.ALOAD, 1);
+        rc.visitMethodInsn(Opcodes.INVOKESTATIC, "java/lang/Class", "forName", "(" + S + ")" + C, false);
+        rc.visitVarInsn(Opcodes.ALOAD, 2);
+        rc.visitVarInsn(Opcodes.ALOAD, 3);
+        rc.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "java/lang/Class", "getMethod", "(" + S + CA + ")Ljava/lang/reflect/Method;", false);
+        rc.visitVarInsn(Opcodes.ALOAD, 0);
+        rc.visitVarInsn(Opcodes.ALOAD, 4);
+        rc.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "java/lang/reflect/Method", "invoke", "(" + O + OA + ")" + O, false);
+        rc.visitInsn(Opcodes.ARETURN);
+        rc.visitMaxs(0, 0);
+        rc.visitEnd();
+
+        // private static Object getAndroidCtx()
+        MethodVisitor gac = cw.visitMethod(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, "gac", "()" + O, null, null);
+        gac.visitCode();
+        {
+            Label s1 = new Label(), e1 = new Label(), c1 = new Label();
+            Label s2 = new Label(), e2 = new Label(), c2 = new Label();
+            gac.visitTryCatchBlock(s1, e1, c1, "java/lang/Throwable");
+            gac.visitTryCatchBlock(s2, e2, c2, "java/lang/Throwable");
+            gac.visitLabel(s1);
+            gac.visitInsn(Opcodes.ACONST_NULL);
+            gac.visitLdcInsn("javax.microedition.util.ContextHolder");
+            gac.visitLdcInsn("getActivity");
+            gac.visitInsn(Opcodes.ACONST_NULL);
+            gac.visitInsn(Opcodes.ACONST_NULL);
+            gac.visitMethodInsn(Opcodes.INVOKESTATIC, SELF, "rc", "(" + O + S + S + CA + OA + ")" + O, false);
+            gac.visitVarInsn(Opcodes.ASTORE, 0);
+            gac.visitVarInsn(Opcodes.ALOAD, 0);
+            gac.visitLabel(e1);
+            gac.visitJumpInsn(Opcodes.IFNULL, s2);
+            gac.visitVarInsn(Opcodes.ALOAD, 0);
+            gac.visitInsn(Opcodes.ARETURN);
+            gac.visitLabel(c1);
+            gac.visitInsn(Opcodes.POP);
+            gac.visitLabel(s2);
+            gac.visitInsn(Opcodes.ACONST_NULL);
+            gac.visitLdcInsn("javax.microedition.util.ContextHolder");
+            gac.visitLdcInsn("getAppContext");
+            gac.visitInsn(Opcodes.ACONST_NULL);
+            gac.visitInsn(Opcodes.ACONST_NULL);
+            gac.visitMethodInsn(Opcodes.INVOKESTATIC, SELF, "rc", "(" + O + S + S + CA + OA + ")" + O, false);
+            gac.visitLabel(e2);
+            gac.visitInsn(Opcodes.ARETURN);
+            gac.visitLabel(c2);
+            gac.visitInsn(Opcodes.POP);
+            gac.visitInsn(Opcodes.ACONST_NULL);
+            gac.visitInsn(Opcodes.ARETURN);
+        }
+        gac.visitMaxs(0, 0);
+        gac.visitEnd();
+
+        // private static int detect()
+        MethodVisitor det = cw.visitMethod(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, "detect", "()I", null, null);
+        det.visitCode();
+        {
+            Label lReady = new Label(), lTryAwt = new Label(), lEndAwt = new Label(), lCatchAwt = new Label();
+            Label lTryAnd = new Label(), lEndAnd = new Label(), lCatchAnd = new Label(), lNone = new Label();
+            det.visitFieldInsn(Opcodes.GETSTATIC, SELF, "mode", "I");
+            det.visitJumpInsn(Opcodes.IFNE, lReady);
+
+            // Try AWT clipboard (PC emulators)
+            det.visitTryCatchBlock(lTryAwt, lEndAwt, lCatchAwt, "java/lang/Throwable");
+            det.visitLabel(lTryAwt);
+            det.visitInsn(Opcodes.ACONST_NULL);
+            det.visitLdcInsn("java.awt.Toolkit");
+            det.visitLdcInsn("getDefaultToolkit");
+            det.visitInsn(Opcodes.ACONST_NULL);
+            det.visitInsn(Opcodes.ACONST_NULL);
+            det.visitMethodInsn(Opcodes.INVOKESTATIC, SELF, "rc", "(" + O + S + S + CA + OA + ")" + O, false);
+            det.visitLdcInsn("java.awt.Toolkit");
+            det.visitLdcInsn("getSystemClipboard");
+            det.visitInsn(Opcodes.ACONST_NULL);
+            det.visitInsn(Opcodes.ACONST_NULL);
+            det.visitMethodInsn(Opcodes.INVOKESTATIC, SELF, "rc", "(" + O + S + S + CA + OA + ")" + O, false);
+            det.visitLabel(lEndAwt);
+            det.visitJumpInsn(Opcodes.IFNULL, lTryAnd);
+            det.visitInsn(Opcodes.ICONST_1);
+            det.visitFieldInsn(Opcodes.PUTSTATIC, SELF, "mode", "I");
+            det.visitJumpInsn(Opcodes.GOTO, lReady);
+            det.visitLabel(lCatchAwt);
+            det.visitInsn(Opcodes.POP);
+
+            // Try Android J2ME Loader
+            det.visitLabel(lTryAnd);
+            det.visitTryCatchBlock(lTryAnd, lEndAnd, lCatchAnd, "java/lang/Throwable");
+            det.visitMethodInsn(Opcodes.INVOKESTATIC, SELF, "gac", "()" + O, false);
+            det.visitLabel(lEndAnd);
+            det.visitJumpInsn(Opcodes.IFNULL, lNone);
+            det.visitInsn(Opcodes.ICONST_2);
+            det.visitFieldInsn(Opcodes.PUTSTATIC, SELF, "mode", "I");
+            det.visitJumpInsn(Opcodes.GOTO, lReady);
+            det.visitLabel(lCatchAnd);
+            det.visitInsn(Opcodes.POP);
+
+            det.visitLabel(lNone);
+            det.visitInsn(Opcodes.ICONST_M1);
+            det.visitFieldInsn(Opcodes.PUTSTATIC, SELF, "mode", "I");
+
+            det.visitLabel(lReady);
+            det.visitFieldInsn(Opcodes.GETSTATIC, SELF, "mode", "I");
+            det.visitInsn(Opcodes.IRETURN);
+        }
+        det.visitMaxs(0, 0);
+        det.visitEnd();
+
+        // public static boolean has()
+        MethodVisitor mHas = cw.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "has", "()Z", null, null);
+        mHas.visitCode();
+        {
+            Label lF = new Label();
+            mHas.visitMethodInsn(Opcodes.INVOKESTATIC, SELF, "detect", "()I", false);
+            mHas.visitJumpInsn(Opcodes.IFLE, lF);
+            mHas.visitInsn(Opcodes.ICONST_1);
+            mHas.visitInsn(Opcodes.IRETURN);
+            mHas.visitLabel(lF);
+            mHas.visitInsn(Opcodes.ICONST_0);
+            mHas.visitInsn(Opcodes.IRETURN);
+        }
+        mHas.visitMaxs(0, 0);
+        mHas.visitEnd();
+
+        // private static Object awtClipboard() throws Exception
+        MethodVisitor mAwtCb = cw.visitMethod(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, "awtCb", "()" + O, null, new String[]{"java/lang/Exception"});
+        mAwtCb.visitCode();
+        mAwtCb.visitInsn(Opcodes.ACONST_NULL);
+        mAwtCb.visitLdcInsn("java.awt.Toolkit");
+        mAwtCb.visitLdcInsn("getDefaultToolkit");
+        mAwtCb.visitInsn(Opcodes.ACONST_NULL);
+        mAwtCb.visitInsn(Opcodes.ACONST_NULL);
+        mAwtCb.visitMethodInsn(Opcodes.INVOKESTATIC, SELF, "rc", "(" + O + S + S + CA + OA + ")" + O, false);
+        mAwtCb.visitLdcInsn("java.awt.Toolkit");
+        mAwtCb.visitLdcInsn("getSystemClipboard");
+        mAwtCb.visitInsn(Opcodes.ACONST_NULL);
+        mAwtCb.visitInsn(Opcodes.ACONST_NULL);
+        mAwtCb.visitMethodInsn(Opcodes.INVOKESTATIC, SELF, "rc", "(" + O + S + S + CA + OA + ")" + O, false);
+        mAwtCb.visitInsn(Opcodes.ARETURN);
+        mAwtCb.visitMaxs(0, 0);
+        mAwtCb.visitEnd();
+
+        // private static boolean awtCopy(String s)
+        MethodVisitor mAwtCopy = cw.visitMethod(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, "awtCopy", "(" + S + ")Z", null, null);
+        mAwtCopy.visitCode();
+        {
+            Label lS = new Label(), lE = new Label(), lC = new Label(), lNonNull = new Label();
+            mAwtCopy.visitTryCatchBlock(lS, lE, lC, "java/lang/Throwable");
+            mAwtCopy.visitLabel(lS);
+            // if (s == null) s = "";
+            mAwtCopy.visitVarInsn(Opcodes.ALOAD, 0);
+            mAwtCopy.visitJumpInsn(Opcodes.IFNONNULL, lNonNull);
+            mAwtCopy.visitLdcInsn("");
+            mAwtCopy.visitVarInsn(Opcodes.ASTORE, 0);
+            mAwtCopy.visitLabel(lNonNull);
+            // Object cb = awtCb();
+            mAwtCopy.visitMethodInsn(Opcodes.INVOKESTATIC, SELF, "awtCb", "()" + O, false);
+            mAwtCopy.visitVarInsn(Opcodes.ASTORE, 1);
+            // Object sel = Class.forName("java.awt.datatransfer.StringSelection").getConstructor(new Class[]{String.class}).newInstance(new Object[]{s});
+            mAwtCopy.visitLdcInsn("java.awt.datatransfer.StringSelection");
+            mAwtCopy.visitMethodInsn(Opcodes.INVOKESTATIC, "java/lang/Class", "forName", "(" + S + ")" + C, false);
+            mAwtCopy.visitInsn(Opcodes.ICONST_1);
+            mAwtCopy.visitTypeInsn(Opcodes.ANEWARRAY, "java/lang/Class");
+            mAwtCopy.visitInsn(Opcodes.DUP);
+            mAwtCopy.visitInsn(Opcodes.ICONST_0);
+            mAwtCopy.visitLdcInsn("java.lang.String");
+            mAwtCopy.visitMethodInsn(Opcodes.INVOKESTATIC, "java/lang/Class", "forName", "(" + S + ")" + C, false);
+            mAwtCopy.visitInsn(Opcodes.AASTORE);
+            mAwtCopy.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "java/lang/Class", "getConstructor", "(" + CA + ")Ljava/lang/reflect/Constructor;", false);
+            mAwtCopy.visitInsn(Opcodes.ICONST_1);
+            mAwtCopy.visitTypeInsn(Opcodes.ANEWARRAY, "java/lang/Object");
+            mAwtCopy.visitInsn(Opcodes.DUP);
+            mAwtCopy.visitInsn(Opcodes.ICONST_0);
+            mAwtCopy.visitVarInsn(Opcodes.ALOAD, 0);
+            mAwtCopy.visitInsn(Opcodes.AASTORE);
+            mAwtCopy.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "java/lang/reflect/Constructor", "newInstance", "(" + OA + ")" + O, false);
+            mAwtCopy.visitVarInsn(Opcodes.ASTORE, 2);
+            // cb.setContents(sel, null)
+            mAwtCopy.visitVarInsn(Opcodes.ALOAD, 1);
+            mAwtCopy.visitLdcInsn("java.awt.datatransfer.Clipboard");
+            mAwtCopy.visitLdcInsn("setContents");
+            mAwtCopy.visitInsn(Opcodes.ICONST_2);
+            mAwtCopy.visitTypeInsn(Opcodes.ANEWARRAY, "java/lang/Class");
+            mAwtCopy.visitInsn(Opcodes.DUP);
+            mAwtCopy.visitInsn(Opcodes.ICONST_0);
+            mAwtCopy.visitLdcInsn("java.awt.datatransfer.Transferable");
+            mAwtCopy.visitMethodInsn(Opcodes.INVOKESTATIC, "java/lang/Class", "forName", "(" + S + ")" + C, false);
+            mAwtCopy.visitInsn(Opcodes.AASTORE);
+            mAwtCopy.visitInsn(Opcodes.DUP);
+            mAwtCopy.visitInsn(Opcodes.ICONST_1);
+            mAwtCopy.visitLdcInsn("java.awt.datatransfer.ClipboardOwner");
+            mAwtCopy.visitMethodInsn(Opcodes.INVOKESTATIC, "java/lang/Class", "forName", "(" + S + ")" + C, false);
+            mAwtCopy.visitInsn(Opcodes.AASTORE);
+            mAwtCopy.visitInsn(Opcodes.ICONST_2);
+            mAwtCopy.visitTypeInsn(Opcodes.ANEWARRAY, "java/lang/Object");
+            mAwtCopy.visitInsn(Opcodes.DUP);
+            mAwtCopy.visitInsn(Opcodes.ICONST_0);
+            mAwtCopy.visitVarInsn(Opcodes.ALOAD, 2);
+            mAwtCopy.visitInsn(Opcodes.AASTORE);
+            mAwtCopy.visitMethodInsn(Opcodes.INVOKESTATIC, SELF, "rc", "(" + O + S + S + CA + OA + ")" + O, false);
+            mAwtCopy.visitInsn(Opcodes.POP);
+            mAwtCopy.visitInsn(Opcodes.ICONST_1);
+            mAwtCopy.visitLabel(lE);
+            mAwtCopy.visitInsn(Opcodes.IRETURN);
+            mAwtCopy.visitLabel(lC);
+            mAwtCopy.visitInsn(Opcodes.POP);
+            mAwtCopy.visitInsn(Opcodes.ICONST_0);
+            mAwtCopy.visitInsn(Opcodes.IRETURN);
+        }
+        mAwtCopy.visitMaxs(0, 0);
+        mAwtCopy.visitEnd();
+
+        // private static String awtPaste()
+        MethodVisitor mAwtPaste = cw.visitMethod(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, "awtPaste", "()" + S, null, null);
+        mAwtPaste.visitCode();
+        {
+            Label lS = new Label(), lE = new Label(), lC = new Label(), lNull = new Label(), lNotStr = new Label();
+            mAwtPaste.visitTryCatchBlock(lS, lE, lC, "java/lang/Throwable");
+            mAwtPaste.visitLabel(lS);
+            // Object t = awtCb().getContents(null);
+            mAwtPaste.visitMethodInsn(Opcodes.INVOKESTATIC, SELF, "awtCb", "()" + O, false);
+            mAwtPaste.visitLdcInsn("java.awt.datatransfer.Clipboard");
+            mAwtPaste.visitLdcInsn("getContents");
+            mAwtPaste.visitInsn(Opcodes.ICONST_1);
+            mAwtPaste.visitTypeInsn(Opcodes.ANEWARRAY, "java/lang/Class");
+            mAwtPaste.visitInsn(Opcodes.DUP);
+            mAwtPaste.visitInsn(Opcodes.ICONST_0);
+            mAwtPaste.visitLdcInsn("java.lang.Object");
+            mAwtPaste.visitMethodInsn(Opcodes.INVOKESTATIC, "java/lang/Class", "forName", "(" + S + ")" + C, false);
+            mAwtPaste.visitInsn(Opcodes.AASTORE);
+            mAwtPaste.visitInsn(Opcodes.ICONST_1);
+            mAwtPaste.visitTypeInsn(Opcodes.ANEWARRAY, "java/lang/Object");
+            mAwtPaste.visitMethodInsn(Opcodes.INVOKESTATIC, SELF, "rc", "(" + O + S + S + CA + OA + ")" + O, false);
+            mAwtPaste.visitVarInsn(Opcodes.ASTORE, 0);
+            mAwtPaste.visitVarInsn(Opcodes.ALOAD, 0);
+            mAwtPaste.visitJumpInsn(Opcodes.IFNULL, lNull);
+            // Object flavor = Class.forName("java.awt.datatransfer.DataFlavor").getField("stringFlavor").get(null);
+            mAwtPaste.visitLdcInsn("java.awt.datatransfer.DataFlavor");
+            mAwtPaste.visitMethodInsn(Opcodes.INVOKESTATIC, "java/lang/Class", "forName", "(" + S + ")" + C, false);
+            mAwtPaste.visitLdcInsn("stringFlavor");
+            mAwtPaste.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "java/lang/Class", "getField", "(" + S + ")Ljava/lang/reflect/Field;", false);
+            mAwtPaste.visitInsn(Opcodes.ACONST_NULL);
+            mAwtPaste.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "java/lang/reflect/Field", "get", "(" + O + ")" + O, false);
+            mAwtPaste.visitVarInsn(Opcodes.ASTORE, 1);
+            // Object data = t.getTransferData(flavor);
+            mAwtPaste.visitVarInsn(Opcodes.ALOAD, 0);
+            mAwtPaste.visitLdcInsn("java.awt.datatransfer.Transferable");
+            mAwtPaste.visitLdcInsn("getTransferData");
+            mAwtPaste.visitInsn(Opcodes.ICONST_1);
+            mAwtPaste.visitTypeInsn(Opcodes.ANEWARRAY, "java/lang/Class");
+            mAwtPaste.visitInsn(Opcodes.DUP);
+            mAwtPaste.visitInsn(Opcodes.ICONST_0);
+            mAwtPaste.visitLdcInsn("java.awt.datatransfer.DataFlavor");
+            mAwtPaste.visitMethodInsn(Opcodes.INVOKESTATIC, "java/lang/Class", "forName", "(" + S + ")" + C, false);
+            mAwtPaste.visitInsn(Opcodes.AASTORE);
+            mAwtPaste.visitInsn(Opcodes.ICONST_1);
+            mAwtPaste.visitTypeInsn(Opcodes.ANEWARRAY, "java/lang/Object");
+            mAwtPaste.visitInsn(Opcodes.DUP);
+            mAwtPaste.visitInsn(Opcodes.ICONST_0);
+            mAwtPaste.visitVarInsn(Opcodes.ALOAD, 1);
+            mAwtPaste.visitInsn(Opcodes.AASTORE);
+            mAwtPaste.visitMethodInsn(Opcodes.INVOKESTATIC, SELF, "rc", "(" + O + S + S + CA + OA + ")" + O, false);
+            mAwtPaste.visitVarInsn(Opcodes.ASTORE, 2);
+            mAwtPaste.visitVarInsn(Opcodes.ALOAD, 2);
+            mAwtPaste.visitJumpInsn(Opcodes.IFNULL, lNull);
+            mAwtPaste.visitVarInsn(Opcodes.ALOAD, 2);
+            mAwtPaste.visitTypeInsn(Opcodes.INSTANCEOF, "java/lang/String");
+            mAwtPaste.visitJumpInsn(Opcodes.IFEQ, lNotStr);
+            mAwtPaste.visitVarInsn(Opcodes.ALOAD, 2);
+            mAwtPaste.visitTypeInsn(Opcodes.CHECKCAST, "java/lang/String");
+            mAwtPaste.visitInsn(Opcodes.ARETURN);
+            mAwtPaste.visitLabel(lNotStr);
+            mAwtPaste.visitVarInsn(Opcodes.ALOAD, 2);
+            mAwtPaste.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "java/lang/Object", "toString", "()" + S, false);
+            mAwtPaste.visitInsn(Opcodes.ARETURN);
+            mAwtPaste.visitLabel(lNull);
+            mAwtPaste.visitLabel(lE);
+            mAwtPaste.visitInsn(Opcodes.ACONST_NULL);
+            mAwtPaste.visitInsn(Opcodes.ARETURN);
+            mAwtPaste.visitLabel(lC);
+            mAwtPaste.visitInsn(Opcodes.POP);
+            mAwtPaste.visitInsn(Opcodes.ACONST_NULL);
+            mAwtPaste.visitInsn(Opcodes.ARETURN);
+        }
+        mAwtPaste.visitMaxs(0, 0);
+        mAwtPaste.visitEnd();
+
+        // private static void runAndroidOp()
+        MethodVisitor mRunOp = cw.visitMethod(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, "runAndroidOp", "()V", null, null);
+        mRunOp.visitCode();
+        {
+            Label lS = new Label(), lE = new Label(), lC = new Label();
+            Label lCtxOk = new Label(), lCmOk = new Label(), lCheckPaste = new Label(), lDoneTry = new Label();
+            Label lArgOk = new Label(), lCdOk = new Label(), lTextOk = new Label();
+            Label lSyncS = new Label(), lSyncE = new Label(), lSyncC = new Label();
+            mRunOp.visitTryCatchBlock(lS, lE, lC, "java/lang/Throwable");
+            // local 0 = ok, local 1 = res, local 2 = ctx, local 3 = cm, local 4 = cd, local 5 = tmp
+            mRunOp.visitInsn(Opcodes.ICONST_0);
+            mRunOp.visitVarInsn(Opcodes.ISTORE, 0);
+            mRunOp.visitInsn(Opcodes.ACONST_NULL);
+            mRunOp.visitVarInsn(Opcodes.ASTORE, 1);
+
+            mRunOp.visitLabel(lS);
+            mRunOp.visitMethodInsn(Opcodes.INVOKESTATIC, SELF, "gac", "()" + O, false);
+            mRunOp.visitVarInsn(Opcodes.ASTORE, 2);
+            mRunOp.visitVarInsn(Opcodes.ALOAD, 2);
+            mRunOp.visitJumpInsn(Opcodes.IFNONNULL, lCtxOk);
+            mRunOp.visitJumpInsn(Opcodes.GOTO, lDoneTry);
+
+            mRunOp.visitLabel(lCtxOk);
+            // cm = ctx.getSystemService("clipboard");
+            mRunOp.visitVarInsn(Opcodes.ALOAD, 2);
+            mRunOp.visitLdcInsn("android.content.Context");
+            mRunOp.visitLdcInsn("getSystemService");
+            mRunOp.visitInsn(Opcodes.ICONST_1);
+            mRunOp.visitTypeInsn(Opcodes.ANEWARRAY, "java/lang/Class");
+            mRunOp.visitInsn(Opcodes.DUP);
+            mRunOp.visitInsn(Opcodes.ICONST_0);
+            mRunOp.visitLdcInsn("java.lang.String");
+            mRunOp.visitMethodInsn(Opcodes.INVOKESTATIC, "java/lang/Class", "forName", "(" + S + ")" + C, false);
+            mRunOp.visitInsn(Opcodes.AASTORE);
+            mRunOp.visitInsn(Opcodes.ICONST_1);
+            mRunOp.visitTypeInsn(Opcodes.ANEWARRAY, "java/lang/Object");
+            mRunOp.visitInsn(Opcodes.DUP);
+            mRunOp.visitInsn(Opcodes.ICONST_0);
+            mRunOp.visitLdcInsn("clipboard");
+            mRunOp.visitInsn(Opcodes.AASTORE);
+            mRunOp.visitMethodInsn(Opcodes.INVOKESTATIC, SELF, "rc", "(" + O + S + S + CA + OA + ")" + O, false);
+            mRunOp.visitVarInsn(Opcodes.ASTORE, 3);
+            mRunOp.visitVarInsn(Opcodes.ALOAD, 3);
+            mRunOp.visitJumpInsn(Opcodes.IFNONNULL, lCmOk);
+            mRunOp.visitJumpInsn(Opcodes.GOTO, lDoneTry);
+
+            mRunOp.visitLabel(lCmOk);
+            mRunOp.visitFieldInsn(Opcodes.GETSTATIC, SELF, "op", "I");
+            mRunOp.visitInsn(Opcodes.ICONST_1);
+            mRunOp.visitJumpInsn(Opcodes.IF_ICMPNE, lCheckPaste);
+
+            // COPY: ClipData cd = ClipData.newPlainText("NRO Save", arg == null ? "" : arg); cm.setPrimaryClip(cd);
+            mRunOp.visitFieldInsn(Opcodes.GETSTATIC, SELF, "arg", S);
+            mRunOp.visitVarInsn(Opcodes.ASTORE, 5);
+            mRunOp.visitVarInsn(Opcodes.ALOAD, 5);
+            mRunOp.visitJumpInsn(Opcodes.IFNONNULL, lArgOk);
+            mRunOp.visitLdcInsn("");
+            mRunOp.visitVarInsn(Opcodes.ASTORE, 5);
+            mRunOp.visitLabel(lArgOk);
+            mRunOp.visitInsn(Opcodes.ACONST_NULL);
+            mRunOp.visitLdcInsn("android.content.ClipData");
+            mRunOp.visitLdcInsn("newPlainText");
+            mRunOp.visitInsn(Opcodes.ICONST_2);
+            mRunOp.visitTypeInsn(Opcodes.ANEWARRAY, "java/lang/Class");
+            mRunOp.visitInsn(Opcodes.DUP);
+            mRunOp.visitInsn(Opcodes.ICONST_0);
+            mRunOp.visitLdcInsn("java.lang.CharSequence");
+            mRunOp.visitMethodInsn(Opcodes.INVOKESTATIC, "java/lang/Class", "forName", "(" + S + ")" + C, false);
+            mRunOp.visitInsn(Opcodes.AASTORE);
+            mRunOp.visitInsn(Opcodes.DUP);
+            mRunOp.visitInsn(Opcodes.ICONST_1);
+            mRunOp.visitLdcInsn("java.lang.CharSequence");
+            mRunOp.visitMethodInsn(Opcodes.INVOKESTATIC, "java/lang/Class", "forName", "(" + S + ")" + C, false);
+            mRunOp.visitInsn(Opcodes.AASTORE);
+            mRunOp.visitInsn(Opcodes.ICONST_2);
+            mRunOp.visitTypeInsn(Opcodes.ANEWARRAY, "java/lang/Object");
+            mRunOp.visitInsn(Opcodes.DUP);
+            mRunOp.visitInsn(Opcodes.ICONST_0);
+            mRunOp.visitLdcInsn("NRO Save");
+            mRunOp.visitInsn(Opcodes.AASTORE);
+            mRunOp.visitInsn(Opcodes.DUP);
+            mRunOp.visitInsn(Opcodes.ICONST_1);
+            mRunOp.visitVarInsn(Opcodes.ALOAD, 5);
+            mRunOp.visitInsn(Opcodes.AASTORE);
+            mRunOp.visitMethodInsn(Opcodes.INVOKESTATIC, SELF, "rc", "(" + O + S + S + CA + OA + ")" + O, false);
+            mRunOp.visitVarInsn(Opcodes.ASTORE, 4);
+            mRunOp.visitVarInsn(Opcodes.ALOAD, 3);
+            mRunOp.visitLdcInsn("android.content.ClipboardManager");
+            mRunOp.visitLdcInsn("setPrimaryClip");
+            mRunOp.visitInsn(Opcodes.ICONST_1);
+            mRunOp.visitTypeInsn(Opcodes.ANEWARRAY, "java/lang/Class");
+            mRunOp.visitInsn(Opcodes.DUP);
+            mRunOp.visitInsn(Opcodes.ICONST_0);
+            mRunOp.visitLdcInsn("android.content.ClipData");
+            mRunOp.visitMethodInsn(Opcodes.INVOKESTATIC, "java/lang/Class", "forName", "(" + S + ")" + C, false);
+            mRunOp.visitInsn(Opcodes.AASTORE);
+            mRunOp.visitInsn(Opcodes.ICONST_1);
+            mRunOp.visitTypeInsn(Opcodes.ANEWARRAY, "java/lang/Object");
+            mRunOp.visitInsn(Opcodes.DUP);
+            mRunOp.visitInsn(Opcodes.ICONST_0);
+            mRunOp.visitVarInsn(Opcodes.ALOAD, 4);
+            mRunOp.visitInsn(Opcodes.AASTORE);
+            mRunOp.visitMethodInsn(Opcodes.INVOKESTATIC, SELF, "rc", "(" + O + S + S + CA + OA + ")" + O, false);
+            mRunOp.visitInsn(Opcodes.POP);
+            mRunOp.visitInsn(Opcodes.ICONST_1);
+            mRunOp.visitVarInsn(Opcodes.ISTORE, 0);
+            mRunOp.visitJumpInsn(Opcodes.GOTO, lDoneTry);
+
+            // PASTE
+            mRunOp.visitLabel(lCheckPaste);
+            mRunOp.visitFieldInsn(Opcodes.GETSTATIC, SELF, "op", "I");
+            mRunOp.visitInsn(Opcodes.ICONST_2);
+            mRunOp.visitJumpInsn(Opcodes.IF_ICMPNE, lDoneTry);
+            mRunOp.visitVarInsn(Opcodes.ALOAD, 3);
+            mRunOp.visitLdcInsn("android.content.ClipboardManager");
+            mRunOp.visitLdcInsn("getPrimaryClip");
+            mRunOp.visitInsn(Opcodes.ACONST_NULL);
+            mRunOp.visitInsn(Opcodes.ACONST_NULL);
+            mRunOp.visitMethodInsn(Opcodes.INVOKESTATIC, SELF, "rc", "(" + O + S + S + CA + OA + ")" + O, false);
+            mRunOp.visitVarInsn(Opcodes.ASTORE, 4);
+            mRunOp.visitVarInsn(Opcodes.ALOAD, 4);
+            mRunOp.visitJumpInsn(Opcodes.IFNULL, lCdOk);
+            mRunOp.visitVarInsn(Opcodes.ALOAD, 4);
+            mRunOp.visitLdcInsn("android.content.ClipData");
+            mRunOp.visitLdcInsn("getItemCount");
+            mRunOp.visitInsn(Opcodes.ACONST_NULL);
+            mRunOp.visitInsn(Opcodes.ACONST_NULL);
+            mRunOp.visitMethodInsn(Opcodes.INVOKESTATIC, SELF, "rc", "(" + O + S + S + CA + OA + ")" + O, false);
+            mRunOp.visitTypeInsn(Opcodes.CHECKCAST, "java/lang/Integer");
+            mRunOp.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "java/lang/Integer", "intValue", "()I", false);
+            mRunOp.visitJumpInsn(Opcodes.IFLE, lCdOk);
+            // item = cd.getItemAt(0)
+            mRunOp.visitVarInsn(Opcodes.ALOAD, 4);
+            mRunOp.visitLdcInsn("android.content.ClipData");
+            mRunOp.visitLdcInsn("getItemAt");
+            mRunOp.visitInsn(Opcodes.ICONST_1);
+            mRunOp.visitTypeInsn(Opcodes.ANEWARRAY, "java/lang/Class");
+            mRunOp.visitInsn(Opcodes.DUP);
+            mRunOp.visitInsn(Opcodes.ICONST_0);
+            mRunOp.visitFieldInsn(Opcodes.GETSTATIC, "java/lang/Integer", "TYPE", C);
+            mRunOp.visitInsn(Opcodes.AASTORE);
+            mRunOp.visitInsn(Opcodes.ICONST_1);
+            mRunOp.visitTypeInsn(Opcodes.ANEWARRAY, "java/lang/Object");
+            mRunOp.visitInsn(Opcodes.DUP);
+            mRunOp.visitInsn(Opcodes.ICONST_0);
+            mRunOp.visitTypeInsn(Opcodes.NEW, "java/lang/Integer");
+            mRunOp.visitInsn(Opcodes.DUP);
+            mRunOp.visitInsn(Opcodes.ICONST_0);
+            mRunOp.visitMethodInsn(Opcodes.INVOKESPECIAL, "java/lang/Integer", "<init>", "(I)V", false);
+            mRunOp.visitInsn(Opcodes.AASTORE);
+            mRunOp.visitMethodInsn(Opcodes.INVOKESTATIC, SELF, "rc", "(" + O + S + S + CA + OA + ")" + O, false);
+            mRunOp.visitVarInsn(Opcodes.ASTORE, 5);
+            // cs = item.coerceToText(ctx)
+            mRunOp.visitVarInsn(Opcodes.ALOAD, 5);
+            mRunOp.visitLdcInsn("android.content.ClipData$Item");
+            mRunOp.visitLdcInsn("coerceToText");
+            mRunOp.visitInsn(Opcodes.ICONST_1);
+            mRunOp.visitTypeInsn(Opcodes.ANEWARRAY, "java/lang/Class");
+            mRunOp.visitInsn(Opcodes.DUP);
+            mRunOp.visitInsn(Opcodes.ICONST_0);
+            mRunOp.visitLdcInsn("android.content.Context");
+            mRunOp.visitMethodInsn(Opcodes.INVOKESTATIC, "java/lang/Class", "forName", "(" + S + ")" + C, false);
+            mRunOp.visitInsn(Opcodes.AASTORE);
+            mRunOp.visitInsn(Opcodes.ICONST_1);
+            mRunOp.visitTypeInsn(Opcodes.ANEWARRAY, "java/lang/Object");
+            mRunOp.visitInsn(Opcodes.DUP);
+            mRunOp.visitInsn(Opcodes.ICONST_0);
+            mRunOp.visitVarInsn(Opcodes.ALOAD, 2);
+            mRunOp.visitInsn(Opcodes.AASTORE);
+            mRunOp.visitMethodInsn(Opcodes.INVOKESTATIC, SELF, "rc", "(" + O + S + S + CA + OA + ")" + O, false);
+            mRunOp.visitVarInsn(Opcodes.ASTORE, 5);
+            mRunOp.visitVarInsn(Opcodes.ALOAD, 5);
+            mRunOp.visitJumpInsn(Opcodes.IFNULL, lTextOk);
+            mRunOp.visitVarInsn(Opcodes.ALOAD, 5);
+            mRunOp.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "java/lang/Object", "toString", "()" + S, false);
+            mRunOp.visitVarInsn(Opcodes.ASTORE, 1);
+            mRunOp.visitLabel(lTextOk);
+            mRunOp.visitLabel(lCdOk);
+            mRunOp.visitInsn(Opcodes.ICONST_1);
+            mRunOp.visitVarInsn(Opcodes.ISTORE, 0);
+
+            mRunOp.visitLabel(lDoneTry);
+            mRunOp.visitLabel(lE);
+            Label lAfterCatch = new Label();
+            mRunOp.visitJumpInsn(Opcodes.GOTO, lAfterCatch);
+            mRunOp.visitLabel(lC);
+            mRunOp.visitInsn(Opcodes.POP);
+            mRunOp.visitLabel(lAfterCatch);
+
+            // synchronized (lock) { ok = local0; res = local1; done = true; lock.notifyAll(); }
+            mRunOp.visitTryCatchBlock(lSyncS, lSyncE, lSyncC, null);
+            mRunOp.visitFieldInsn(Opcodes.GETSTATIC, SELF, "lock", O);
+            mRunOp.visitVarInsn(Opcodes.ASTORE, 2);
+            mRunOp.visitVarInsn(Opcodes.ALOAD, 2);
+            mRunOp.visitInsn(Opcodes.MONITORENTER);
+            mRunOp.visitLabel(lSyncS);
+            mRunOp.visitVarInsn(Opcodes.ILOAD, 0);
+            mRunOp.visitFieldInsn(Opcodes.PUTSTATIC, SELF, "ok", "Z");
+            mRunOp.visitVarInsn(Opcodes.ALOAD, 1);
+            mRunOp.visitFieldInsn(Opcodes.PUTSTATIC, SELF, "res", S);
+            mRunOp.visitInsn(Opcodes.ICONST_1);
+            mRunOp.visitFieldInsn(Opcodes.PUTSTATIC, SELF, "done", "Z");
+            mRunOp.visitVarInsn(Opcodes.ALOAD, 2);
+            mRunOp.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "java/lang/Object", "notifyAll", "()V", false);
+            mRunOp.visitVarInsn(Opcodes.ALOAD, 2);
+            mRunOp.visitInsn(Opcodes.MONITOREXIT);
+            mRunOp.visitLabel(lSyncE);
+            mRunOp.visitInsn(Opcodes.RETURN);
+            mRunOp.visitLabel(lSyncC);
+            mRunOp.visitVarInsn(Opcodes.ASTORE, 3);
+            mRunOp.visitVarInsn(Opcodes.ALOAD, 2);
+            mRunOp.visitInsn(Opcodes.MONITOREXIT);
+            mRunOp.visitVarInsn(Opcodes.ALOAD, 3);
+            mRunOp.visitInsn(Opcodes.ATHROW);
+        }
+        mRunOp.visitMaxs(0, 0);
+        mRunOp.visitEnd();
+
+        // public void run()
+        MethodVisitor mRun = cw.visitMethod(Opcodes.ACC_PUBLIC, "run", "()V", null, null);
+        mRun.visitCode();
+        mRun.visitMethodInsn(Opcodes.INVOKESTATIC, SELF, "runAndroidOp", "()V", false);
+        mRun.visitInsn(Opcodes.RETURN);
+        mRun.visitMaxs(0, 0);
+        mRun.visitEnd();
+
+        // private static boolean invokeAndroid(int op, String arg)
+        MethodVisitor mInv = cw.visitMethod(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, "invokeAndroid", "(I" + S + ")Z", null, null);
+        mInv.visitCode();
+        {
+            Label lS = new Label(), lE = new Label(), lC = new Label(), lMainDirect = new Label();
+            Label lWaitLoop = new Label(), lWaitEnd = new Label();
+            Label lWS = new Label(), lWE = new Label(), lWC = new Label();
+            Label lSyncS = new Label(), lSyncE = new Label(), lSyncC = new Label();
+            mInv.visitTryCatchBlock(lSyncS, lSyncE, lSyncC, null);
+            mInv.visitFieldInsn(Opcodes.GETSTATIC, SELF, "lock", O);
+            mInv.visitVarInsn(Opcodes.ASTORE, 2);
+            mInv.visitVarInsn(Opcodes.ALOAD, 2);
+            mInv.visitInsn(Opcodes.MONITORENTER);
+            mInv.visitLabel(lSyncS);
+            mInv.visitVarInsn(Opcodes.ILOAD, 0);
+            mInv.visitFieldInsn(Opcodes.PUTSTATIC, SELF, "op", "I");
+            mInv.visitVarInsn(Opcodes.ALOAD, 1);
+            mInv.visitFieldInsn(Opcodes.PUTSTATIC, SELF, "arg", S);
+            mInv.visitInsn(Opcodes.ACONST_NULL);
+            mInv.visitFieldInsn(Opcodes.PUTSTATIC, SELF, "res", S);
+            mInv.visitInsn(Opcodes.ICONST_0);
+            mInv.visitFieldInsn(Opcodes.PUTSTATIC, SELF, "ok", "Z");
+            mInv.visitInsn(Opcodes.ICONST_0);
+            mInv.visitFieldInsn(Opcodes.PUTSTATIC, SELF, "done", "Z");
+
+            mInv.visitTryCatchBlock(lS, lE, lC, "java/lang/Throwable");
+            mInv.visitLabel(lS);
+            // main = Looper.getMainLooper()
+            mInv.visitInsn(Opcodes.ACONST_NULL);
+            mInv.visitLdcInsn("android.os.Looper");
+            mInv.visitLdcInsn("getMainLooper");
+            mInv.visitInsn(Opcodes.ACONST_NULL);
+            mInv.visitInsn(Opcodes.ACONST_NULL);
+            mInv.visitMethodInsn(Opcodes.INVOKESTATIC, SELF, "rc", "(" + O + S + S + CA + OA + ")" + O, false);
+            mInv.visitVarInsn(Opcodes.ASTORE, 3);
+            mInv.visitVarInsn(Opcodes.ALOAD, 3);
+            mInv.visitJumpInsn(Opcodes.IFNULL, lMainDirect);
+            // my = Looper.myLooper()
+            mInv.visitInsn(Opcodes.ACONST_NULL);
+            mInv.visitLdcInsn("android.os.Looper");
+            mInv.visitLdcInsn("myLooper");
+            mInv.visitInsn(Opcodes.ACONST_NULL);
+            mInv.visitInsn(Opcodes.ACONST_NULL);
+            mInv.visitMethodInsn(Opcodes.INVOKESTATIC, SELF, "rc", "(" + O + S + S + CA + OA + ")" + O, false);
+            mInv.visitVarInsn(Opcodes.ALOAD, 3);
+            mInv.visitJumpInsn(Opcodes.IF_ACMPEQ, lMainDirect);
+            // new Handler(main).post(new ClipHelper())
+            mInv.visitLdcInsn("android.os.Handler");
+            mInv.visitMethodInsn(Opcodes.INVOKESTATIC, "java/lang/Class", "forName", "(" + S + ")" + C, false);
+            mInv.visitInsn(Opcodes.ICONST_1);
+            mInv.visitTypeInsn(Opcodes.ANEWARRAY, "java/lang/Class");
+            mInv.visitInsn(Opcodes.DUP);
+            mInv.visitInsn(Opcodes.ICONST_0);
+            mInv.visitLdcInsn("android.os.Looper");
+            mInv.visitMethodInsn(Opcodes.INVOKESTATIC, "java/lang/Class", "forName", "(" + S + ")" + C, false);
+            mInv.visitInsn(Opcodes.AASTORE);
+            mInv.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "java/lang/Class", "getConstructor", "(" + CA + ")Ljava/lang/reflect/Constructor;", false);
+            mInv.visitInsn(Opcodes.ICONST_1);
+            mInv.visitTypeInsn(Opcodes.ANEWARRAY, "java/lang/Object");
+            mInv.visitInsn(Opcodes.DUP);
+            mInv.visitInsn(Opcodes.ICONST_0);
+            mInv.visitVarInsn(Opcodes.ALOAD, 3);
+            mInv.visitInsn(Opcodes.AASTORE);
+            mInv.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "java/lang/reflect/Constructor", "newInstance", "(" + OA + ")" + O, false);
+            mInv.visitLdcInsn("android.os.Handler");
+            mInv.visitLdcInsn("post");
+            mInv.visitInsn(Opcodes.ICONST_1);
+            mInv.visitTypeInsn(Opcodes.ANEWARRAY, "java/lang/Class");
+            mInv.visitInsn(Opcodes.DUP);
+            mInv.visitInsn(Opcodes.ICONST_0);
+            mInv.visitLdcInsn("java.lang.Runnable");
+            mInv.visitMethodInsn(Opcodes.INVOKESTATIC, "java/lang/Class", "forName", "(" + S + ")" + C, false);
+            mInv.visitInsn(Opcodes.AASTORE);
+            mInv.visitInsn(Opcodes.ICONST_1);
+            mInv.visitTypeInsn(Opcodes.ANEWARRAY, "java/lang/Object");
+            mInv.visitInsn(Opcodes.DUP);
+            mInv.visitInsn(Opcodes.ICONST_0);
+            mInv.visitTypeInsn(Opcodes.NEW, SELF);
+            mInv.visitInsn(Opcodes.DUP);
+            mInv.visitMethodInsn(Opcodes.INVOKESPECIAL, SELF, "<init>", "()V", false);
+            mInv.visitInsn(Opcodes.AASTORE);
+            mInv.visitMethodInsn(Opcodes.INVOKESTATIC, SELF, "rc", "(" + O + S + S + CA + OA + ")" + O, false);
+            mInv.visitInsn(Opcodes.POP);
+            // deadline = System.currentTimeMillis() + 800L
+            mInv.visitMethodInsn(Opcodes.INVOKESTATIC, "java/lang/System", "currentTimeMillis", "()J", false);
+            mInv.visitLdcInsn(new Long(800L));
+            mInv.visitInsn(Opcodes.LADD);
+            mInv.visitVarInsn(Opcodes.LSTORE, 4);
+            mInv.visitLabel(lWaitLoop);
+            mInv.visitFieldInsn(Opcodes.GETSTATIC, SELF, "done", "Z");
+            mInv.visitJumpInsn(Opcodes.IFNE, lWaitEnd);
+            mInv.visitVarInsn(Opcodes.LLOAD, 4);
+            mInv.visitMethodInsn(Opcodes.INVOKESTATIC, "java/lang/System", "currentTimeMillis", "()J", false);
+            mInv.visitInsn(Opcodes.LSUB);
+            mInv.visitVarInsn(Opcodes.LSTORE, 6);
+            mInv.visitVarInsn(Opcodes.LLOAD, 6);
+            mInv.visitInsn(Opcodes.LCONST_0);
+            mInv.visitInsn(Opcodes.LCMP);
+            mInv.visitJumpInsn(Opcodes.IFLE, lWaitEnd);
+            mInv.visitTryCatchBlock(lWS, lWE, lWC, "java/lang/InterruptedException");
+            mInv.visitLabel(lWS);
+            mInv.visitVarInsn(Opcodes.ALOAD, 2);
+            mInv.visitVarInsn(Opcodes.LLOAD, 6);
+            mInv.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "java/lang/Object", "wait", "(J)V", false);
+            mInv.visitLabel(lWE);
+            mInv.visitJumpInsn(Opcodes.GOTO, lWaitLoop);
+            mInv.visitLabel(lWC);
+            mInv.visitInsn(Opcodes.POP);
+            mInv.visitJumpInsn(Opcodes.GOTO, lWaitEnd);
+
+            mInv.visitLabel(lMainDirect);
+            mInv.visitMethodInsn(Opcodes.INVOKESTATIC, SELF, "runAndroidOp", "()V", false);
+
+            mInv.visitLabel(lWaitEnd);
+            mInv.visitLabel(lE);
+            Label lRetOk = new Label();
+            mInv.visitJumpInsn(Opcodes.GOTO, lRetOk);
+            mInv.visitLabel(lC);
+            mInv.visitInsn(Opcodes.POP);
+            mInv.visitLabel(lRetOk);
+            mInv.visitFieldInsn(Opcodes.GETSTATIC, SELF, "ok", "Z");
+            mInv.visitVarInsn(Opcodes.ISTORE, 8);
+            mInv.visitVarInsn(Opcodes.ALOAD, 2);
+            mInv.visitInsn(Opcodes.MONITOREXIT);
+            mInv.visitLabel(lSyncE);
+            mInv.visitVarInsn(Opcodes.ILOAD, 8);
+            mInv.visitInsn(Opcodes.IRETURN);
+            mInv.visitLabel(lSyncC);
+            mInv.visitVarInsn(Opcodes.ASTORE, 9);
+            mInv.visitVarInsn(Opcodes.ALOAD, 2);
+            mInv.visitInsn(Opcodes.MONITOREXIT);
+            mInv.visitVarInsn(Opcodes.ALOAD, 9);
+            mInv.visitInsn(Opcodes.ATHROW);
+        }
+        mInv.visitMaxs(0, 0);
+        mInv.visitEnd();
+
+        // public static boolean copy(String s)
+        MethodVisitor mCopy = cw.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "copy", "(" + S + ")Z", null, null);
+        mCopy.visitCode();
+        {
+            Label lAnd = new Label(), lF = new Label();
+            mCopy.visitMethodInsn(Opcodes.INVOKESTATIC, SELF, "detect", "()I", false);
+            mCopy.visitInsn(Opcodes.DUP);
+            mCopy.visitInsn(Opcodes.ICONST_1);
+            mCopy.visitJumpInsn(Opcodes.IF_ICMPNE, lAnd);
+            mCopy.visitInsn(Opcodes.POP);
+            mCopy.visitVarInsn(Opcodes.ALOAD, 0);
+            mCopy.visitMethodInsn(Opcodes.INVOKESTATIC, SELF, "awtCopy", "(" + S + ")Z", false);
+            mCopy.visitInsn(Opcodes.IRETURN);
+            mCopy.visitLabel(lAnd);
+            mCopy.visitInsn(Opcodes.ICONST_2);
+            mCopy.visitJumpInsn(Opcodes.IF_ICMPNE, lF);
+            mCopy.visitInsn(Opcodes.ICONST_1);
+            mCopy.visitVarInsn(Opcodes.ALOAD, 0);
+            mCopy.visitMethodInsn(Opcodes.INVOKESTATIC, SELF, "invokeAndroid", "(I" + S + ")Z", false);
+            mCopy.visitInsn(Opcodes.IRETURN);
+            mCopy.visitLabel(lF);
+            mCopy.visitInsn(Opcodes.ICONST_0);
+            mCopy.visitInsn(Opcodes.IRETURN);
+        }
+        mCopy.visitMaxs(0, 0);
+        mCopy.visitEnd();
+
+        // public static String paste()
+        MethodVisitor mPaste = cw.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "paste", "()" + S, null, null);
+        mPaste.visitCode();
+        {
+            Label lAnd = new Label(), lN = new Label();
+            Label lSyncS = new Label(), lSyncE = new Label(), lSyncC = new Label();
+            mPaste.visitMethodInsn(Opcodes.INVOKESTATIC, SELF, "detect", "()I", false);
+            mPaste.visitInsn(Opcodes.DUP);
+            mPaste.visitInsn(Opcodes.ICONST_1);
+            mPaste.visitJumpInsn(Opcodes.IF_ICMPNE, lAnd);
+            mPaste.visitInsn(Opcodes.POP);
+            mPaste.visitMethodInsn(Opcodes.INVOKESTATIC, SELF, "awtPaste", "()" + S, false);
+            mPaste.visitInsn(Opcodes.ARETURN);
+            mPaste.visitLabel(lAnd);
+            mPaste.visitInsn(Opcodes.ICONST_2);
+            mPaste.visitJumpInsn(Opcodes.IF_ICMPNE, lN);
+            mPaste.visitInsn(Opcodes.ICONST_2);
+            mPaste.visitInsn(Opcodes.ACONST_NULL);
+            mPaste.visitMethodInsn(Opcodes.INVOKESTATIC, SELF, "invokeAndroid", "(I" + S + ")Z", false);
+            mPaste.visitInsn(Opcodes.POP);
+            mPaste.visitTryCatchBlock(lSyncS, lSyncE, lSyncC, null);
+            mPaste.visitFieldInsn(Opcodes.GETSTATIC, SELF, "lock", O);
+            mPaste.visitVarInsn(Opcodes.ASTORE, 0);
+            mPaste.visitVarInsn(Opcodes.ALOAD, 0);
+            mPaste.visitInsn(Opcodes.MONITORENTER);
+            mPaste.visitLabel(lSyncS);
+            mPaste.visitFieldInsn(Opcodes.GETSTATIC, SELF, "res", S);
+            mPaste.visitVarInsn(Opcodes.ASTORE, 1);
+            mPaste.visitVarInsn(Opcodes.ALOAD, 0);
+            mPaste.visitInsn(Opcodes.MONITOREXIT);
+            mPaste.visitLabel(lSyncE);
+            mPaste.visitVarInsn(Opcodes.ALOAD, 1);
+            mPaste.visitInsn(Opcodes.ARETURN);
+            mPaste.visitLabel(lSyncC);
+            mPaste.visitVarInsn(Opcodes.ASTORE, 2);
+            mPaste.visitVarInsn(Opcodes.ALOAD, 0);
+            mPaste.visitInsn(Opcodes.MONITOREXIT);
+            mPaste.visitVarInsn(Opcodes.ALOAD, 2);
+            mPaste.visitInsn(Opcodes.ATHROW);
+            mPaste.visitLabel(lN);
+            mPaste.visitInsn(Opcodes.ACONST_NULL);
+            mPaste.visitInsn(Opcodes.ARETURN);
+        }
+        mPaste.visitMaxs(0, 0);
+        mPaste.visitEnd();
 
         cw.visitEnd();
         return cw.toByteArray();

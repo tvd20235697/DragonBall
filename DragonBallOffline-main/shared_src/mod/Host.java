@@ -42,6 +42,9 @@ public abstract class Host {
 
    public abstract boolean unlocked();
 
+   /** Tên bot sinh từ một số, cùng số thì cùng tên. */
+   public abstract String botName(int seed);
+
    /** Tắt menu hack (hỏi lại trước khi tắt). */
    public abstract void lock();
 

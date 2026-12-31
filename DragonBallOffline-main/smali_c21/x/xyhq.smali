@@ -14048,6 +14048,8 @@
 
     if-gez v1, :cond_489
 
+    iput-boolean v4, v0, Lx/xyhq;->xfi1:Z
+
     iput-boolean v4, v0, Lx/xyhq;->x5p9:Z
 
     iput v4, v0, Lx/xyhq;->xss0:I

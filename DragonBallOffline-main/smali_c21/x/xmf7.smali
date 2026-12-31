@@ -4451,7 +4451,7 @@
 
     move-result-object p0
     :try_end_4
-    .catch Ljavax/microedition/rms/InvalidRecordIDException; {:try_start_0 .. :try_end_4} :catch_5
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_4} :catch_5
 
     return-object p0
 

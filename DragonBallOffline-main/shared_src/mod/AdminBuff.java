@@ -233,9 +233,21 @@ public final class AdminBuff {
       return n.length() == 0 ? "Chỉ số " + id : n;
    }
 
-   /** Mức an toàn: cộng dồn nhiều món vẫn không tràn số. */
+   /** Giới hạn chỉ số theo yêu cầu cân bằng game. */
    public static int maxParam(int id) {
-      return rawOptionName(id).indexOf('%') >= 0 ? 32767 : (id == OPT_COUNT ? MAX_QTY : 1000000);
+      if (id == OPT_COUNT) {
+         return MAX_QTY;
+      }
+      if (id == 50 || id == 49 || id == 147) {
+         return 27;
+      }
+      if (id == 77 || id == 103) {
+         return 35;
+      }
+      if (id == 5 || rawOptionName(id).indexOf('%') >= 0) {
+         return 100;
+      }
+      return 1000000;
    }
 
    /** Loại có chỗ mặc trên người. */

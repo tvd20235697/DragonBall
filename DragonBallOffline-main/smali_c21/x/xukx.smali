@@ -384,11 +384,49 @@
 
     move-result-object v1
 
-    filled-new-array {v3, v4, v5, v1, v0}, [Ljava/lang/String;
+    const/4 v2, 0x6
 
-    move-result-object v0
+    new-array v2, v2, [Ljava/lang/String;
 
-    sput-object v0, Lx/x9jw;->x004:[Ljava/lang/String;
+    const/4 v6, 0x0
+
+    aput-object v3, v2, v6
+
+    const/4 v6, 0x1
+
+    aput-object v4, v2, v6
+
+    const/4 v6, 0x2
+
+    aput-object v5, v2, v6
+
+    const/4 v6, 0x3
+
+    aput-object v1, v2, v6
+
+    invoke-static {}, Lmod/AutoMod;->isQuickMapEnabled()Z
+
+    move-result v6
+
+    if-eqz v6, :cond_qm_off
+
+    const-string v6, "[x]   Load map nhanh"
+
+    goto :goto_qm_done
+
+    :cond_qm_off
+    const-string v6, "[  ]   Load map nhanh"
+
+    :goto_qm_done
+    const/4 v1, 0x4
+
+    aput-object v6, v2, v1
+
+    const/4 v1, 0x5
+
+    aput-object v0, v2, v1
+
+    sput-object v2, Lx/x9jw;->x004:[Ljava/lang/String;
 
     sget-object v0, Lx/x9jw;->x004:[Ljava/lang/String;
 

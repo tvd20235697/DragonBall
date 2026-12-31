@@ -31883,6 +31883,8 @@
     return-void
 
     :sswitch_24d
+    invoke-static {p2}, Lmod/BotBeggar;->onInviteDeclined(Ljava/lang/Object;)V
+
     iput-object v3, p0, Lx/x1at;->x3u4:Lx/x1uf;
 
     return-void

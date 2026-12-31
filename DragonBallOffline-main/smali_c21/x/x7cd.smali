@@ -461,7 +461,7 @@
 
 .field public xvkd:S
 
-.field xvkd:Z
+.field public xvkd:Z
 
 .field public xvkd:[B
 

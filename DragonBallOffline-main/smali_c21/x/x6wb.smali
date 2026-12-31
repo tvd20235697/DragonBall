@@ -1581,7 +1581,7 @@
     goto/16 :goto_2
 .end method
 
-.method static x3u4(ILx/xcn3;)Lx/xe73;
+.method public static x3u4(ILx/xcn3;)Lx/xe73;
     .registers 2
 
     invoke-static {p0, p1}, Lx/x6wb;->xvkd(ILx/xcn3;)Lx/xe73;

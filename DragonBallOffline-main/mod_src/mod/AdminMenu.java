@@ -43,6 +43,7 @@ public final class AdminMenu {
         "Ở dơ",
         "Ăn trộm",
         "Sói Héc Quyn",
+        "Xinbatô",
         "Broly",
         "Virut",
         "Raiti",
@@ -58,6 +59,7 @@ public final class AdminMenu {
         {"ở dơ", "o do"},
         {"ăn trộm", "an trom"},
         {"sói hẹc quyn", "sói héc quyn", "soi hec quyn"},
+        {"xinbatô", "xinbato"},
         {"broly"},
         {"virut"},
         {"raiti"},
@@ -102,8 +104,8 @@ public final class AdminMenu {
     private static final int OSIN_BUFF_DURATION_MS = 600000;
     private static int osinBuffTick = 0;
 
-    // NPC Ký gửi (xb73) - add level-2 buffs (1150-1153) + Bánh tét (752) & Bánh chưng (753)
-    private static final int[] KYGUI_BUFF_V2_IDS = {1150, 1151, 1152, 1153, 752, 753};
+    // NPC Ký gửi (xb73) - add level-2 buffs (1150-1153); Bánh tét (752) & Bánh chưng (753) sold by NPC Nồi bánh (66)
+    private static final int[] KYGUI_BUFF_V2_IDS = {1150, 1151, 1152, 1153};
     private static final int[] CAKE_ITEM_IDS = {752, 753};
     private static final int[] CAKE_ICON_IDS = {7079, 7080};
     private static final int[] CAKE_BONUS_PCT = {20, 30};
@@ -134,6 +136,9 @@ public final class AdminMenu {
     private static int thienSuTick = 0;
     private static Field fPlayerBody;       // Lx/x7cd;.xyhq:[Lx/xe73;
     private static Field fPlayerUnlockMask; // Lx/x7cd;.x102:I
+    private static Method mCanOpenThienSu;  // Lx/x6gh;.xaqf:(Lx/x7cd;)Z
+    private static Method mShopIdForNpc;    // Lx/x0lg;.x3u4:(I)I
+    private static Method mOpenShopById;    // Lx/xzri;.xvkd:(I)V
 
     // Recalc final myChar stats with Cuồng Nộ / Biến Khỉ / Bổ Huyết / Bổ Khí multipliers
     private static Method mSyncMyCharStats; // Lx/xzdk;.x5e6:()V
@@ -296,7 +301,7 @@ public final class AdminMenu {
     private static Field fPlayerBag;      // Lx/x7cd;.x004:[Lx/xe73;
     private static Field fPlayerHasPet;   // Lx/x7cd;.x5p9:Z
     private static Field fPlayerFusion;   // Lx/x7cd;.x38g:B
-    private static Field fPlayerGender;   // Lx/x7cd;.x9xs:B
+    private static Field fPlayerGender;   // Lx/x7cd;.x3u4:B
     private static Field fPlayerGold;     // Lx/x7cd;.x3u4:J
     private static Field fPlayerGem;      // Lx/x7cd;.x4qd:I
     private static Field fPetBody;        // Lx/x7cd;.x3u4:[Lx/xe73;
@@ -597,7 +602,7 @@ public final class AdminMenu {
                 } else if (id >= 420 && id <= 422) {
                     playLtnKbb(id - 420);
                 } else if (id == 430) {
-                    xab6.x3u4("Chọn ai đây: chọn 1 lượt Vàng (10Tr) hoặc Ngọc (10) để quay thưởng ngẫu nhiên 50/50!");
+                    openLtnChonAiDayMenu("Thể lệ Chọn ai đây:\nĐặt 10 Tr vàng hoặc 10 ngọc để quay ngẫu nhiên 50/50.\nThắng nhận +10 Tr vàng / +10 ngọc!");
                 } else if (id == 431) {
                     playLtnChonAiDay(false);
                 } else if (id == 432) {
@@ -608,6 +613,28 @@ public final class AdminMenu {
                     xab6.x3u4("Đã tắt menu cheat đầy đủ");
                 } else if (id == 451) {
                     closeDialogSafe();
+                } else if (id == 460) {
+                    buyCakeFromNpc(753, 1, 20000000L);
+                } else if (id == 461) {
+                    buyCakeFromNpc(752, 1, 20000000L);
+                } else if (id == 462) {
+                    buyCakeFromNpc(753, 5, 100000000L);
+                } else if (id == 463) {
+                    buyCakeFromNpc(752, 5, 100000000L);
+                } else if (id == 470) {
+                    openToriBotLearnMoreMenu();
+                } else if (id == 471) {
+                    openToriBotShopThienSu();
+                } else if (id == 472) {
+                    openToriBotDonateMenu();
+                } else if (id == 473) {
+                    openExternalUrl("https://github.com/duykhang020806/DragonBallOffline");
+                } else if (id == 474) {
+                    openExternalUrl("https://ngoc-rong-offline.userjot.com/");
+                } else if (id == 475) {
+                    openExternalUrl("https://cnote.site/d162");
+                } else if (id >= 1000 && id <= 1300) {
+                    teleportToClanNoticeMap(id - 1000);
                 }
             } catch (Throwable t) {
                 ModLog.logError("AdminMenu.action(" + id + ")", t);
@@ -880,7 +907,7 @@ public final class AdminMenu {
             fPlayerBag = findField(cX7cd, "x004", cXe73Arr, false);
             fPlayerHasPet = findField(cX7cd, "x5p9", boolean.class, false);
             fPlayerFusion = findField(cX7cd, "x38g", byte.class, false);
-            fPlayerGender = findField(cX7cd, "x9xs", byte.class, false);
+            fPlayerGender = findField(cX7cd, "x3u4", byte.class, false);
             fPlayerGold = findField(cX7cd, "x3u4", long.class, false);
             fPlayerGem = findField(cX7cd, "x4qd", int.class, false);
             fPetBody = findField(cX7cd, "x3u4", cXe73Arr, false);
@@ -1094,6 +1121,12 @@ public final class AdminMenu {
             try {
                 Class<?> cX391 = Class.forName("x.x391", false, cl);
                 mIsLanClient = findMethod(cX391, "xyhq", boolean.class, true);
+            } catch (Throwable ignored) {}
+            try {
+                mCanOpenThienSu = findMethod(cX6gh, "xaqf", boolean.class, true, cX7cd);
+                Class<?> cX0lg = Class.forName("x.x0lg", false, cl);
+                mShopIdForNpc = findMethod(cX0lg, "x3u4", int.class, true, int.class);
+                mOpenShopById = findMethod(cXzri, "xvkd", void.class, true, int.class);
             } catch (Throwable ignored) {}
             try {
                 fBossLiveRef = findField(cXzs3, "x3u4", cXyhq, false);
@@ -1350,7 +1383,10 @@ public final class AdminMenu {
                         if (botNameMap.size() >= 512) {
                             botNameMap.clear();
                         }
-                        target = BotNameGen.pickName(id, cur);
+                        target = BotWorld.nameOf(id);
+                        if (target == null) {
+                            target = BotNameGen.pickName(id, cur);
+                        }
                         if (target != null) {
                             botNameMap.put(key, target);
                         }
@@ -2059,7 +2095,7 @@ public final class AdminMenu {
 
     private static void syncLyTieuNuongNpc() {
         ltnTick++;
-        if (ltnTick % 30 != 0) return;
+        if (ltnTick % 10 != 0) return;
         if (fMapIdStatic == null || fMapNpcs == null || ctorNpc == null
                 || fNpcTplObj == null || fNpcTplId == null) {
             return;
@@ -2069,20 +2105,32 @@ public final class AdminMenu {
             if (mapId != 5) return; // Đảo Kamê
             xfi1 npcs = (xfi1) fMapNpcs.get(null);
             if (npcs == null) return;
+            boolean hasLtn = false;
+            boolean hasPot = false;
             for (int i = 0; i < npcs.size(); i++) {
                 Object npc = npcs.elementAt(i);
                 if (npc == null) continue;
                 Object tpl = fNpcTplObj.get(npc);
-                if (tpl != null && fNpcTplId.getInt(tpl) == 54) {
-                    return; // Already spawned
+                if (tpl != null) {
+                    int tid = fNpcTplId.getInt(tpl);
+                    if (tid == 54) hasLtn = true;
+                    if (tid == 66) hasPot = true;
                 }
             }
-            Object ltn = ctorNpc.newInstance(
-                    Integer.valueOf(54), Integer.valueOf(1),
-                    Integer.valueOf(1304), Integer.valueOf(408),
-                    Integer.valueOf(54), Integer.valueOf(3049));
-            npcs.addElement(ltn);
-            ModLog.log("Spawned NPC Lý Tiểu Nương (54) at map 5 (1304, 408)");
+            if (!hasLtn) {
+                Object ltn = ctorNpc.newInstance(
+                        Integer.valueOf(54), Integer.valueOf(1),
+                        Integer.valueOf(1304), Integer.valueOf(408),
+                        Integer.valueOf(54), Integer.valueOf(3049));
+                npcs.addElement(ltn);
+            }
+            if (!hasPot) {
+                Object pot = ctorNpc.newInstance(
+                        Integer.valueOf(66), Integer.valueOf(1),
+                        Integer.valueOf(1140), Integer.valueOf(408),
+                        Integer.valueOf(66), Integer.valueOf(7084));
+                npcs.addElement(pot);
+            }
         } catch (Throwable ignored) {}
     }
 
@@ -2112,6 +2160,145 @@ public final class AdminMenu {
         } catch (Throwable ignored) {}
     }
 
+    public static void openToriBotMenuSafe() {
+        try {
+            resolve();
+            openToriBotMenu();
+        } catch (Throwable ignored) {}
+    }
+
+    static void openToriBotMenu() throws Exception {
+        xvdb menu = (xvdb) fMenu.get(null);
+        if (menu == null) return;
+        xfi1 items = new xfi1("tori_bot");
+        items.addElement(new xav5("Shop Thiên Sứ", ADMIN_LISTENER, 471, null));
+        items.addElement(new xav5("Tìm\nHiểu Thêm", ADMIN_LISTENER, 470, null));
+        items.addElement(new xav5("Đóng", ADMIN_LISTENER, 99, null));
+        fMenuShow.setBoolean(menu, false);
+        menu.x3u4(items);
+        showNpcPopup(74, "Ngươi tìm ta có việc gì?");
+    }
+
+    private static void openToriBotShopThienSu() {
+        try {
+            Object player = getSavePlayer();
+            boolean unlocked = false;
+            if (player != null && mCanOpenThienSu != null) {
+                unlocked = ((Boolean) mCanOpenThienSu.invoke(null, player)).booleanValue();
+            }
+            if (!unlocked) {
+                xab6.x3u4("Yêu cầu mặc đủ 5 món huỷ diệt hoặc 1 món thiên sứ.");
+                return;
+            }
+            if (mShopIdForNpc != null && mOpenShopById != null) {
+                int shopId = ((Integer) mShopIdForNpc.invoke(null, Integer.valueOf(74))).intValue();
+                if (shopId >= 0) {
+                    mOpenShopById.invoke(null, Integer.valueOf(shopId));
+                    return;
+                }
+            }
+            xab6.x3u4("Không mở được Shop Thiên Sứ.");
+        } catch (Throwable t) {
+            ModLog.logError("AdminMenu.openToriBotShopThienSu", t);
+        }
+    }
+
+    private static void openToriBotLearnMoreMenu() throws Exception {
+        xvdb menu = (xvdb) fMenu.get(null);
+        if (menu == null) return;
+        xfi1 items = new xfi1("tori_learn");
+        items.addElement(new xav5("Donate", ADMIN_LISTENER, 472, null));
+        items.addElement(new xav5("Link\ndự án", ADMIN_LISTENER, 473, null));
+        items.addElement(new xav5("Báo lỗi\nGóp Ý", ADMIN_LISTENER, 474, null));
+        fMenuShow.setBoolean(menu, false);
+        menu.x3u4(items);
+        showNpcPopup(74, "Bản Ngọc Rồng Offline này được phát triển thêm từ bản Offline của tác giả KKRot. Việc bỏ đeo lưng, pet, đổi khu vực mình sẽ tôn trọng và không thêm vào lại\nBạn có thể đóng góp tính năng mới và cơ chế thú vị cho dự án.");
+    }
+
+    private static void openToriBotDonateMenu() throws Exception {
+        xvdb menu = (xvdb) fMenu.get(null);
+        if (menu == null) return;
+        xfi1 items = new xfi1("tori_donate");
+        items.addElement(new xav5("Mã QR", ADMIN_LISTENER, 475, null));
+        items.addElement(new xav5("Đóng", ADMIN_LISTENER, 99, null));
+        fMenuShow.setBoolean(menu, false);
+        menu.x3u4(items);
+        showNpcPopup(74, "Donate cho mình 1 ly cafe nhé. Mọi tính năng trong game đều miễn phí. Tất cả do bạn làm chủ.\nSTK: 1037675033 VIETCOMBANK");
+    }
+
+    private static void openExternalUrl(String url) {
+        try {
+            Context ctx = javax.microedition.util.ContextHolder.getAppContext();
+            if (ctx == null) return;
+            android.content.Intent intent = new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url));
+            intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+            ctx.startActivity(intent);
+        } catch (Throwable t) {
+            ModLog.logError("AdminMenu.openExternalUrl", t);
+        }
+    }
+
+    public static void openNoiBanhMenuSafe() {
+        try {
+            resolve();
+            openNoiBanhMenu();
+        } catch (Throwable ignored) {}
+    }
+
+    static void openNoiBanhMenu() throws Exception {
+        xvdb menu = (xvdb) fMenu.get(null);
+        if (menu == null) return;
+        xfi1 items = new xfi1("noi_banh");
+        items.addElement(new xav5("Bánh chưng\n20 Tr vàng", ADMIN_LISTENER, 460, null));
+        items.addElement(new xav5("Bánh tét\n20 Tr vàng", ADMIN_LISTENER, 461, null));
+        items.addElement(new xav5("x5 Bánh chưng\n100 Tr vàng", ADMIN_LISTENER, 462, null));
+        items.addElement(new xav5("x5 Bánh tét\n100 Tr vàng", ADMIN_LISTENER, 463, null));
+        items.addElement(new xav5("Đóng", ADMIN_LISTENER, 99, null));
+        fMenuShow.setBoolean(menu, false);
+        menu.x3u4(items);
+        showNpcPopup(66, "Nồi bánh Tết!\nBánh chưng (+30% HP/KI/SĐ 45p) & Bánh tét (+20% HP/KI/SĐ 45p)\nGiá: 20 Tr vàng / 1 cái.");
+    }
+
+    private static void buyCakeFromNpc(int itemId, int qty, long totalGold) throws Exception {
+        Object save = mGetSave != null ? mGetSave.invoke(null) : null;
+        Object player = (save != null && fSavePlayer != null) ? fSavePlayer.get(save) : null;
+        if (player == null || fPlayerGold == null) return;
+        long curGold = fPlayerGold.getLong(player);
+        if (curGold < totalGold) {
+            xab6.x3u4("Bạn không đủ vàng!");
+            return;
+        }
+        Object[] bag = fPlayerBag != null ? (Object[]) fPlayerBag.get(player) : null;
+        if (bag == null || mCreateItem == null || mFindSlot == null) return;
+        Object item = mCreateItem.invoke(null,
+                Integer.valueOf(itemId), Integer.valueOf(qty), Integer.valueOf(-1), Integer.valueOf(0));
+        if (item == null) return;
+        int slot = ((Integer) mFindSlot.invoke(null, bag, item)).intValue();
+        if (slot < 0 || slot >= bag.length) {
+            xab6.x3u4("Hành trang đã đầy!");
+            return;
+        }
+        fPlayerGold.setLong(player, curGold - totalGold);
+        syncHudMoney(player);
+        Object existing = bag[slot];
+        boolean isEmpty = (existing == null) || ((Boolean) mItemIsNull.invoke(existing)).booleanValue();
+        if (isEmpty) {
+            bag[slot] = item;
+        } else if (fItemQty != null) {
+            fItemQty.setInt(existing, fItemQty.getInt(existing) + qty);
+        }
+        if (mSyncBag != null) mSyncBag.invoke(null, player, Boolean.TRUE);
+        if (mSaveNow != null) mSaveNow.invoke(save);
+        xab6.x3u4("Đã mua x" + qty + " " + (itemId == 753 ? "Bánh chưng" : "Bánh tét") + "!");
+    }
+
+    public static void openLyTieuNuongMenuSafe() {
+        try {
+            resolve();
+            openLyTieuNuongMenu();
+        } catch (Throwable ignored) {}
+    }
+
     static void openLyTieuNuongMenu() throws Exception {
         xvdb menu = (xvdb) fMenu.get(null);
         if (menu == null) return;
@@ -2122,7 +2309,7 @@ public final class AdminMenu {
         items.addElement(new xav5("Đóng", ADMIN_LISTENER, 99, null));
         fMenuShow.setBoolean(menu, false);
         menu.x3u4(items);
-        showWarningPopup("|0|Mini game Lý Tiểu Nương!\nChọn trò chơi bên dưới.");
+        showNpcPopup(54, "Mini game Lý Tiểu Nương!\nChọn trò chơi bên dưới.");
     }
 
     static void openLtnKbbBetMenu() throws Exception {
@@ -2135,6 +2322,7 @@ public final class AdminMenu {
         items.addElement(new xav5("Đóng", ADMIN_LISTENER, 99, null));
         fMenuShow.setBoolean(menu, false);
         menu.x3u4(items);
+        showNpcPopup(54, "Kéo Búa Bao!\nChọn mức vàng muốn cược bên dưới.");
     }
 
     private static void openLtnKbbPlayMenu(String msg) throws Exception {
@@ -2148,7 +2336,7 @@ public final class AdminMenu {
         items.addElement(new xav5("Nghỉ chơi", ADMIN_LISTENER, 99, null));
         fMenuShow.setBoolean(menu, false);
         menu.x3u4(items);
-        showWarningPopup("|0|" + msg);
+        showNpcPopup(54, msg);
     }
 
     private static void playLtnKbb(int choice) throws Exception {
@@ -2255,6 +2443,10 @@ public final class AdminMenu {
     }
 
     static void openLtnChonAiDayMenu() throws Exception {
+        openLtnChonAiDayMenu("Chọn ai đây!\nĐặt 10 Tr vàng hoặc 10 ngọc để quay thưởng 50/50.\nThắng ăn gấp đôi, thua mất tiền cược!");
+    }
+
+    static void openLtnChonAiDayMenu(String msg) throws Exception {
         xvdb menu = (xvdb) fMenu.get(null);
         if (menu == null) return;
         xfi1 items = new xfi1("ltn_cad");
@@ -2264,6 +2456,7 @@ public final class AdminMenu {
         items.addElement(new xav5("Đóng", ADMIN_LISTENER, 99, null));
         fMenuShow.setBoolean(menu, false);
         menu.x3u4(items);
+        showNpcPopup(54, msg);
     }
 
     private static void playLtnChonAiDay(boolean isGem) throws Exception {
@@ -2274,23 +2467,23 @@ public final class AdminMenu {
         if (isGem && fPlayerGem != null) {
             int cur = fPlayerGem.getInt(player);
             if (cur < 10) {
-                xab6.x3u4("Bạn không đủ 10 ngọc!");
+                openLtnChonAiDayMenu("Bạn không đủ 10 ngọc để chơi!");
                 return;
             }
             fPlayerGem.setInt(player, win ? cur + 10 : cur - 10);
             syncHudMoney(player);
             if (mSaveNow != null) mSaveNow.invoke(save);
-            xab6.x3u4(win ? "Chọn ai đây: Bạn THẮNG +10 ngọc!" : "Chọn ai đây: Bạn THUA -10 ngọc!");
+            openLtnChonAiDayMenu(win ? "Chọn ai đây:\nChúc mừng! Bạn THẮNG +10 ngọc!" : "Chọn ai đây:\nRất tiếc! Bạn THUA -10 ngọc!");
         } else if (!isGem && fPlayerGold != null) {
             long cur = fPlayerGold.getLong(player);
             if (cur < 10000000L) {
-                xab6.x3u4("Bạn không đủ 10 Tr vàng!");
+                openLtnChonAiDayMenu("Bạn không đủ 10 Tr vàng để chơi!");
                 return;
             }
             fPlayerGold.setLong(player, win ? cur + 10000000L : cur - 10000000L);
             syncHudMoney(player);
             if (mSaveNow != null) mSaveNow.invoke(save);
-            xab6.x3u4(win ? "Chọn ai đây: Bạn THẮNG +10 Tr vàng!" : "Chọn ai đây: Bạn THUA -10 Tr vàng!");
+            openLtnChonAiDayMenu(win ? "Chọn ai đây:\nChúc mừng! Bạn THẮNG +10 Tr vàng!" : "Chọn ai đây:\nRất tiếc! Bạn THUA -10 Tr vàng!");
         }
     }
 
@@ -2633,6 +2826,58 @@ public final class AdminMenu {
         xab6.x3u4(msg);
     }
 
+    private static Object findMapNpcByTemplate(int tplId) {
+        try {
+            if (fMapNpcs != null && fNpcTplObj != null && fNpcTplId != null) {
+                xfi1 npcs = (xfi1) fMapNpcs.get(null);
+                if (npcs != null) {
+                    for (int i = 0; i < npcs.size(); i++) {
+                        Object npc = npcs.elementAt(i);
+                        if (npc == null) continue;
+                        Object tpl = fNpcTplObj.get(npc);
+                        if (tpl != null && fNpcTplId.getInt(tpl) == tplId) {
+                            return npc;
+                        }
+                    }
+                }
+            }
+            if (ctorNpc != null) {
+                int x = 0, y = 0, av = 0;
+                if (tplId == 54) {
+                    x = 1304; y = 408; av = 3049;
+                } else if (tplId == 66) {
+                    x = 1140; y = 408; av = 7084;
+                } else if (tplId == 74) {
+                    x = 426; y = 432; av = 10477;
+                }
+                return ctorNpc.newInstance(
+                        Integer.valueOf(tplId), Integer.valueOf(1),
+                        Integer.valueOf(x), Integer.valueOf(y),
+                        Integer.valueOf(tplId), Integer.valueOf(av));
+            }
+        } catch (Throwable ignored) {}
+        return null;
+    }
+
+    private static void showNpcPopup(int tplId, String text) {
+        try {
+            closeAdminPopup();
+            if (mAddPopup == null) return;
+            Object npc = findMapNpcByTemplate(tplId);
+            if (npc == null) {
+                if (dummyNpc == null && ctorNpc != null) {
+                    dummyNpc = ctorNpc.newInstance(
+                            Integer.valueOf(-1), Integer.valueOf(0), Integer.valueOf(0),
+                            Integer.valueOf(0), Integer.valueOf(0), Integer.valueOf(0));
+                }
+                npc = dummyNpc;
+            }
+            activeAdminPopup = mAddPopup.invoke(null, text, Integer.valueOf(100000), npc);
+        } catch (Throwable t) {
+            ModLog.logError("AdminMenu.showNpcPopup", t);
+        }
+    }
+
     private static void showWarningPopup(String text) {
         try {
             closeAdminPopup();
@@ -2734,7 +2979,7 @@ public final class AdminMenu {
     }
 
     private static boolean isAnyMiniBoss(String nameLower) {
-        if (nameLower != null && nameLower.indexOf("ssj broly") >= 0) return false;
+        if (nameLower != null && (nameLower.indexOf("ssj broly") >= 0 || nameLower.indexOf("super broly") >= 0)) return false;
         for (int i = 0; i < MINI_BOSS_MATCH.length; i++) {
             if (matchesMiniBoss(nameLower, i)) return true;
         }
@@ -2816,6 +3061,7 @@ public final class AdminMenu {
         if (s.indexOf("chilled") >= 0) return 100;
         if (s.indexOf("cumber") >= 0) return 110;
         if (s.startsWith("fide vàng")) return 120;
+        if (s.indexOf("super broly") >= 0) return 125;
         if (s.indexOf("ssj broly") >= 0) return 130;
         return 900;
     }
@@ -2833,6 +3079,7 @@ public final class AdminMenu {
         if (getBool(fBFlagXss0, b)) return "xen_bo_hung";
         if (s.startsWith("fide đại ca")) return "fide đại ca";
         if (s.equals("cooler") || s.equals("cooler 2")) return "cooler";
+        if (s.indexOf("super broly") >= 0) return "super broly";
         if (s.indexOf("ssj broly") >= 0) return "ssj broly";
         if (s.equals("xên bọ hung") || s.equals("xên hoàn thiện") || s.equals("siêu xên hoàn thiện")) return "xen_bo_hung";
         if (s.startsWith("xên con")) return "xên con";
@@ -3118,8 +3365,8 @@ public final class AdminMenu {
                 } else if (miniIdx == ALL_MINI_BOSS) {
                     if (!isAnyMiniBoss(nameLower)) continue;
                     if (nameLower.indexOf("[test]") >= 0 || nameLower.indexOf("(test)") >= 0) continue;
-                    // Hide normal Broly, keep Super Broly
-                    if (nameLower.indexOf("broly") >= 0 && nameLower.indexOf("super broly") < 0) continue;
+                    // Hide Broly from Mini Boss (Super Broly is in Boss thế giới)
+                    if (nameLower.indexOf("broly") >= 0) continue;
                 } else {
                     if (isAnyMiniBoss(nameLower) || isExcludedWorldBoss(nameLower, tplId)) continue;
                 }
@@ -3239,6 +3486,112 @@ public final class AdminMenu {
             return id == 592 || id == 593 || id == 594;
         } catch (Throwable ignored) {}
         return false;
+    }
+
+    public static void appendClanMsgMenu(xfi1 menuItems, Object clanMsgObj) {
+        try {
+            if (menuItems == null || clanMsgObj == null) return;
+            resolve();
+            Field fLines = findField(clanMsgObj.getClass(), "x3u4", String[].class, false);
+            if (fLines == null) return;
+            String[] lines = (String[]) fLines.get(clanMsgObj);
+            if (lines == null || lines.length == 0) return;
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < lines.length; i++) {
+                if (lines[i] == null) continue;
+                if (sb.length() > 0) sb.append(' ');
+                sb.append(lines[i]);
+            }
+            String full = sb.toString();
+            String marker = "vừa xuất hiện tại ";
+            int idx = full.toLowerCase().indexOf(marker);
+            if (idx < 0) return;
+            String mapPart = full.substring(idx + marker.length()).trim();
+            while (mapPart.length() > 0) {
+                char last = mapPart.charAt(mapPart.length() - 1);
+                if (last == '.' || last == '!' || last == '?' || last == ',' || last == ')') {
+                    mapPart = mapPart.substring(0, mapPart.length() - 1).trim();
+                } else {
+                    break;
+                }
+            }
+            if (mapPart.length() == 0) return;
+            int mapId = findMapIdByName(mapPart);
+            if (mapId >= 0) {
+                menuItems.addElement(new xav5("Dịch chuyển", ADMIN_LISTENER, 1000 + mapId, null));
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    private static int findMapIdByName(String name) {
+        if (name == null || name.length() == 0) return -1;
+        String target = name.trim().toLowerCase();
+        int partial = -1;
+        for (int i = 0; i <= 210; i++) {
+            String mn = getMapName(i);
+            if (mn == null || mn.length() == 0) continue;
+            String low = mn.trim().toLowerCase();
+            if (low.equals(target)) return i;
+            if (partial < 0 && low.length() >= 3 && (target.indexOf(low) >= 0 || low.indexOf(target) >= 0)) {
+                partial = i;
+            }
+        }
+        return partial;
+    }
+
+    private static long lastClanTpAt = 0L;
+
+    private static void teleportToClanNoticeMap(int mapId) {
+        try {
+            if (!isWearingYardratCostume()) {
+                xab6.x3u4("Yêu cầu có cải trang Yadrat");
+                return;
+            }
+            long now = System.currentTimeMillis();
+            long remain = 15000L - (now - lastClanTpAt);
+            if (remain > 0L) {
+                xab6.x3u4("Vui lòng chờ " + ((remain + 999L) / 1000L) + " giây nữa mới dịch chuyển tiếp!");
+                return;
+            }
+            lastClanTpAt = now;
+            if (fPanel != null) {
+                Object panel = fPanel.get(null);
+                if (panel != null) {
+                    if (mPanelHide != null) mPanelHide.invoke(panel);
+                    if (fPanelIsShow != null) fPanelIsShow.setBoolean(panel, false);
+                }
+            }
+            int tx = 300;
+            int ty = 300;
+            try {
+                if (fBossArr != null && fBossCount != null) {
+                    Object[] arr = (Object[]) fBossArr.get(null);
+                    int cnt = fBossCount.getInt(null);
+                    Object player = getSavePlayer();
+                    if (arr != null) {
+                        for (int i = 0; i < cnt && i < arr.length; i++) {
+                            Object b = arr[i];
+                            if (b == null) continue;
+                            BossState st = computeBossState(b, player);
+                            if (st != null && st.alive && st.mapId == mapId) {
+                                tx = st.x;
+                                ty = st.y;
+                                break;
+                            }
+                        }
+                    }
+                }
+            } catch (Throwable ignored) {}
+            if (mDcttBoss != null) {
+                boolean ok = ((Boolean) mDcttBoss.invoke(null, Integer.valueOf(mapId), Integer.valueOf(tx), Integer.valueOf(ty))).booleanValue();
+                if (ok) return;
+            }
+            if (mTeleport != null) {
+                mTeleport.invoke(null, Integer.valueOf(mapId), Integer.valueOf(tx), Integer.valueOf(ty));
+            }
+        } catch (Throwable t) {
+            ModLog.logError("AdminMenu.teleportToClanNoticeMap", t);
+        }
     }
 
     static void teleportToBoss(int topId) {
@@ -3847,15 +4200,8 @@ public final class AdminMenu {
                 return true;
             }
             SmartBotAI.onPlayerChat(s);
-            if (t.length() < 2 || t.length() > 5 || t.charAt(0) != 'm') return false;
-            for (int i = 1; i < t.length(); i++) {
-                char c = t.charAt(i);
-                if (c < '0' || c > '9') return false;
-            }
-            int mapId = Integer.parseInt(t.substring(1));
-            if (mapId < 0) return false;
-            pendingTpMapId = mapId;
-            return true;
+            ClanTroi.onPlayerChat(s);
+            return false;
         } catch (Throwable ignored) {
             return false;
         }

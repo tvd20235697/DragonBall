@@ -1,4 +1,4 @@
-.class final Lx/xziu;
+.class public final Lx/xziu;
 .super Lx/xzrt;
 
 

@@ -36,6 +36,8 @@
 
     iput-wide p2, p1, Lx/x6we;->x3u4:J
 
+    invoke-static {p1}, Lmod/BotWorld;->idler(Lx/x6we;)V
+
     invoke-static {p1}, Lx/xle6;->x3u4(Lx/x6we;)Lx/x6we;
 
     sget-object p2, Ljava/lang/System;->out:Ljava/io/PrintStream;

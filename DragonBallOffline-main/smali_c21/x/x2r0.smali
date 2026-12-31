@@ -358,9 +358,9 @@
 
     invoke-virtual {p0, v0}, Ljava/lang/String;->endsWith(Ljava/lang/String;)Z
 
-    move-result p0
+    move-result v0
 
-    if-eqz p0, :cond_b1
+    if-eqz v0, :cond_b1
 
     invoke-static {}, Lx/x2r0;->x004()Z
 
@@ -379,6 +379,23 @@
     goto :goto_92
 
     :cond_b1
+    if-eqz p0, :cond_not_qm
+
+    const-string v0, "Load map nhanh"
+
+    invoke-virtual {p0, v0}, Ljava/lang/String;->endsWith(Ljava/lang/String;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_not_qm
+
+    invoke-static {}, Lmod/AutoMod;->toggleQuickMap()V
+
+    invoke-static {}, Lx/xukx;->xm61()V
+
+    return v1
+
+    :cond_not_qm
     const/4 p0, 0x0
 
     return p0

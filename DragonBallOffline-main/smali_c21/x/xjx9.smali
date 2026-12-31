@@ -1,4 +1,4 @@
-.class final Lx/xjx9;
+.class public final Lx/xjx9;
 .super Ljava/lang/Object;
 
 
@@ -7,9 +7,9 @@
 
 .field x004:I
 
-.field x004:J
+.field public x004:J
 
-.field x004:Lx/x9io;
+.field public x004:Lx/x9io;
 
 .field x004:Lx/xyhq;
 
@@ -25,7 +25,7 @@
 
 .field x1dy:J
 
-.field x1oh:B
+.field public x1oh:B
 
 .field x1oh:I
 
@@ -45,9 +45,9 @@
 
 .field x38g:J
 
-.field x3u4:B
+.field public x3u4:B
 
-.field x3u4:I
+.field public x3u4:I
 
 .field x3u4:J
 
@@ -61,11 +61,11 @@
 
 .field x3u4:Lx/xyhq;
 
-.field x3u4:Lx/xzrt;
+.field public x3u4:Lx/xzrt;
 
 .field x3u4:Z
 
-.field final x3u4:[J
+.field public final x3u4:[J
 
 .field x3u4:[Lx/x0h7;
 
@@ -139,7 +139,7 @@
 
 .field x9oi:I
 
-.field x9xs:B
+.field public x9xs:B
 
 .field x9xs:I
 
@@ -243,7 +243,7 @@
 
 .field xv4z:J
 
-.field xv4z:Lx/x9io;
+.field public xv4z:Lx/x9io;
 
 .field xv4z:Lx/xyhq;
 
@@ -273,9 +273,9 @@
 
 .field xyhq:J
 
-.field xyhq:Lx/x9io;
+.field public xyhq:Lx/x9io;
 
-.field xyhq:Lx/xyhq;
+.field public xyhq:Lx/xyhq;
 
 .field xyhq:Z
 

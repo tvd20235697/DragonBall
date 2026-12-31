@@ -10,7 +10,7 @@ import javax.microedition.rms.RecordStore;
 /** Công tắc và cài đặt của menu mod (tàn sát, auto...). */
 final class AutoSet {
    private static final String STORE = "clientmod";
-   private static final int VERSION = 3;
+   private static final int VERSION = 4;
 
    // Nhớ qua các lần mở game
    static final int SHOW_BOSS = 0;
@@ -23,7 +23,7 @@ final class AutoSet {
    static final int NO_FUSE = 7;
    static final int AURA = 8;
    static final int BACK = 9;
-   static final int HIDE_NEXT = 10;
+   static final int SHOW_NEXT = 10;
    private static final int KEPT = 11;
    // Chỉ trong lần chơi này
    static final int HUNT = 11;
@@ -52,7 +52,7 @@ final class AutoSet {
 
    private static final String[] NAMES = {
       "Thông báo Boss", "Người trong map", "Thông tin sư phụ", "Thông tin đệ tử", "Ẩn item",
-      "Xóa hào quang", "Xóa hiệu ứng bom, QCKK", "Xóa hiệu ứng hợp thể", "Hào quang đặc biệt", "Vào lại map cũ", "Ẩn nút qua map",
+      "Xóa hào quang", "Xóa hiệu ứng bom, QCKK", "Xóa hiệu ứng hợp thể", "Hào quang đặc biệt", "Vào lại map cũ", "Load map nhanh",
       "Tàn sát", "Tự đánh", "Focus boss", "Auto skill", "Auto HS namek", "Auto chat", "Auto nhặt", "Auto hồi sinh",
       "Auto mua", "Buff đậu theo chỉ số sư phụ", "Buff đậu theo chỉ số đệ tử", "Auto bán Thỏi vàng", "Auto mở nội tại",
       "Auto mở capsule kì bí", "Bán đồ", "Vứt đồ", "Auto đệ", "Treo cờ chống PK",
@@ -80,8 +80,10 @@ final class AutoSet {
    static final int BACKGROUND = 13;
    /** Tốc độ chạy, 0 = như gốc. */
    static final int RUN = 14;
+   /** Bot như người: 0 = tắt, 1 = vừa, 2 = khó. */
+   static final int BOTS = 15;
 
-   static final long[] num = {6000L, 521L, 99L, 1000L, 1000L, 1000L, 1000L, 1L, 149000000L, 7L, 200000000L, 1L, 20L, -1L, 0L};
+   static final long[] num = {6000L, 521L, 99L, 1000L, 1000L, 1000L, 1000L, 1L, 149000000L, 7L, 200000000L, 1L, 20L, -1L, 0L, 1L};
 
    // Chữ
    static final int CHAT_TEXT = 0;

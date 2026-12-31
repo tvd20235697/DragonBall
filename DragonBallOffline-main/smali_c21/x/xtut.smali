@@ -1572,13 +1572,17 @@
     goto :goto_2d
 
     :cond_1d
+    iget-boolean v3, p0, Lx/xyhq;->x4qd:Z
+
+    if-nez v3, :cond_2d
+
+    iget-boolean v3, p0, Lx/xyhq;->x102:Z
+
+    if-nez v3, :cond_2d
+
     iget v3, p0, Lx/xyhq;->x652:I
 
-    invoke-static {v3}, Lx/xbdf;->xvkd(I)Z
-
-    move-result v3
-
-    if-eqz v3, :cond_2d
+    if-lez v3, :cond_2d
 
     new-instance v3, Lx/xav5;
 

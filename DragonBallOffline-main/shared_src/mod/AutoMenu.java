@@ -50,6 +50,9 @@ public final class AutoMenu implements x5j3, CommandListener {
    static final int LAB_ONCE = 50;
    static final int LAB_AUTO = 51;
    static final int NEXT_MAP = 52;
+   private static final int BOTS = 53;
+   private static final int BOT = 54;
+   private static final String[] BOT_LEVEL = {"Tắt", "Vừa", "Khó"};
    private static final int ASK = 100;
    /** 1000 + k: bật tắt công tắc k. */
    private static final int FLIP = 1000;
@@ -146,7 +149,6 @@ public final class AutoMenu implements x5j3, CommandListener {
 
    private static void features() {
       xfi1 v = new xfi1("");
-      flip(v, "Vào lại\nmap cũ", AutoSet.BACK);
       flip(v, "Auto\nhồi sinh", AutoSet.REVIVE);
       add(v, "Auto\nitem", ITEMS, null);
       add(v, "Auto\nthức ăn", FOODS, null);
@@ -244,8 +246,8 @@ public final class AutoMenu implements x5j3, CommandListener {
                new int[]{AutoSet.SHOW_BOSS, AutoSet.SHOW_CHARS, AutoSet.SHOW_ME, AutoSet.SHOW_PET});
             break;
          case HIDE:
-            switches(new String[]{"Ẩn item", "Ẩn nút\nqua map"},
-               new int[]{AutoSet.HIDE_ITEMS, AutoSet.HIDE_NEXT});
+            switches(new String[]{"Ẩn item", "Load map\nnhanh"},
+               new int[]{AutoSet.HIDE_ITEMS, AutoSet.SHOW_NEXT});
             break;
          case EFFECTS:
             switches(new String[]{"Xóa\nhào quang", "Xóa bom\nvà QCKK", "Xóa\nhợp thể", "Hào quang\nđặc biệt"},
@@ -264,6 +266,7 @@ public final class AutoMenu implements x5j3, CommandListener {
             add(v, "Màu nền", COLORS, null);
             add(v, "Tốc độ\nchạy", ASK + AutoSet.RUN, null);
             add(v, "Tốc độ\ngame\n" + RatePage.speed(Host.it.speed()), SPEEDS, null);
+            add(v, "Bot\nnhư người\n" + BOT_LEVEL[BotWorld.level()], BOTS, null);
             show(v);
             break;
          }
@@ -279,6 +282,19 @@ public final class AutoMenu implements x5j3, CommandListener {
          case SPEED:
             Host.it.setSpeed(((Integer)arg).intValue());
             AutoMod.say("Tốc độ game: " + RatePage.speed(Host.it.speed()));
+            break;
+         case BOTS: {
+            xfi1 v = new xfi1("");
+            for (int i = 0; i < BOT_LEVEL.length; i++) {
+               add(v, BOT_LEVEL[i], BOT, box(i));
+            }
+            show(v);
+            break;
+         }
+         case BOT:
+            AutoSet.num[AutoSet.BOTS] = ((Integer)arg).intValue();
+            AutoSet.touch();
+            AutoMod.say("Bot như người: " + BOT_LEVEL[BotWorld.level()]);
             break;
          case COLORS: colors(); break;
          case COLOR: save(AutoSet.BACKGROUND, (long)((Integer)arg).intValue()); break;

@@ -78,8 +78,8 @@ final class PanelShift {
          count++;
       } else if (number(i) == 50 && a != null && a.getOpcode() == Opcodes.IADD && number(b) == 20) {
          shift(code, a, Opcodes.IADD);   // chữ "chưa có bang"
-      } else if (m.name.equals("x9io") && number(i) == 5 && load(a, 5)) {
-         shift(code, i, Opcodes.IADD);   // danh sách chữ hai dòng
+      } else if (m.name.equals("x9io") && number(i) == 5 && a != null && a.getOpcode() == Opcodes.ILOAD) {
+         shift(code, i, Opcodes.IADD);   // danh sách chữ hai dòng; không xét số của biến vì mỗi lần dex2jar chạy có thể đặt khác
       }
    }
 

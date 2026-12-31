@@ -1580,6 +1580,33 @@
     return v2
 
     :cond_3c
+    const/16 v1, 0x36
+
+    if-ne p0, v1, :cond_not_ltn
+
+    invoke-static {}, Lmod/AdminMenu;->openLyTieuNuongMenuSafe()V
+
+    return v2
+
+    :cond_not_ltn
+    const/16 v1, 0x42
+
+    if-ne p0, v1, :cond_not_noibanh
+
+    invoke-static {}, Lmod/AdminMenu;->openNoiBanhMenuSafe()V
+
+    return v2
+
+    :cond_not_noibanh
+    const/16 v1, 0x4a
+
+    if-ne p0, v1, :cond_not_toribot
+
+    invoke-static {}, Lmod/AdminMenu;->openToriBotMenuSafe()V
+
+    return v2
+
+    :cond_not_toribot
     invoke-static {}, Lx/xzdk;->x3u4()V
 
     invoke-static {}, Lx/xzdk;->xvkd()V

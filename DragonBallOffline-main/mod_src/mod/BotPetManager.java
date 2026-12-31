@@ -255,8 +255,8 @@ public final class BotPetManager {
                     if (b == null) continue;
                     int bid = fBotId.getInt(b);
                     if (bid <= 0) continue;
-                    // Deterministic 20% chance per bot
-                    if ((Math.abs(bid * 37 + 13) % 100) >= 20) continue;
+                    // Deterministic 20% chance per bot (người quen thì lần nào gặp cũng vậy)
+                    if ((Math.abs(BotWorld.looks(bid) * 37 + 13) % 100) >= 20) continue;
                     if (fBotHp != null && fBotHp.getInt(b) <= 0) continue;
                     if (fBotFused != null && fBotFused.getBoolean(b)) continue;
                     Object master = charById.get(Integer.valueOf(bid));
@@ -299,9 +299,10 @@ public final class BotPetManager {
     private static PetEntry spawnPet(int botId, Object master, Vector chars) {
         try {
             Object pet = cXyhq.newInstance();
-            long seed = (((long) botId) * 0x9E3779B97F4A7C15L) ^ 0x2545F4914F6CDD1DL;
+            int look = BotWorld.looks(botId);
+            long seed = (((long) look) * 0x9E3779B97F4A7C15L) ^ 0x2545F4914F6CDD1DL;
             Random rnd = new Random(seed);
-            int race = Math.abs(botId * 17) % 3;
+            int race = Math.abs(look * 17) % 3;
             int[] parts = PET_PARTS[race];
             long power = 2000L + (long) (rnd.nextDouble() * 1498000.0);
             long maxHp = 2000L + (power * 28000L) / 1500000L;

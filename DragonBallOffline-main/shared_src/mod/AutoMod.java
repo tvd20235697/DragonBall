@@ -7,7 +7,7 @@ import x.*;
 /** Menu mod: lệnh chat và các việc tự động khác ngoài tàn sát; chạy mỗi nhịp game. */
 public final class AutoMod {
    private static final String[] COMMANDS = {
-      "cd", "atv", "hs", "ats", "rsk", "atc", "buff", "abf", "ak", "anhat", "anitem", "fb", "ahs",
+      "cd", "atv", "autohs", "ats", "rsk", "atc", "buff", "abf", "ak", "anhat", "anitem", "fb", "ahs",
       "bando", "vutdo", "buy", "ant", "cskb"
    };
    private static final int[] SWITCH = {
@@ -77,6 +77,16 @@ public final class AutoMod {
             }
          }
       }
+   }
+
+   public static boolean isQuickMapEnabled() {
+      AutoSet.load();
+      return AutoSet.on[AutoSet.SHOW_NEXT];
+   }
+
+   public static void toggleQuickMap() {
+      AutoSet.load();
+      AutoSet.flip(AutoSet.SHOW_NEXT);
    }
 
    static void settings() {
@@ -212,6 +222,7 @@ public final class AutoMod {
    static void tick(x7cd p) {
       AutoSet.load();
       AutoSet.tick();
+      BotWorld.tick();
       answer();
       xyhq me = xyhq.x3u4_xyhq();
       if (me == null) {
@@ -316,12 +327,10 @@ public final class AutoMod {
    private static int oldY;
 
    private static void life(x7cd p, xyhq me, long now) {
+      AutoSet.on[AutoSet.BACK] = false;
       if (!alive(me)) {
          if (deadAt == 0L) {
             deadAt = now;
-            oldMap = x2qg.xz82_I == home(p) ? -1 : x2qg.xz82_I;
-            oldX = me.xvkd_I;
-            oldY = me.xyhq_I;
          }
          aliveAt = 0L;
          if (now - deadAt < 1000L || now - tryAt < 1500L) {
@@ -330,31 +339,13 @@ public final class AutoMod {
          tryAt = now;
          if (AutoSet.on[AutoSet.REVIVE] && p.x4qd_I > 0) {
             x3l5.x3u4_x3l5().x652_V();
-         } else if (AutoSet.on[AutoSet.BACK] && oldMap >= 0) {
-            x3l5.x3u4_x3l5().xv4z_V();
          } else if (AutoSet.on[AutoSet.REVIVE]) {
             AutoSet.stop(AutoSet.REVIVE, "Hết ngọc để hồi sinh");
          }
          return;
       }
-      if (deadAt == 0L) {
-         return;
-      }
-      if (aliveAt == 0L) {
-         aliveAt = now;
-      }
-      if (!AutoSet.on[AutoSet.BACK] || oldMap < 0 || x2qg.xz82_I == oldMap) {
-         deadAt = 0L;
-      } else if (now - aliveAt > 2000L) {
-         if (me.xyhq_J < me.x004_J / 2L && beans(p.x004_axe73) > 0 && now - aliveAt < 12000L) {
-            // Về nhà chỉ còn chút máu, đi ngay là chết tiếp
-            bean(p, now);
-            return;
-         }
-         deadAt = 0L;
-         say("Vào lại map cũ");
-         go(oldMap, oldX, oldY);
-      }
+      deadAt = 0L;
+      aliveAt = 0L;
    }
 
    // ---------------------------------------------------------------- cờ, đậu bang, cây đậu

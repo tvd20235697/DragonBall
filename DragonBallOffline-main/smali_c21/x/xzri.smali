@@ -7625,6 +7625,10 @@
 
     if-gez v0, :cond_6
 
+    sget-boolean v0, Lx/xzri;->x3u4:Z
+
+    if-nez v0, :cond_6
+
     return v1
 
     :cond_6

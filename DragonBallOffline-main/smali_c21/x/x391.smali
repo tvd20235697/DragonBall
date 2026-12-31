@@ -161,7 +161,7 @@
 
     iput-object v0, p0, Lx/x391;->x3u4:Lx/x55t;
 
-    const/16 v0, 0xb
+    const/16 v0, 0x15
 
     new-array v1, v0, [I
 
@@ -444,7 +444,7 @@
     :cond_10
     if-ltz p0, :cond_1f
 
-    const/16 v0, 0xa
+    const/16 v0, 0x14
 
     if-gt p0, v0, :cond_1f
 
@@ -669,7 +669,7 @@
     :cond_c
     if-ltz p0, :cond_2c
 
-    const/16 v0, 0xa
+    const/16 v0, 0x14
 
     if-gt p0, v0, :cond_2c
 
@@ -755,7 +755,7 @@
     const/4 v1, 0x1
 
     :goto_2
-    const/16 v2, 0xa
+    const/16 v2, 0x14
 
     if-le v1, v2, :cond_7
 
@@ -1248,7 +1248,7 @@
 
     :cond_f
     :goto_f
-    const/16 v0, 0xa
+    const/16 v0, 0x14
 
     if-le v2, v0, :cond_14
 
@@ -1314,7 +1314,7 @@
     const/4 p2, 0x0
 
     :goto_14
-    const/16 v0, 0xa
+    const/16 v0, 0x14
 
     if-le v1, v0, :cond_19
 
@@ -1469,7 +1469,7 @@
     const/4 v0, 0x0
 
     :goto_f
-    const/16 v2, 0xa
+    const/16 v2, 0x14
 
     if-le v1, v2, :cond_14
 
@@ -1525,7 +1525,7 @@
     const/4 v0, 0x0
 
     :goto_9
-    const/16 v1, 0xa
+    const/16 v1, 0x14
 
     if-le v0, v1, :cond_e
 
@@ -1774,7 +1774,7 @@
 
     :cond_9
     :goto_9
-    const/16 v0, 0xa
+    const/16 v0, 0x14
 
     if-le v2, v0, :cond_e
 
@@ -1839,7 +1839,7 @@
     :cond_b
     if-ltz p0, :cond_1a
 
-    const/16 v0, 0xa
+    const/16 v0, 0x14
 
     if-gt p0, v0, :cond_1a
 
@@ -2061,7 +2061,7 @@
     :cond_d
     if-ltz p0, :cond_1c
 
-    const/16 v0, 0xa
+    const/16 v0, 0x14
 
     if-gt p0, v0, :cond_1c
 
@@ -2151,7 +2151,7 @@
     :cond_b
     if-ltz p0, :cond_26
 
-    const/16 v0, 0xa
+    const/16 v0, 0x14
 
     if-le p0, v0, :cond_12
 
@@ -2349,7 +2349,7 @@
 
     if-ltz p0, :cond_14
 
-    const/16 v0, 0xa
+    const/16 v0, 0x14
 
     if-gt p0, v0, :cond_14
 
@@ -2418,7 +2418,7 @@
     :cond_23
     iget p2, p0, Lx/x391;->xvkd:I
 
-    const/16 v3, 0xa
+    const/16 v3, 0x14
 
     const/4 v4, 0x1
 
@@ -2618,7 +2618,7 @@
 
     if-ltz p1, :cond_74
 
-    const/16 p2, 0xa
+    const/16 p2, 0x14
 
     if-gt p1, p2, :cond_74
 
@@ -2726,7 +2726,7 @@
     const/4 v2, 0x1
 
     :goto_7
-    const/16 v3, 0xa
+    const/16 v3, 0x14
 
     if-le p4, v3, :cond_e
 
@@ -2805,7 +2805,7 @@
 
     if-lt p1, v0, :cond_99
 
-    const/16 v1, 0xa
+    const/16 v1, 0x14
 
     if-le p1, v1, :cond_9
 
@@ -2969,7 +2969,7 @@
     const/4 v0, 0x1
 
     :goto_1
-    const/16 v1, 0xa
+    const/16 v1, 0x14
 
     if-le v0, v1, :cond_6
 
@@ -3061,7 +3061,7 @@
 
     move-result v0
 
-    const/16 v1, 0xb
+    const/16 v1, 0x15
 
     if-ne v0, v1, :cond_82
 
@@ -3496,7 +3496,7 @@
 
     move-result-object v0
 
-    const/16 v1, 0xa
+    const/16 v1, 0x14
 
     invoke-virtual {v0, v1}, Ljava/lang/StringBuffer;->append(I)Ljava/lang/StringBuffer;
 
@@ -4456,7 +4456,7 @@
     :cond_1c
     if-lez p0, :cond_37
 
-    const/16 v1, 0xa
+    const/16 v1, 0x14
 
     if-gt p0, v1, :cond_37
 
@@ -5442,7 +5442,7 @@
     :cond_10
     if-ltz p0, :cond_1f
 
-    const/16 v0, 0xa
+    const/16 v0, 0x14
 
     if-gt p0, v0, :cond_1f
 
@@ -5651,7 +5651,7 @@
 
     if-lt p1, v1, :cond_29
 
-    const/16 v0, 0xa
+    const/16 v0, 0x14
 
     if-gt p1, v0, :cond_29
 
@@ -5672,7 +5672,7 @@
     goto :goto_32
 
     :cond_29
-    const/16 p2, 0xb
+    const/16 p2, 0x15
 
     if-ne p1, p2, :cond_32
 
@@ -6268,7 +6268,7 @@
     const/4 v10, 0x1
 
     :goto_113
-    const/16 v11, 0xa
+    const/16 v11, 0x14
 
     if-le v8, v11, :cond_11e
 
@@ -6460,7 +6460,7 @@
     if-ne v0, v1, :cond_2c
 
     :goto_19
-    const/16 v0, 0xa
+    const/16 v0, 0x14
 
     if-le v1, v0, :cond_1e
 
@@ -6549,14 +6549,14 @@
 
     invoke-virtual {v2, v3}, Ljava/io/DataOutputStream;->writeByte(I)V
 
-    const/16 v3, 0xb
+    const/16 v3, 0x15
 
     invoke-virtual {v2, v3}, Ljava/io/DataOutputStream;->writeByte(I)V
 
     const/4 v3, 0x0
 
     :goto_1b
-    const/16 v4, 0xa
+    const/16 v4, 0x14
 
     if-le v3, v4, :cond_39
 
@@ -6896,7 +6896,7 @@
 
     if-ltz p1, :cond_34
 
-    const/16 v0, 0xa
+    const/16 v0, 0x14
 
     if-gt p1, v0, :cond_34
 
@@ -7399,7 +7399,7 @@
     const/4 v0, 0x1
 
     :goto_1
-    const/16 v1, 0xa
+    const/16 v1, 0x14
 
     if-le v0, v1, :cond_6
 
@@ -7588,7 +7588,7 @@
 
     iget-object v2, p0, Lx/x391;->x3u4:Lx/xjoo;
 
-    const/16 v3, 0xb
+    const/16 v3, 0x15
 
     invoke-virtual {v2, v3}, Lx/xjoo;->x3u4(I)V
 
@@ -7596,7 +7596,7 @@
     const/4 v2, 0x1
 
     :goto_1c
-    const/16 v3, 0xa
+    const/16 v3, 0x14
 
     if-le v2, v3, :cond_21
 
@@ -7888,7 +7888,7 @@
     const/4 v1, 0x1
 
     :goto_2
-    const/16 v2, 0xa
+    const/16 v2, 0x14
 
     if-le v1, v2, :cond_7
 
@@ -7977,7 +7977,7 @@
 
     :cond_11
     :goto_11
-    const/16 v0, 0xa
+    const/16 v0, 0x14
 
     if-le v2, v0, :cond_16
 
@@ -8485,7 +8485,7 @@
     const/4 v0, 0x0
 
     :goto_1
-    const/16 v1, 0xa
+    const/16 v1, 0x14
 
     if-le v0, v1, :cond_7
 
@@ -8531,7 +8531,7 @@
 
     if-ltz p0, :cond_16
 
-    const/16 v0, 0xa
+    const/16 v0, 0x14
 
     if-gt p0, v0, :cond_16
 
@@ -8571,7 +8571,7 @@
 
     iget v2, v0, Lx/x391;->xvkd:I
 
-    const/16 v3, 0xa
+    const/16 v3, 0x14
 
     const/4 v4, 0x1
 
@@ -8918,7 +8918,7 @@
     const/4 v14, 0x1
 
     :goto_156
-    const/16 v15, 0xa
+    const/16 v15, 0x14
 
     if-le v14, v15, :cond_15b
 
@@ -10869,7 +10869,7 @@
 
     :cond_24
     :goto_24
-    const/16 v0, 0xa
+    const/16 v0, 0x14
 
     if-le v1, v0, :cond_33
 
@@ -11288,7 +11288,7 @@
     :cond_16
     if-ltz p0, :cond_24
 
-    const/16 v0, 0xa
+    const/16 v0, 0x14
 
     if-gt p0, v0, :cond_24
 
@@ -11351,7 +11351,7 @@
 
     if-ltz v0, :cond_f
 
-    const/16 p0, 0xa
+    const/16 p0, 0x14
 
     if-gt v0, p0, :cond_f
 
@@ -11508,7 +11508,7 @@
 
     const v7, 0x4e524f4c
 
-    const/16 v8, 0xa
+    const/16 v8, 0x14
 
     if-ne p2, v4, :cond_e9
 
@@ -13068,7 +13068,7 @@
 
     if-ltz p0, :cond_39
 
-    const/16 v1, 0xa
+    const/16 v1, 0x14
 
     if-le p0, v1, :cond_8
 
@@ -13753,11 +13753,11 @@
 
     if-ne v0, v1, :cond_39
 
-    const/16 v0, 0xb
+    const/16 v0, 0x15
 
     if-ne p1, v0, :cond_1b
 
-    const-string v0, "M\u00e1y ch\u1ee7 \u0111\u00e3 \u0111\u1ee7 10 ng\u01b0\u1eddi ch\u01a1i."
+    const-string v0, "M\u00e1y ch\u1ee7 \u0111\u00e3 \u0111\u1ee7 20 ng\u01b0\u1eddi ch\u01a1i."
 
     invoke-direct {p0, p1, v0}, Lx/x391;->x004(ILjava/lang/String;)V
 
@@ -13776,7 +13776,7 @@
     :cond_1b
     if-lt p1, v1, :cond_38
 
-    const/16 v0, 0xa
+    const/16 v0, 0x14
 
     if-le p1, v0, :cond_22
 

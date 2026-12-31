@@ -14568,25 +14568,19 @@
     return-void
 
     :cond_3d
-    iget-object v3, v0, Lx/x7cd;->xvkd:[Lx/xe73;
+    sget-object v3, Lx/x4jp;->x004:[I
 
-    sget-object v4, Lx/x4jp;->x004:[I
+    aget v3, v3, p0
+
+    sget-object v4, Lx/x4jp;->x4qd:[I
 
     aget v4, v4, p0
 
-    sget-object v5, Lx/x4jp;->x4qd:[I
-
-    aget v5, v5, p0
-
-    invoke-static {v3, v1, v4, v5, p0}, Lx/x4jp;->x3u4([Lx/xe73;IIII)Z
+    invoke-static {v0, v1, v3, v4, p0}, Lx/x4jp;->x3u4(Lx/x7cd;IIII)Z
 
     move-result v3
 
     if-nez v3, :cond_53
-
-    const-string p0, "H\u00e0nh trang \u0111\u1ec7 t\u1eed \u0111\u00e3 \u0111\u1ea7y"
-
-    invoke-static {p0}, Lx/xab6;->x3u4(Ljava/lang/String;)V
 
     return-void
 
@@ -14644,19 +14638,15 @@
 
     invoke-static {v1, v2}, Lx/xeor;->x3u4(II)V
 
-    iget-object p0, v0, Lx/x7cd;->xvkd:[Lx/xe73;
-
-    invoke-static {p0}, Lx/xe91;->x3u4([Lx/xe73;)[Lx/xo5j;
-
-    move-result-object p0
-
-    iput-object p0, v3, Lx/xyhq;->x3u4:[Lx/xo5j;
+    invoke-static {v0}, Lx/xe91;->x3u4(Lx/x7cd;)V
 
     invoke-static {}, Lx/x15f;->x3u4()Lx/x15f;
 
     move-result-object p0
 
     invoke-virtual {p0}, Lx/x15f;->xyhq()V
+
+    invoke-static {v1, v2}, Lx/x4jp;->xvkd(II)V
 
     return-void
 

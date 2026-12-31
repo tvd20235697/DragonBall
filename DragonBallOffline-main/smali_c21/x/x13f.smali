@@ -726,112 +726,27 @@
 .end method
 
 .method public static x3u4(IJ)Ljava/lang/String;
-    .registers 10
+    .registers 6
 
-    const/4 v0, 0x2
+    const/16 v0, 0x20
 
-    const/4 v1, 0x0
+    ushr-long v0, p1, v0
 
-    if-ltz p0, :cond_6
+    xor-long/2addr v0, p1
 
-    if-le p0, v0, :cond_7
+    long-to-int v0, v0
 
-    :cond_6
-    const/4 p0, 0x0
+    const v1, -0x61c88647
 
-    :cond_7
-    new-instance v2, Lx/x5hv;
+    mul-int v1, v1, p0
 
-    int-to-long v3, p0
+    xor-int/2addr v0, v1
 
-    const-wide v5, 0x9e3779b9L
+    invoke-static {v0}, Lmod/BotNameGen;->getName(I)Ljava/lang/String;
 
-    mul-long v3, v3, v5
+    move-result-object v0
 
-    xor-long/2addr v3, p1
-
-    invoke-direct {v2, v3, v4}, Lx/x5hv;-><init>(J)V
-
-    :goto_15
-    const/16 v3, 0x18
-
-    if-lt v1, v3, :cond_3a
-
-    const/16 p0, 0x20
-
-    ushr-long v0, p1, p0
-
-    xor-long/2addr p1, v0
-
-    long-to-int p0, p1
-
-    if-gez p0, :cond_24
-
-    add-int/lit8 p0, p0, 0x1
-
-    neg-int p0, p0
-
-    :cond_24
-    new-instance p1, Ljava/lang/StringBuffer;
-
-    const-string p2, "Bot"
-
-    invoke-direct {p1, p2}, Ljava/lang/StringBuffer;-><init>(Ljava/lang/String;)V
-
-    const p2, 0x15f90
-
-    rem-int/2addr p0, p2
-
-    add-int/lit16 p0, p0, 0x2710
-
-    invoke-virtual {p1, p0}, Ljava/lang/StringBuffer;->append(I)Ljava/lang/StringBuffer;
-
-    move-result-object p0
-
-    invoke-virtual {p0}, Ljava/lang/StringBuffer;->toString()Ljava/lang/String;
-
-    move-result-object p0
-
-    return-object p0
-
-    :cond_3a
-    const/4 v3, 0x1
-
-    if-ne p0, v3, :cond_42
-
-    invoke-static {v2}, Lx/x13f;->xyhq(Lx/x5hv;)Ljava/lang/String;
-
-    move-result-object v3
-
-    goto :goto_4d
-
-    :cond_42
-    if-ne p0, v0, :cond_49
-
-    invoke-static {v2}, Lx/x13f;->xvkd(Lx/x5hv;)Ljava/lang/String;
-
-    move-result-object v3
-
-    goto :goto_4d
-
-    :cond_49
-    invoke-static {v2}, Lx/x13f;->x3u4(Lx/x5hv;)Ljava/lang/String;
-
-    move-result-object v3
-
-    :goto_4d
-    invoke-static {v3}, Lx/x13f;->x3u4(Ljava/lang/String;)Z
-
-    move-result v4
-
-    if-eqz v4, :cond_54
-
-    return-object v3
-
-    :cond_54
-    add-int/lit8 v1, v1, 0x1
-
-    goto :goto_15
+    return-object v0
 .end method
 
 .method private static x3u4(Ljava/lang/String;)Ljava/lang/String;
@@ -1406,9 +1321,18 @@
     :cond_28
     const/16 v3, 0x41
 
-    if-lt v2, v3, :cond_34
+    if-lt v2, v3, :cond_check_digit
 
     const/16 v3, 0x5a
+
+    if-le v2, v3, :cond_31
+
+    :cond_check_digit
+    const/16 v3, 0x30
+
+    if-lt v2, v3, :cond_34
+
+    const/16 v3, 0x39
 
     if-le v2, v3, :cond_31
 

@@ -654,8 +654,30 @@
 
     move-result v0
 
-    rem-int/lit8 v0, v0, 0x8
+    if-gez v0, :cond_n_pos
 
+    neg-int v0, v0
+
+    and-int/lit8 v0, v0, -0x1
+
+    :cond_n_pos
+    const v1, 0x7fffffff
+
+    and-int/2addr v0, v1
+
+    rem-int/lit8 v1, v0, 0xa
+
+    ushr-int/lit8 v0, v0, 0x4
+
+    and-int/lit8 v0, v0, 0x3
+
+    const/4 v2, 0x7
+
+    if-lt v1, v2, :cond_bucket_ok
+
+    add-int/lit8 v0, v0, 0x4
+
+    :cond_bucket_ok
     aget-wide v1, p0, v0
 
     add-int/lit8 v0, v0, 0x1
@@ -1691,6 +1713,10 @@
 
     invoke-static {v0, v2, v5}, Lx/xle6;->x3u4(Lx/x7a4;II)Lx/xyhq;
 
+    move-result-object v2
+
+    invoke-static {v2}, Lmod/BotChatter;->onDhvtOpponent(Lx/xyhq;)V
+
     const-wide/16 v2, 0x1388
 
     add-long/2addr p0, v2
@@ -2245,7 +2271,7 @@
 
     add-int/lit16 p0, p0, 0xfa
 
-    const/4 v0, 0x1
+    const/16 v0, 0x150
 
     invoke-static {p1, p0, v0}, Lx/x6uu;->x3u4(III)Z
 

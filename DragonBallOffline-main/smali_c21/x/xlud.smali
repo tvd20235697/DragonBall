@@ -1450,7 +1450,7 @@
     return p0
 .end method
 
-.method static x3u4(Lx/xyhq;Lx/x6we;)Z
+.method public static x3u4(Lx/xyhq;Lx/x6we;)Z
     .registers 4
 
     const/4 v0, 0x0

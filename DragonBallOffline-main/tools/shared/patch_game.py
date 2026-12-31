@@ -138,6 +138,36 @@ def mod_hooks():
     swap("x/x41b", "xvkd()V", "    :cond_38\n    return-void\n", "    :cond_38\n    invoke-static {p0}, Lmod/SaveClip;->touch(Lx/x41b;)V\n\n    return-void\n")
 
 
+def bot_hooks():
+    """Người chơi ảo: mod.BotWorld chọn bot là ai, mod.BotMind lo nhịp tay."""
+    bot = "x/xle6"
+    line = "    iput-wide p1, p0, Lx/x6we;->x3u4:J\n"
+    swap(bot, "xvkd(ILjava/lang/String;BILx/x9io;)Lx/x6we;", line, line + "\n    invoke-static {p0}, Lmod/BotWorld;->farmer(Lx/x6we;)V\n")
+    line = "    iput-wide v0, p0, Lx/x6we;->x3u4:J\n"
+    swap(bot, "xvkd(ILjava/lang/String;BILx/xyhq;)Lx/x6we;", line, line + "\n    invoke-static {p0}, Lmod/BotWorld;->hunter(Lx/x6we;)V\n")
+    line = "    iput-wide p2, p1, Lx/x6we;->x3u4:J\n"
+    swap("x/xaxc", None, line, line + "\n    invoke-static {p1}, Lmod/BotWorld;->idler(Lx/x6we;)V\n")
+    line = "    iget-object p0, v2, Lx/xyhq;->x004:Ljava/lang/String;\n"
+    swap(bot, "x1oh(I)Lx/xyhq;", line, "    invoke-static {v2}, Lmod/BotWorld;->passer(Lx/xyhq;)V\n\n" + line)
+    entry(bot, "x3u4(I)I", "    invoke-static {p0}, Lmod/BotWorld;->looks(I)I\n\n    move-result p0\n", "BotWorld;->looks")
+    swap(bot, None, "invoke-static {v10, v2, v3, v4}, Lx/xle6;->x3u4(Lx/xyhq;Lx/xjx9;J)Lx/x9io;", "invoke-static {v10, v2, v3, v4}, Lmod/BotMind;->mob(Lx/xyhq;Lx/xjx9;J)Lx/x9io;")
+    # Bot săn boss bị hạ thì quay lại: v7 vừa bị kết quả so giờ ghi đè nên phải nạp lại số 3 trước khi so vai
+    swap(bot, None, "    :cond_7e\n    iget-byte v5, v2, Lx/xjx9;->x1oh:B\n\n    if-ne v5, v7, :cond_not_bh_rejoin\n",
+         "    :cond_7e\n    iget-byte v5, v2, Lx/xjx9;->x1oh:B\n\n    const/4 v7, 0x3\n\n    if-ne v5, v7, :cond_not_bh_rejoin\n")
+    swap(bot, None, "    iget-wide v5, v2, Lx/xjx9;->x004:J\n\n    cmp-long v7, v3, v5\n\n    if-gez v7, :cond_7e\n",
+         "    invoke-static {v2}, Lmod/BotMind;->wakeAt(Lx/xjx9;)J\n\n    move-result-wide v5\n\n    cmp-long v7, v3, v5\n\n    if-gez v7, :cond_7e\n")
+    # Vòng dọn bot hết máu chạy trước nên xóa mất bot săn boss trước khi nó kịp quay lại
+    swap(bot, "x9xs(J)V", "    iget-wide v5, v4, Lx/xjx9;->x004:J\n",
+         "    invoke-static {v4}, Lmod/BotMind;->clearAt(Lx/xjx9;)J\n\n    move-result-wide v5\n")
+    # Bot đọc lại từ bản lưu của game
+    line = "    iput p2, v2, Lx/x6we;->x3u4:I\n"
+    swap(bot, "x3u4(Ljava/io/DataInputStream;ILx/xzrt;ZI)Lx/xdm5;", line, line + "\n    invoke-static {v2}, Lmod/BotWorld;->restored(Lx/x6we;)V\n")
+    # Chiêu hồi xong thì chờ tay bấm: giữ lại bot và giờ hiện tại vì hàm gốc dùng đè hai thanh ghi này
+    ready = "x3u4(Lx/x6we;Lx/xjx9;Lx/xki7;J)Z"
+    swap(bot, ready, "    .registers 12\n", "    .registers 15\n\n    move-object v7, p1\n\n    move-wide v8, p3\n")
+    swap(bot, ready, "    :cond_3b\n    const/4 p0, 0x1\n", "    :cond_3b\n    invoke-static {v7, v8, v9}, Lmod/BotMind;->press(Lx/xjx9;J)Z\n\n    move-result p0\n")
+
+
 def hooks():
     # TNSM: hệ số riêng cho người chơi và đệ
     swap("x/x6uu", None, "invoke-static {v0, v9, v10}, Lx/xc40;->xvkd(Lx/x7cd;J)J", "invoke-static {v0, v9, v10}, Lmod/GameMod;->exp(Lx/x7cd;J)J")
@@ -172,6 +202,7 @@ def hooks():
 open_members()
 hooks()
 mod_hooks()
+bot_hooks()
 for cls in sorted(changed):
     with open(os.path.join(root, cls + ".smali"), "w", encoding="utf-8", newline="") as f:
         f.write(files[cls].replace("\n", "\r\n") if cls in crlf else files[cls])

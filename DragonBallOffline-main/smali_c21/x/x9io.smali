@@ -2994,7 +2994,14 @@
     :cond_43
     iget-object v2, v0, Lx/x9io;->x3u4:Lx/x9io;
 
+    if-eqz v2, :cond_fix_x
+
     iget v2, v2, Lx/x9io;->x1oh:I
+
+    goto :goto_47
+
+    :cond_fix_x
+    iget v2, v0, Lx/x9io;->x1oh:I
 
     :goto_47
     move v14, v2
@@ -3012,7 +3019,14 @@
     :cond_51
     iget-object v2, v0, Lx/x9io;->x3u4:Lx/x9io;
 
+    if-eqz v2, :cond_fix_y
+
     iget v2, v2, Lx/x9io;->xv4z:I
+
+    goto :goto_55
+
+    :cond_fix_y
+    iget v2, v0, Lx/x9io;->xv4z:I
 
     :goto_55
     invoke-direct {v0}, Lx/x9io;->x1oh()Z
