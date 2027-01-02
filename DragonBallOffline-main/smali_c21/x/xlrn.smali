@@ -3707,6 +3707,11 @@
     :goto_2f3
     return v0
 
+    :pswitch_khi_gas
+    invoke-static {}, Lmod/KhiGasMod;->onOpenClick()V
+
+    return v3
+
     :catch_2f4
     move-exception p0
 
@@ -3735,6 +3740,7 @@
         :pswitch_232
         :pswitch_219
         :pswitch_210
+        :pswitch_khi_gas
     .end packed-switch
 .end method
 

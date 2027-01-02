@@ -29,7 +29,7 @@ import org.teavm.vm.TeaVMOptimizationLevel;
 /**
  * IosBuild game.jar shimClasses gameClasses outDir teavmLibs [debug]
  * 1. Chỉnh bytecode của game: bỏ khóa luồng (luồng TeaVM chỉ đổi nhau khi ngủ), đổi vài hàm hệ thống sang ios.Rt,
- *    mở zoom 4 và 2, dời bảng hai bên tránh tai thỏ (PanelShift).
+ *    mở zoom 4 và 2, dời bảng hai bên tránh tai thỏ (PanelShift), cho luồng nhận LAN chờ dữ liệu.
  * 2. Biên dịch tất cả sang outDir/game.js.
  */
 public class IosBuild {
@@ -38,7 +38,9 @@ public class IosBuild {
       + "|(jzlib|joda|teavm-relocated|teavm-extension).*");
 
    /** Đếm số chỗ đã sửa trong bytecode của game. */
-   static int locks, calls, zooms;
+   static int locks, calls, zooms, reads;
+   /** Lớp giữ kết nối TCP của game, có luồng nhận đọc từ DataInputStream. */
+   private static final String LAN_CLASS = "x/xjoo";
    /** Các lớp của game. */
    static final Set<String> own = new HashSet<>();
 
@@ -48,6 +50,9 @@ public class IosBuild {
       convert(new File(a[0]), game.toPath(), shim.toPath());
       if (zooms != 4) {
          throw new IOException("zoom unlock: expected 4 instructions to patch, found " + zooms);
+      }
+      if (reads != 2) {
+         throw new IOException("LAN reader: expected 2 reads to patch, found " + reads);
       }
       if (PanelShift.count != PanelShift.EXPECTED) {
          throw new IOException("panel shift: expected " + PanelShift.EXPECTED + " places to patch, found " + PanelShift.count);
@@ -196,6 +201,11 @@ public class IosBuild {
             @Override
             public void visitMethodInsn(int op, String o, String m, String de, boolean itf) {
                String k = o + "." + m + de;
+               if (cls.equals(LAN_CLASS) && o.equals("java/io/DataInputStream") && (m.equals("readUnsignedShort") || m.equals("readFully"))) {
+                  reads++;
+                  rt(m, "(Ljava/io/DataInputStream;" + de.substring(1));
+                  return;
+               }
                switch (k) {
                   case "java/lang/Class.forName(Ljava/lang/String;)Ljava/lang/Class;": rt("forName", de); return;
                   case "java/lang/Class.getResourceAsStream(Ljava/lang/String;)Ljava/io/InputStream;": rt("res", "(Ljava/lang/Class;Ljava/lang/String;)Ljava/io/InputStream;"); return;

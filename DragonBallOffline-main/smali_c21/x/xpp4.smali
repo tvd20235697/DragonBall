@@ -4784,9 +4784,22 @@
 
     cmp-long v4, v8, v10
 
-    if-gez v4, :cond_f3
+    if-gez v4, :cond_check_min_pet
 
     iput-wide v6, v3, Lx/x6we;->xyhq:J
+
+    goto :cond_f3
+
+    :cond_check_min_pet
+    iget-wide v8, v3, Lx/x6we;->xyhq:J
+
+    const-wide/16 v10, 0x7d0
+
+    cmp-long v4, v8, v10
+
+    if-gez v4, :cond_f3
+
+    iput-wide v10, v3, Lx/x6we;->xyhq:J
 
     :cond_f3
     invoke-static {v3, v0, v5}, Lx/xle6;->x3u4(Lx/x6we;IZ)I

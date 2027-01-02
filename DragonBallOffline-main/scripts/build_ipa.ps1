@@ -1,5 +1,5 @@
 # Build the iOS app (iOS 15+, arm64) on Windows, no Mac or Xcode needed. The .ipa is unsigned: Sideloadly / AltStore sign it.
-#   J2ME jar -> TeaVM -> game.js;  ios\shell\main.m -> clang + ld64.lld -> arm64 executable;  both packed into the .ipa
+#   J2ME jar -> TeaVM -> game.js;  ios\shell\main.m + net.c -> clang + ld64.lld -> arm64 executable;  both packed into the .ipa
 # Needs: JDK 17, Maven (first run only, downloads TeaVM), Python with Pillow, and LLVM for Windows (clang and ld64.lld).
 # LLVM does not have to be installed: msiexec /a LLVM-<version>-win64.msi /qn TARGETDIR=<repo>\build\ios\llvm
 # Run build_j2me.ps1 first. See ios\README.md.
@@ -67,13 +67,16 @@ python -X utf8 (Join-Path $IosDir "tool\pack_assets.py") --jar $Jar --apk $Apk -
 if ($LASTEXITCODE -ne 0) { throw "pack_assets.py failed ($LASTEXITCODE)" }
 
 Write-Host "[3/4] Compiling the iOS app (arm64)..."
-$obj = Join-Path $ObjDir "main.o"
 $exe = Join-Path $ObjDir "NgocRongOffline"
-$clangArgs = @("-target", "arm64-apple-ios15.0", "-Os", "-Wall", "-Wextra", "-Werror", "-Wno-unused-parameter", "-fno-objc-arc", "-fno-stack-protector")
-& $Clang @clangArgs -c (Join-Path $IosDir "shell\main.m") -o $obj
-if ($LASTEXITCODE -ne 0) { throw "clang failed ($LASTEXITCODE)" }
+$clangArgs = @("-target", "arm64-apple-ios15.0", "-Os", "-Wall", "-Wextra", "-Werror", "-Wno-unused-parameter", "-fno-objc-arc", "-fno-stack-protector", "-DNO_APPLE_SDK")
+$objs = foreach ($src in "main.m", "net.c") {
+    $obj = Join-Path $ObjDir "$src.o"
+    & $Clang @clangArgs -c (Join-Path $IosDir "shell\$src") -o $obj
+    if ($LASTEXITCODE -ne 0) { throw "clang failed on $src ($LASTEXITCODE)" }
+    $obj
+}
 $tbd = Get-ChildItem (Join-Path $IosDir "shell\tbd") -Filter *.tbd | ForEach-Object { $_.FullName }
-& $Lld -arch arm64 -platform_version ios 15.0 18.0 -headerpad 0x1000 -adhoc_codesign -o $exe $obj $tbd
+& $Lld -arch arm64 -platform_version ios 15.0 18.0 -headerpad 0x1000 -adhoc_codesign -o $exe $objs $tbd
 if ($LASTEXITCODE -ne 0) { throw "ld64.lld failed ($LASTEXITCODE)" }
 
 Write-Host "[4/4] Packing the .ipa..."

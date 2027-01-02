@@ -3,6 +3,10 @@
 
 
 # static fields
+.field private static x004:I
+
+.field private static x004:Ljava/lang/String;
+
 .field private static x3u4:I
 
 .field private static x3u4:J
@@ -12,6 +16,8 @@
 .field private static final x3u4:[I
 
 .field private static xvkd:I
+
+.field private static xvkd:J
 
 .field private static final xvkd:[I
 
@@ -1159,9 +1165,72 @@
     :cond_14
     sput v1, Lx/xptz;->x3u4:I
 
-    if-ne p0, v0, :cond_1b
+    if-ne p0, v0, :cond_chk_skip_btn
 
     invoke-static {}, Lx/xmc4;->x3u4()V
+
+    goto :goto_1b
+
+    :cond_chk_skip_btn
+    const/4 v2, 0x2
+
+    if-ne p0, v2, :cond_chk_pet_btn3
+
+    invoke-static {}, Lx/xptz;->xvkd()I
+
+    move-result v2
+
+    const/4 v3, 0x5
+
+    if-ge v2, v3, :cond_chk_pet_btn2
+
+    invoke-static {p1}, Lx/xptz;->xvkd(Lx/xkb0;)V
+
+    goto :goto_1b
+
+    :cond_chk_pet_btn2
+    invoke-static {}, Lx/x15f;->x3u4()Lx/x15f;
+
+    move-result-object v2
+
+    iget-object v2, v2, Lx/x15f;->x3u4:Lx/x7cd;
+
+    if-eqz v2, :cond_1b
+
+    iget-boolean v2, v2, Lx/x7cd;->x5p9:Z
+
+    if-nez v2, :cond_1b
+
+    invoke-static {p1}, Lx/xptz;->x4qd(Lx/xkb0;)V
+
+    goto :goto_1b
+
+    :cond_chk_pet_btn3
+    const/4 v2, 0x3
+
+    if-ne p0, v2, :cond_1b
+
+    invoke-static {}, Lx/xptz;->xvkd()I
+
+    move-result v2
+
+    const/4 v3, 0x5
+
+    if-ge v2, v3, :cond_1b
+
+    invoke-static {}, Lx/x15f;->x3u4()Lx/x15f;
+
+    move-result-object v2
+
+    iget-object v2, v2, Lx/x15f;->x3u4:Lx/x7cd;
+
+    if-eqz v2, :cond_1b
+
+    iget-boolean v2, v2, Lx/x7cd;->x5p9:Z
+
+    if-nez v2, :cond_1b
+
+    invoke-static {p1}, Lx/xptz;->x4qd(Lx/xkb0;)V
 
     :cond_1b
     :goto_1b
@@ -1211,7 +1280,34 @@
     :goto_3f
     sput v1, Lx/xptz;->x3u4:I
 
+    goto :goto_41
+
     :cond_41
+    const/4 v2, 0x4
+
+    if-ne p1, v2, :cond_chk_state5
+
+    sput v1, Lx/xptz;->x3u4:I
+
+    if-nez p0, :cond_41_done
+
+    invoke-static {}, Lx/xptz;->x004()V
+
+    goto :cond_41_done
+
+    :cond_chk_state5
+    const/4 v2, 0x5
+
+    if-ne p1, v2, :cond_41_done
+
+    sput v1, Lx/xptz;->x3u4:I
+
+    if-nez p0, :cond_41_done
+
+    invoke-static {}, Lx/xptz;->x4qd()V
+
+    :cond_41_done
+    :goto_41
     return v0
 .end method
 
@@ -1262,7 +1358,7 @@
 .end method
 
 .method public static x3u4(Lx/xkb0;)Z
-    .registers 5
+    .registers 7
 
     sget v0, Lx/x2qg;->xz82:I
 
@@ -1290,14 +1386,92 @@
 
     const-string v1, "Nhi\u1ec7m v\u1ee5\nth\u00e0nh t\u00edch"
 
-    const-string v2, "T\u1eeb ch\u1ed1i"
-
     const-string v3, "Nhi\u1ec7m v\u1ee5\nh\u00e0ng ng\u00e0y"
+
+    invoke-static {}, Lx/xptz;->xvkd()I
+
+    move-result v2
+
+    const/4 v4, 0x5
+
+    if-ge v2, v4, :cond_no_skip_flag
+
+    const/4 v2, 0x1
+
+    goto :goto_chk_pet_flag
+
+    :cond_no_skip_flag
+    const/4 v2, 0x0
+
+    :goto_chk_pet_flag
+    invoke-static {}, Lx/x15f;->x3u4()Lx/x15f;
+
+    move-result-object v4
+
+    iget-object v4, v4, Lx/x15f;->x3u4:Lx/x7cd;
+
+    if-eqz v4, :cond_no_pet_flag
+
+    iget-boolean v4, v4, Lx/x7cd;->x5p9:Z
+
+    if-nez v4, :cond_no_pet_flag
+
+    const/4 v4, 0x1
+
+    goto :goto_build_menu
+
+    :cond_no_pet_flag
+    const/4 v4, 0x0
+
+    :goto_build_menu
+    if-eqz v2, :cond_no_skip_menu
+
+    if-eqz v4, :cond_skip_only_menu
+
+    const-string v2, "Ho\u00e0n th\u00e0nh\nnhanh\nnhi\u1ec7m v\u1ee5\nch\u00ednh"
+
+    const-string v4, "Nh\u1eadn\n\u0111\u1ec7 t\u1eed"
+
+    const-string v5, "T\u1eeb ch\u1ed1i"
+
+    filled-new-array {v3, v1, v2, v4, v5}, [Ljava/lang/String;
+
+    move-result-object v1
+
+    goto :goto_bomong_menu
+
+    :cond_skip_only_menu
+    const-string v2, "Ho\u00e0n th\u00e0nh\nnhanh\nnhi\u1ec7m v\u1ee5\nch\u00ednh"
+
+    const-string v4, "T\u1eeb ch\u1ed1i"
+
+    filled-new-array {v3, v1, v2, v4}, [Ljava/lang/String;
+
+    move-result-object v1
+
+    goto :goto_bomong_menu
+
+    :cond_no_skip_menu
+    if-eqz v4, :cond_bomong_no_skip
+
+    const-string v2, "Nh\u1eadn\n\u0111\u1ec7 t\u1eed"
+
+    const-string v4, "T\u1eeb ch\u1ed1i"
+
+    filled-new-array {v3, v1, v2, v4}, [Ljava/lang/String;
+
+    move-result-object v1
+
+    goto :goto_bomong_menu
+
+    :cond_bomong_no_skip
+    const-string v2, "T\u1eeb ch\u1ed1i"
 
     filled-new-array {v3, v1, v2}, [Ljava/lang/String;
 
     move-result-object v1
 
+    :goto_bomong_menu
     invoke-static {v1, p0}, Lx/x1at;->x3u4([Ljava/lang/String;Lx/xkb0;)V
 
     const-string v1, "Ng\u01b0\u01a1i mu\u1ed1n c\u00f3 th\u00eam ng\u1ecdc th\u00ec ch\u1ecbu kh\u00f3 l\u00e0m v\u00e0i nhi\u1ec7m v\u1ee5 s\u1ebd \u0111\u01b0\u1ee3c ng\u1ecdc th\u01b0\u1edfng"
@@ -2283,5 +2457,488 @@
 
     sput p0, Lx/xptz;->xyhq:I
 
+    return-void
+.end method
+
+.method private static xvkd(Lx/xkb0;)V
+    .registers 5
+
+    if-nez p0, :cond_has_npc
+
+    return-void
+
+    :cond_has_npc
+    const/4 v0, 0x4
+
+    sput v0, Lx/xptz;->x3u4:I
+
+    const-string v0, "\u0110\u1ed3ng \u00fd"
+
+    const-string v1, "T\u1eeb ch\u1ed1i"
+
+    filled-new-array {v0, v1}, [Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {v0, p0}, Lx/x1at;->x3u4([Ljava/lang/String;Lx/xkb0;)V
+
+    new-instance v0, Ljava/lang/StringBuffer;
+
+    const-string v1, "Ho\u00e0n th\u00e0nh nhanh 1 b\u01b0\u1edbc nhi\u1ec7m v\u1ee5 hi\u1ec7n t\u1ea1i v\u1edbi gi\u00e1 200 ng\u1ecdc xanh?\n\u0110\u00e3 d\u00f9ng "
+
+    invoke-direct {v0, v1}, Ljava/lang/StringBuffer;-><init>(Ljava/lang/String;)V
+
+    invoke-static {}, Lx/xptz;->xvkd()I
+
+    move-result v1
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuffer;->append(I)Ljava/lang/StringBuffer;
+
+    move-result-object v0
+
+    const-string v1, "/5 l\u1ea7n."
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuffer;->append(Ljava/lang/String;)Ljava/lang/StringBuffer;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/StringBuffer;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    const v1, 0x186a0
+
+    invoke-static {v0, v1, p0}, Lx/x004;->x3u4(Ljava/lang/String;ILx/xkb0;)Lx/x004;
+
+    return-void
+.end method
+
+.method private static xvkd()I
+    .registers 6
+
+    invoke-static {}, Lx/x15f;->x3u4()Lx/x15f;
+
+    move-result-object v0
+
+    iget-object v0, v0, Lx/x15f;->x3u4:Lx/x7cd;
+
+    const/4 v1, 0x0
+
+    if-eqz v0, :cond_ret0
+
+    iget-object v0, v0, Lx/x7cd;->x3u4:Ljava/lang/String;
+
+    if-nez v0, :cond_has_name
+
+    goto :cond_ret0
+
+    :cond_has_name
+    sget-object v2, Lx/xptz;->x004:Ljava/lang/String;
+
+    if-eqz v2, :cond_load_rs
+
+    invoke-virtual {v2, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v2
+
+    if-eqz v2, :cond_load_rs
+
+    sget v0, Lx/xptz;->x004:I
+
+    return v0
+
+    :cond_load_rs
+    sput-object v0, Lx/xptz;->x004:Ljava/lang/String;
+
+    sput v1, Lx/xptz;->x004:I
+
+    const/4 v2, 0x0
+
+    :try_start_rs
+    new-instance v3, Ljava/lang/StringBuffer;
+
+    const-string v4, "qs_"
+
+    invoke-direct {v3, v4}, Ljava/lang/StringBuffer;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v0}, Ljava/lang/String;->hashCode()I
+
+    move-result v0
+
+    invoke-static {v0}, Ljava/lang/Integer;->toHexString(I)Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-virtual {v3, v0}, Ljava/lang/StringBuffer;->append(Ljava/lang/String;)Ljava/lang/StringBuffer;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/StringBuffer;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    const/4 v3, 0x1
+
+    invoke-static {v0, v3}, Ljavax/microedition/rms/RecordStore;->openRecordStore(Ljava/lang/String;Z)Ljavax/microedition/rms/RecordStore;
+
+    move-result-object v2
+
+    invoke-virtual {v2}, Ljavax/microedition/rms/RecordStore;->getNumRecords()I
+
+    move-result v0
+
+    if-lez v0, :cond_close_rs
+
+    invoke-virtual {v2, v3}, Ljavax/microedition/rms/RecordStore;->getRecord(I)[B
+
+    move-result-object v0
+
+    if-eqz v0, :cond_close_rs
+
+    array-length v3, v0
+
+    if-lez v3, :cond_close_rs
+
+    aget-byte v0, v0, v1
+
+    and-int/lit16 v0, v0, 0xff
+
+    sput v0, Lx/xptz;->x004:I
+    :try_end_rs
+    .catch Ljava/lang/Exception; {:try_start_rs .. :try_end_rs} :catch_rs
+    .catchall {:try_start_rs .. :try_end_rs} :catchall_rs
+
+    :cond_close_rs
+    if-eqz v2, :cond_ret_val
+
+    :try_start_c1
+    invoke-virtual {v2}, Ljavax/microedition/rms/RecordStore;->closeRecordStore()V
+    :try_end_c1
+    .catch Ljava/lang/Exception; {:try_start_c1 .. :try_end_c1} :catch_c1
+
+    :catch_c1
+    goto :cond_ret_val
+
+    :catchall_rs
+    move-exception v0
+
+    if-eqz v2, :cond_throw_rs
+
+    :try_start_c2
+    invoke-virtual {v2}, Ljavax/microedition/rms/RecordStore;->closeRecordStore()V
+    :try_end_c2
+    .catch Ljava/lang/Exception; {:try_start_c2 .. :try_end_c2} :catch_c2
+
+    :catch_c2
+    :cond_throw_rs
+    throw v0
+
+    :catch_rs
+    if-eqz v2, :cond_ret_val
+
+    :try_start_c3
+    invoke-virtual {v2}, Ljavax/microedition/rms/RecordStore;->closeRecordStore()V
+    :try_end_c3
+    .catch Ljava/lang/Exception; {:try_start_c3 .. :try_end_c3} :catch_c3
+
+    :catch_c3
+    :cond_ret_val
+    sget v0, Lx/xptz;->x004:I
+
+    return v0
+
+    :cond_ret0
+    return v1
+.end method
+
+.method private static x004(I)V
+    .registers 6
+
+    sput p0, Lx/xptz;->x004:I
+
+    invoke-static {}, Lx/x15f;->x3u4()Lx/x15f;
+
+    move-result-object v0
+
+    iget-object v0, v0, Lx/x15f;->x3u4:Lx/x7cd;
+
+    if-eqz v0, :cond_ret
+
+    iget-object v0, v0, Lx/x7cd;->x3u4:Ljava/lang/String;
+
+    if-nez v0, :cond_has_name
+
+    goto :cond_ret
+
+    :cond_has_name
+    sput-object v0, Lx/xptz;->x004:Ljava/lang/String;
+
+    const/4 v1, 0x0
+
+    :try_start_ws
+    new-instance v2, Ljava/lang/StringBuffer;
+
+    const-string v3, "qs_"
+
+    invoke-direct {v2, v3}, Ljava/lang/StringBuffer;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v0}, Ljava/lang/String;->hashCode()I
+
+    move-result v0
+
+    invoke-static {v0}, Ljava/lang/Integer;->toHexString(I)Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-virtual {v2, v0}, Ljava/lang/StringBuffer;->append(Ljava/lang/String;)Ljava/lang/StringBuffer;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/StringBuffer;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    const/4 v2, 0x1
+
+    invoke-static {v0, v2}, Ljavax/microedition/rms/RecordStore;->openRecordStore(Ljava/lang/String;Z)Ljavax/microedition/rms/RecordStore;
+
+    move-result-object v1
+
+    new-array v0, v2, [B
+
+    const/4 v3, 0x0
+
+    int-to-byte p0, p0
+
+    aput-byte p0, v0, v3
+
+    invoke-virtual {v1}, Ljavax/microedition/rms/RecordStore;->getNumRecords()I
+
+    move-result p0
+
+    if-lez p0, :cond_add_rec
+
+    invoke-virtual {v1, v2, v0, v3, v2}, Ljavax/microedition/rms/RecordStore;->setRecord(I[BII)V
+
+    goto :goto_close_ws
+
+    :cond_add_rec
+    invoke-virtual {v1, v0, v3, v2}, Ljavax/microedition/rms/RecordStore;->addRecord([BII)I
+    :try_end_ws
+    .catch Ljava/lang/Exception; {:try_start_ws .. :try_end_ws} :catch_ws
+    .catchall {:try_start_ws .. :try_end_ws} :catchall_ws
+
+    :goto_close_ws
+    if-eqz v1, :cond_ret
+
+    :try_start_w1
+    invoke-virtual {v1}, Ljavax/microedition/rms/RecordStore;->closeRecordStore()V
+    :try_end_w1
+    .catch Ljava/lang/Exception; {:try_start_w1 .. :try_end_w1} :catch_w1
+
+    :catch_w1
+    return-void
+
+    :catchall_ws
+    move-exception p0
+
+    if-eqz v1, :cond_throw_ws
+
+    :try_start_w2
+    invoke-virtual {v1}, Ljavax/microedition/rms/RecordStore;->closeRecordStore()V
+    :try_end_w2
+    .catch Ljava/lang/Exception; {:try_start_w2 .. :try_end_w2} :catch_w2
+
+    :catch_w2
+    :cond_throw_ws
+    throw p0
+
+    :catch_ws
+    if-eqz v1, :cond_ret
+
+    :try_start_w3
+    invoke-virtual {v1}, Ljavax/microedition/rms/RecordStore;->closeRecordStore()V
+    :try_end_w3
+    .catch Ljava/lang/Exception; {:try_start_w3 .. :try_end_w3} :catch_w3
+
+    :catch_w3
+    :cond_ret
+    return-void
+.end method
+
+.method private static x004()V
+    .registers 9
+
+    invoke-static {}, Lx/xptz;->xvkd()I
+
+    move-result v0
+
+    const/4 v1, 0x5
+
+    if-lt v0, v1, :cond_has_quota
+
+    const-string v0, "B\u1ea1n \u0111\u00e3 h\u1ebft l\u01b0\u1ee3t ho\u00e0n th\u00e0nh nhanh (5/5)!"
+
+    invoke-static {v0}, Lx/xab6;->x3u4(Ljava/lang/String;)V
+
+    return-void
+
+    :cond_has_quota
+    invoke-static {}, Lx/x15f;->x3u4()Lx/x15f;
+
+    move-result-object v2
+
+    iget-object v2, v2, Lx/x15f;->x3u4:Lx/x7cd;
+
+    if-nez v2, :cond_has_p
+
+    return-void
+
+    :cond_has_p
+    iget v3, v2, Lx/x7cd;->x4qd:I
+
+    const/16 v4, 0xc8
+
+    if-ge v3, v4, :cond_has_gem
+
+    const-string v0, "B\u1ea1n kh\u00f4ng c\u00f3 \u0111\u1ee7 ng\u1ecdc xanh !"
+
+    invoke-static {v0}, Lx/xab6;->x3u4(Ljava/lang/String;)V
+
+    return-void
+
+    :cond_has_gem
+    iget v5, v2, Lx/x7cd;->xi3g:I
+
+    iget-short v6, v2, Lx/x7cd;->x3u4:S
+
+    iget-short v7, v2, Lx/x7cd;->xvkd:S
+
+    invoke-static {}, Lx/xeor;->x3u4()Z
+
+    iget v8, v2, Lx/x7cd;->xi3g:I
+
+    if-ne v8, v5, :cond_changed
+
+    iget-short v8, v2, Lx/x7cd;->x3u4:S
+
+    if-ne v8, v6, :cond_changed
+
+    iget-short v8, v2, Lx/x7cd;->xvkd:S
+
+    if-ne v8, v7, :cond_changed
+
+    return-void
+
+    :cond_changed
+    sub-int/2addr v3, v4
+
+    iput v3, v2, Lx/x7cd;->x4qd:I
+
+    add-int/lit8 v0, v0, 0x1
+
+    invoke-static {v0}, Lx/xptz;->x004(I)V
+
+    invoke-static {v2}, Lx/xe91;->xvkd(Lx/x7cd;)V
+
+    invoke-static {}, Lx/x15f;->x3u4()Lx/x15f;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Lx/x15f;->xyhq()V
+
+    return-void
+.end method
+
+.method private static x4qd(Lx/xkb0;)V
+    .registers 4
+
+    if-nez p0, :cond_has_npc
+
+    return-void
+
+    :cond_has_npc
+    const/4 v0, 0x5
+
+    sput v0, Lx/xptz;->x3u4:I
+
+    const-string v0, "\u0110\u1ed3ng \u00fd"
+
+    const-string v1, "T\u1eeb ch\u1ed1i"
+
+    filled-new-array {v0, v1}, [Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {v0, p0}, Lx/x1at;->x3u4([Ljava/lang/String;Lx/xkb0;)V
+
+    const-string v0, "B\u1ea1n c\u00f3 mu\u1ed1n nh\u1eadn \u0111\u1ec7 t\u1eed v\u1edbi gi\u00e1 400 ng\u1ecdc xanh?"
+
+    const v1, 0x186a0
+
+    invoke-static {v0, v1, p0}, Lx/x004;->x3u4(Ljava/lang/String;ILx/xkb0;)Lx/x004;
+
+    return-void
+.end method
+
+.method private static x4qd()V
+    .registers 4
+
+    invoke-static {}, Lx/x15f;->x3u4()Lx/x15f;
+
+    move-result-object v0
+
+    iget-object v0, v0, Lx/x15f;->x3u4:Lx/x7cd;
+
+    if-nez v0, :cond_has_p
+
+    return-void
+
+    :cond_has_p
+    iget-boolean v1, v0, Lx/x7cd;->x5p9:Z
+
+    if-eqz v1, :cond_no_pet
+
+    const-string v0, "B\u1ea1n \u0111\u00e3 c\u00f3 \u0111\u1ec7 t\u1eed r\u1ed3i!"
+
+    invoke-static {v0}, Lx/xab6;->x3u4(Ljava/lang/String;)V
+
+    return-void
+
+    :cond_no_pet
+    iget v1, v0, Lx/x7cd;->x4qd:I
+
+    const/16 v2, 0x190
+
+    if-ge v1, v2, :cond_has_gem
+
+    const-string v0, "B\u1ea1n kh\u00f4ng c\u00f3 \u0111\u1ee7 ng\u1ecdc xanh !"
+
+    invoke-static {v0}, Lx/xab6;->x3u4(Ljava/lang/String;)V
+
+    return-void
+
+    :cond_has_gem
+    const/4 v3, -0x1
+
+    invoke-static {v3}, Lx/xg8h;->x3u4(B)Z
+
+    move-result v3
+
+    if-eqz v3, :cond_done
+
+    sub-int/2addr v1, v2
+
+    iput v1, v0, Lx/x7cd;->x4qd:I
+
+    invoke-static {v0}, Lx/xe91;->xvkd(Lx/x7cd;)V
+
+    invoke-static {}, Lx/x15f;->x3u4()Lx/x15f;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Lx/x15f;->xyhq()V
+
+    :cond_done
     return-void
 .end method

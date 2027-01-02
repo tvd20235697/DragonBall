@@ -34,6 +34,8 @@ def info_plist(version, minimum):
         "LSApplicationCategoryType": "public.app-category.role-playing-games",
         "NSHighResolutionCapable": True,
         "NSPrincipalClass": "NSApplication",
+        # Câu macOS 15 trở lên hiện khi hỏi quyền Mạng cục bộ
+        "NSLocalNetworkUsageDescription": "Để chơi mạng LAN với các máy chung Wi-Fi.",
     }
 
 

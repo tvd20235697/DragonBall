@@ -33622,7 +33622,7 @@
 
     sget-object v13, Lx/xfp4;->x5p9:Lx/xfp4;
 
-    const-string v9, "Offline Version 1.0.61"
+    const-string v9, "Offline Version 1.0.70"
 
     const/16 v11, 0x1b
 

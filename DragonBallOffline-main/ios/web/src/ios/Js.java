@@ -114,4 +114,54 @@ public final class Js {
 
    @JSBody(script = "NRO.textHide();")
    public static native void textHide();
+
+   // ---------- mạng LAN (www/net.js), dùng qua lớp Link ----------
+   @JSFunctor
+   public interface Wake extends JSObject {
+      void wake();
+   }
+
+   @JSBody(params = {"w", "h", "p", "f"}, script = "return NRO.netOpen(w, h, p, f);")
+   public static native JSObject netOpen(String w, String h, int p, Wake f);
+
+   @JSBody(params = {"l", "f"}, script = "NRO.netWake(l, f);")
+   public static native void netWake(JSObject l, Wake f);
+
+   @JSBody(params = "l", script = "return NRO.netOpening(l);")
+   public static native boolean netOpening(JSObject l);
+
+   @JSBody(params = "l", script = "return NRO.netError(l);")
+   public static native String netError(JSObject l);
+
+   @JSBody(params = "l", script = "return NRO.netHost(l);")
+   public static native String netHost(JSObject l);
+
+   @JSBody(params = "l", script = "return NRO.netSize(l);")
+   public static native int netSize(JSObject l);
+
+   @JSBody(params = {"l", "n"}, script = "return NRO.netRead(l, n);")
+   @JSByRef(optional = true)
+   public static native byte[] netRead(JSObject l, int n);
+
+   @JSBody(params = "l", script = "return NRO.netTake(l);")
+   public static native JSObject netTake(JSObject l);
+
+   @JSBody(params = "p", script = "return NRO.netFrom(p);")
+   public static native String netFrom(JSObject p);
+
+   @JSBody(params = "p", script = "return NRO.netBytes(p);")
+   @JSByRef(optional = true)
+   public static native byte[] netBytes(JSObject p);
+
+   @JSBody(params = {"l", "b"}, script = "NRO.netSend(l, b);")
+   public static native void netSend(JSObject l, @JSByRef(optional = true) byte[] b);
+
+   @JSBody(params = {"l", "h", "p", "b"}, script = "NRO.netSendTo(l, h, p, b);")
+   public static native void netSendTo(JSObject l, String h, int p, @JSByRef(optional = true) byte[] b);
+
+   @JSBody(params = "l", script = "NRO.netClose(l);")
+   public static native void netClose(JSObject l);
+
+   @JSBody(script = "return NRO.localIp();")
+   public static native String localIp();
 }

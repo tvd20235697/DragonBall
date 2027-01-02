@@ -22,7 +22,7 @@
 
 .field private static final x3u4:Lx/x9rn;
 
-.field private static x3u4:Z
+.field public static x3u4:Z
 
 .field private static final x3u4:[[Z
 

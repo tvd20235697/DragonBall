@@ -129,6 +129,10 @@ public class J2meLowerAndBridge {
         f("ItemTplIcon", "x/xkok", "xvkd", "S", false, false, "S");
         f("ItemTplName", "x/xkok", "x3u4", "Ljava/lang/String;", false, false, "Ljava/lang/String;");
         m("SetBuffTimer", "x/x6gh", "x4qd", "(Lx/x7cd;II)V", true, "(Ljava/lang/Object;II)V");
+        m("CanOpenThienSu", "x/x6gh", "xaqf", "(Lx/x7cd;)Z", true, "(Ljava/lang/Object;)Z");
+        m("ShopIdForNpc", "x/x0lg", "x3u4", "(I)I", true, "(I)I");
+        m("OpenShopById", "x/xzri", "xvkd", "(I)V", true, "(I)V");
+        f("Midlet", "main/GameMidlet", "x3u4", "Lmain/GameMidlet;", true, false, "Ljava/lang/Object;");
         m("FindItemTime", "x/xuq7", "x3u4", "(I)Lx/xuq7;", true, "(I)Ljava/lang/Object;");
         m("GameClock", "x/x92o", "x3u4", "()J", true, "()J");
         c("ItemTime", "x/xuq7", "(SI)V");

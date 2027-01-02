@@ -562,12 +562,32 @@
     return-object p0
 
     :pswitch_6d
+    const/4 p0, 0x2
+
+    invoke-static {p0}, Lx/x4jp;->x3u4(I)I
+
+    move-result p0
+
+    if-nez p0, :cond_spl
+
     invoke-static {v2}, Lx/x4jp;->x3u4(I)I
 
     move-result p0
 
     add-int/lit16 p0, p0, 0xdc
 
+    goto :goto_stone
+
+    :cond_spl
+    const/4 p0, 0x7
+
+    invoke-static {p0}, Lx/x4jp;->x3u4(I)I
+
+    move-result p0
+
+    add-int/lit16 p0, p0, 0x1b9
+
+    :goto_stone
     invoke-static {v3, v2}, Lx/xu4v;->x3u4(II)I
 
     move-result p1

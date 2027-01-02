@@ -65,6 +65,26 @@
     }
   }
 
+  // ---------- chơi LAN lúc cửa sổ bị che ----------
+  // Trang bị che thì WebKit cho setTimeout chạy thưa hẳn, máy khách chờ lâu không thấy tin sẽ bị ngắt. Worker không bị
+  // vậy nên lúc đó nhờ Worker đếm giờ. Game chạy tiếp mà không vẽ (Canvas.hideNotify).
+  const clock = new Worker(URL.createObjectURL(new Blob(['onmessage = (e) => setTimeout(postMessage, e.data.ms, e.data.id)'])));
+  const waiting = new Map(), { setTimeout: startTimer, clearTimeout: stopTimer } = window;
+  let lastTimer = 0;
+  clock.onmessage = (e) => {
+    const run = waiting.get(e.data);
+    waiting.delete(e.data);
+    if (run) run();
+  };
+  window.setTimeout = function (run, ms, ...args) {
+    if (!document.hidden || !NRO.netActive()) return startTimer(run, ms, ...args);
+    const id = --lastTimer;   // số âm để không trùng với số của trình duyệt
+    waiting.set(id, () => run(...args));
+    clock.postMessage({ id, ms });
+    return id;
+  };
+  window.clearTimeout = (id) => (id < 0 ? waiting.delete(id) : stopTimer(id));
+
   // ---------- lưu và thoát ----------
   const STEP = 50, QUIET = 300, LIMIT = 3000;
   let savedAt = 0;

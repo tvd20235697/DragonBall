@@ -12117,7 +12117,9 @@
 
     if-eq p2, v0, :cond_3a1
 
-    if-ne p2, v8, :cond_222
+    const/16 v0, 0xa
+
+    if-ne p2, v0, :cond_222
 
     goto/16 :goto_3a1
 

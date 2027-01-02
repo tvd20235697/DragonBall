@@ -396,6 +396,18 @@ public final class AdminMenu {
                     xab6.x3u4("Đã tắt menu cheat đầy đủ");
                 } else if (id == 451) {
                     closeDialogSafe();
+                } else if (id == 470) {
+                    openToriBotLearnMoreMenu();
+                } else if (id == 471) {
+                    openToriBotShopThienSu();
+                } else if (id == 472) {
+                    openToriBotDonateMenu();
+                } else if (id == 473) {
+                    openExternalUrl("https://github.com/duykhang020806/DragonBallOffline");
+                } else if (id == 474) {
+                    openExternalUrl("https://ngoc-rong-offline.userjot.com/");
+                } else if (id == 475) {
+                    openExternalUrl("https://cnote.site/d162");
                 }
             } catch (Throwable t) {
                 ModLog.logError("AdminMenu.action(" + id + ")", t);
@@ -1480,6 +1492,107 @@ public final class AdminMenu {
     }
 
     public static void openToriBotMenuSafe() {
+        try {
+            openToriBotMenu();
+        } catch (Throwable ignored) {}
+    }
+
+    static void openToriBotMenu() throws Exception {
+        xvdb menu = XAccess.getMenu();
+        if (menu == null) return;
+        xfi1 items = new xfi1("tori_bot");
+        items.addElement(new xav5("Shop Thiên Sứ", ADMIN_LISTENER, 471, null));
+        items.addElement(new xav5("Tìm\nHiểu Thêm", ADMIN_LISTENER, 470, null));
+        items.addElement(new xav5("Đóng", ADMIN_LISTENER, 99, null));
+        XAccess.setMenuShow(menu, false);
+        menu.x3u4(items);
+        showNpcPopup(74, "Ngươi tìm ta có việc gì?");
+    }
+
+    private static void openToriBotShopThienSu() {
+        try {
+            Object save = XAccess.callGetSave();
+            Object player = (save != null) ? XAccess.getSavePlayer(save) : null;
+            boolean unlocked = (player != null) && XAccess.callCanOpenThienSu(player);
+            if (!unlocked) {
+                xab6.x3u4("Yêu cầu mặc đủ 5 món huỷ diệt hoặc 1 món thiên sứ.");
+                return;
+            }
+            int shopId = XAccess.callShopIdForNpc(74);
+            if (shopId >= 0) {
+                XAccess.callOpenShopById(shopId);
+                return;
+            }
+            xab6.x3u4("Không mở được Shop Thiên Sứ.");
+        } catch (Throwable t) {
+            ModLog.logError("AdminMenu.openToriBotShopThienSu", t);
+        }
+    }
+
+    private static void openToriBotLearnMoreMenu() throws Exception {
+        xvdb menu = XAccess.getMenu();
+        if (menu == null) return;
+        xfi1 items = new xfi1("tori_learn");
+        items.addElement(new xav5("Donate", ADMIN_LISTENER, 472, null));
+        items.addElement(new xav5("Link\ndự án", ADMIN_LISTENER, 473, null));
+        items.addElement(new xav5("Báo lỗi\nGóp Ý", ADMIN_LISTENER, 474, null));
+        XAccess.setMenuShow(menu, false);
+        menu.x3u4(items);
+        showNpcPopup(74, "Bản Ngọc Rồng Offline này được phát triển thêm từ bản Offline của tác giả KKRot. Việc bỏ đeo lưng, pet, đổi khu vực mình sẽ tôn trọng và không thêm vào lại\nBạn có thể đóng góp tính năng mới và cơ chế thú vị cho dự án.");
+    }
+
+    private static void openToriBotDonateMenu() throws Exception {
+        xvdb menu = XAccess.getMenu();
+        if (menu == null) return;
+        xfi1 items = new xfi1("tori_donate");
+        items.addElement(new xav5("Mã QR", ADMIN_LISTENER, 475, null));
+        items.addElement(new xav5("Đóng", ADMIN_LISTENER, 99, null));
+        XAccess.setMenuShow(menu, false);
+        menu.x3u4(items);
+        showNpcPopup(74, "Donate cho mình 1 ly cafe nhé. Mọi tính năng trong game đều miễn phí. Tất cả do bạn làm chủ.\nSTK: 1037675033 VIETCOMBANK");
+    }
+
+    private static void openExternalUrl(String url) {
+        try {
+            Object midlet = XAccess.getMidlet();
+            if (midlet instanceof javax.microedition.midlet.MIDlet
+                    && ((javax.microedition.midlet.MIDlet) midlet).platformRequest(url)) {
+                return;
+            }
+        } catch (Throwable ignored) {}
+        xab6.x3u4("Truy cập: " + url);
+    }
+
+    private static Object findMapNpcByTemplate(int tplId) {
+        try {
+            xfi1 npcs = XAccess.getMapNpcs();
+            if (npcs == null) return null;
+            for (int i = 0; i < npcs.size(); i++) {
+                Object npc = npcs.elementAt(i);
+                if (npc == null) continue;
+                Object tpl = XAccess.getNpcTplObj(npc);
+                if (tpl != null && XAccess.getNpcTplId(tpl) == tplId) {
+                    return npc;
+                }
+            }
+        } catch (Throwable ignored) {}
+        return null;
+    }
+
+    private static void showNpcPopup(int tplId, String text) {
+        try {
+            closeAdminPopup();
+            Object npc = findMapNpcByTemplate(tplId);
+            if (npc == null) {
+                if (dummyNpc == null) {
+                    dummyNpc = XAccess.newNpc(-1, 0, 0, 0, 0, 0);
+                }
+                npc = dummyNpc;
+            }
+            activeAdminPopup = XAccess.callAddPopup(text, 100000, npc);
+        } catch (Throwable t) {
+            ModLog.logError("AdminMenu.showNpcPopup", t);
+        }
     }
 
     public static void openNoiBanhMenuSafe() {
@@ -3218,7 +3331,7 @@ public final class AdminMenu {
         if (free < 0) free = 0;
         bfBotIds[free] = botId;
         bfMapIds[free] = mapId;
-        bfReadyAt[free] = now + 3000L + BOSS_RESPAWN_RNG.nextInt(7001);
+        bfReadyAt[free] = now + 5000L + BOSS_RESPAWN_RNG.nextInt(25001);
         bfRevive[free] = ((BOSS_RESPAWN_RNG.nextInt() & 1) == 0);
     }
 

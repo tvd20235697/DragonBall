@@ -350,6 +350,33 @@
     :pswitch_8b
     if-nez v1, :cond_a8
 
+    invoke-static {}, Lmod/KhiGasMod;->isActive()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_popo_normal
+
+    invoke-static {}, Lmod/KhiGasMod;->getActiveMenuText()Ljava/lang/String;
+
+    move-result-object v4
+
+    const-string v0, "V\u00e0o l\u1ea1i"
+
+    invoke-static {v0}, Lx/x0lg;->x_khigas(Ljava/lang/String;)Lx/x8vb;
+
+    move-result-object v0
+
+    invoke-static/range {v21 .. v21}, Lx/x0lg;->xvkd(Ljava/lang/String;)Lx/x8vb;
+
+    move-result-object v1
+
+    invoke-static {v4, v0, v1}, Lx/x0lg;->x3u4(Ljava/lang/String;Lx/x8vb;Lx/x8vb;)Lx/x4kj;
+
+    move-result-object v0
+
+    return-object v0
+
+    :cond_popo_normal
     const-string v0, "Th\u00f4ng tin\nChi ti\u1ebft"
 
     invoke-static {v0}, Lx/x0lg;->x3u4(Ljava/lang/String;)Lx/x8vb;
@@ -362,7 +389,7 @@
 
     move-result-object v1
 
-    invoke-static {v14}, Lx/x0lg;->xvkd(Ljava/lang/String;)Lx/x8vb;
+    invoke-static {v14}, Lx/x0lg;->x_khigas(Ljava/lang/String;)Lx/x8vb;
 
     move-result-object v2
 
@@ -809,7 +836,70 @@
 
     :cond_229
     :pswitch_229
-    return-object v22
+    const/16 v0, 0x7a
+
+    if-eq v1, v0, :cond_duongtang_nhs
+
+    const/16 v0, 0x7b
+
+    if-eq v1, v0, :cond_duongtang_nhs
+
+    const/16 v0, 0x7c
+
+    if-eq v1, v0, :cond_duongtang_nhs
+
+    const-string v0, "\u0110\u1ed3ng \u00dd"
+
+    const/16 v1, 0x7a
+
+    invoke-static {v0, v1}, Lx/x0lg;->xvkd(Ljava/lang/String;I)Lx/x8vb;
+
+    move-result-object v2
+
+    const-string v0, "Nhi\u1ec7m v\u1ee5\nh\u1ed9 t\u1ed1ng"
+
+    invoke-static {v0}, Lx/x0lg;->x3u4(Ljava/lang/String;)Lx/x8vb;
+
+    move-result-object v3
+
+    invoke-static/range {v21 .. v21}, Lx/x0lg;->xvkd(Ljava/lang/String;)Lx/x8vb;
+
+    move-result-object v4
+
+    const-string v0, "Nh\u1eadn\nth\u01b0\u1edfng"
+
+    invoke-static {v0}, Lx/x0lg;->x3u4(Ljava/lang/String;)Lx/x8vb;
+
+    move-result-object v5
+
+    const-string v1, "A mi ph\u00f2 ph\u00f2, th\u00ed ch\u1ee7 h\u00e3y gi\u00fap gi\u1ea3i c\u1ee9u \u0111\u1ed3 \u0111\u1ec7 c\u1ee7a b\u1ea7n t\u0103ng \u0111ang b\u1ecb phong \u1ea5n t\u1ea1i ng\u0169 h\u00e0nh s\u01a1n"
+
+    invoke-static {v1, v2, v3, v4, v5}, Lx/x0lg;->x3u4(Ljava/lang/String;Lx/x8vb;Lx/x8vb;Lx/x8vb;Lx/x8vb;)Lx/x4kj;
+
+    move-result-object v0
+
+    return-object v0
+
+    :cond_duongtang_nhs
+    const-string v0, "\u0110\u1ed3ng \u00dd"
+
+    const/4 v1, 0x0
+
+    invoke-static {v0, v1}, Lx/x0lg;->xvkd(Ljava/lang/String;I)Lx/x8vb;
+
+    move-result-object v0
+
+    invoke-static/range {v21 .. v21}, Lx/x0lg;->xvkd(Ljava/lang/String;)Lx/x8vb;
+
+    move-result-object v1
+
+    const-string v2, "Con mu\u1ed1n quay v\u1ec1?"
+
+    invoke-static {v2, v0, v1}, Lx/x0lg;->x3u4(Ljava/lang/String;Lx/x8vb;Lx/x8vb;)Lx/x4kj;
+
+    move-result-object v0
+
+    return-object v0
 
     :pswitch_22a
     const/16 v0, 0x99
@@ -4263,6 +4353,20 @@
     const/4 v1, 0x0
 
     invoke-direct {v0, p0, v1, v1}, Lx/x8vb;-><init>(Ljava/lang/String;II)V
+
+    return-object v0
+.end method
+
+.method private static x_khigas(Ljava/lang/String;)Lx/x8vb;
+    .registers 4
+
+    new-instance v0, Lx/x8vb;
+
+    const/16 v1, 0x16
+
+    const/4 v2, 0x0
+
+    invoke-direct {v0, p0, v1, v2}, Lx/x8vb;-><init>(Ljava/lang/String;II)V
 
     return-object v0
 .end method

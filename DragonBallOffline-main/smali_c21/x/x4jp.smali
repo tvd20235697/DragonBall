@@ -4675,6 +4675,10 @@
 
     :cond_af
     :goto_af
+    invoke-static {v3, v4}, Lx/xle6;->x_nhs_mob_dmg(J)J
+
+    move-result-wide v3
+
     iget-wide v7, v2, Lx/xyhq;->xyhq:J
 
     cmp-long v5, v3, v7
@@ -6874,6 +6878,10 @@
 
     :cond_da
     :goto_da
+    invoke-static {v2, v3}, Lx/xle6;->x_nhs_mob_dmg(J)J
+
+    move-result-wide v2
+
     iget-wide v11, v1, Lx/xyhq;->xyhq:J
 
     cmp-long v5, v2, v11

@@ -982,7 +982,7 @@
     return-void
 .end method
 
-.method static x3u4(J)V
+.method public static x3u4(J)V
     .registers 5
 
     const/4 v0, 0x4
@@ -1971,7 +1971,7 @@
     return v0
 .end method
 
-.method static xvkd()V
+.method public static xvkd()V
     .registers 3
 
     const/4 v0, -0x1

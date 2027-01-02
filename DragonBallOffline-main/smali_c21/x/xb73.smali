@@ -6467,7 +6467,7 @@
 
     iget v5, v5, Lx/xe73;->xvkd:I
 
-    const/16 v8, 0x63
+    const/16 v8, 0x270f
 
     if-gt v5, v8, :cond_105
 
@@ -6485,7 +6485,7 @@
 
     iget v5, v5, Lx/xe73;->xvkd:I
 
-    if-ne v5, v6, :cond_105
+    if-lt v5, v6, :cond_105
 
     :cond_8e
     iget-object v5, v4, Lx/xo73;->x3u4:Lx/xe73;
@@ -6500,7 +6500,7 @@
 
     iget v5, v5, Lx/xe73;->xvkd:I
 
-    if-ne v5, v6, :cond_105
+    if-lt v5, v6, :cond_105
 
     :cond_9c
     iget-object v5, v4, Lx/xo73;->x3u4:Lx/xe73;

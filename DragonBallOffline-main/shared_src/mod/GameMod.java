@@ -269,7 +269,6 @@ public final class GameMod {
       String t = gainText();
       if (t.length() > 0) {
          tellAt = now;
-         xg8h.x3u4_V("Con vừa tăng " + t);
          return;
       }
       int k = next(p);

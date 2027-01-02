@@ -2,6 +2,7 @@
 // ~/Library/Application Support/NgocRongOffline/save (mỗi kho 1 file .rms, cùng định dạng với bản iOS).
 #import <Cocoa/Cocoa.h>
 #import <WebKit/WebKit.h>
+#include "../../ios/shell/net.h"
 
 static NSString *const APP_TITLE = @"Ngọc Rồng Offline";
 /** Vừa đủ cho zoom 2 trên màn hình thường (bảng MIN_SIZE trong ios/web/www/screen.js). */
@@ -40,6 +41,20 @@ static NSData *savesJson(void) {
     return [NSJSONSerialization dataWithJSONObject:stores options:0 error:nil];
 }
 
+// ---------- mạng LAN (ios/shell/net.c) ----------
+static WKWebView *page;
+
+void netEvent(int link, const char *what, const char *info, const void *data, size_t size) {
+    NSString *base64 = size ? [[NSData dataWithBytes:data length:size] base64EncodedStringWithOptions:0] : @"";
+    [page evaluateJavaScript:[NSString stringWithFormat:@"NRO.sys.netEvent(%d,'%s','%s','%@')", link, what, info, base64] completionHandler:nil];
+}
+
+static void runNet(NSDictionary *body) {
+    NSString *base64 = body[@"v"];
+    NSData *data = base64 ? [[NSData alloc] initWithBase64EncodedString:base64 options:0] : nil;
+    netCommand([body[@"do"] UTF8String], [body[@"id"] intValue], [body[@"host"] UTF8String], [body[@"port"] intValue], data.bytes, data.length);
+}
+
 @interface App : NSObject <NSApplicationDelegate, NSWindowDelegate, WKURLSchemeHandler, WKScriptMessageHandler, WKNavigationDelegate>
 @end
 
@@ -62,6 +77,8 @@ static NSData *savesJson(void) {
     NSData *data;
     if ([file isEqualToString:@"saves.json"]) {
         data = savesJson();
+    } else if ([file isEqualToString:@"ip.txt"]) {
+        data = [@(netLocalIp()) dataUsingEncoding:NSUTF8StringEncoding];
     } else {
         NSString *path = [[NSBundle.mainBundle.resourcePath stringByAppendingPathComponent:@"www"] stringByAppendingPathComponent:file];
         data = [NSData dataWithContentsOfFile:path options:NSDataReadingMappedIfSafe error:nil];
@@ -88,6 +105,8 @@ static NSData *savesJson(void) {
         NSLog(@"NRO %@", body[@"s"]);
     } else if ([op isEqual:@"quit"]) {
         [NSApp terminate:nil];
+    } else if ([op isEqual:@"net"]) {
+        runNet(body);
     } else if (isHex(key)) {
         NSString *path = [saveDir() stringByAppendingPathComponent:[key stringByAppendingPathExtension:@"rms"]];
         if ([op isEqual:@"del"]) {
@@ -203,6 +222,7 @@ static NSMenuItem *add(NSMenu *menu, NSString *title, SEL action, NSString *key)
     web.navigationDelegate = self;
     web.alphaValue = 0;
     if (@available(macOS 13.3, *)) web.inspectable = YES;
+    page = web;
     [window.contentView addSubview:web];
     [window makeKeyAndOrderFront:nil];
     [window makeFirstResponder:web];

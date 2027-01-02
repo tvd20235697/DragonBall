@@ -1647,7 +1647,7 @@
 
     :cond_82
     :goto_82
-    const-string p0, "Y\u00eau c\u1ea7u trang b\u1ecb C\u1ea3i trang Yardrat"
+    const-string p0, "C\u1ea7n mang c\u1ea3i trang Yadrat"
 
     invoke-static {p0}, Lx/xab6;->x3u4(Ljava/lang/String;)V
 
@@ -2420,7 +2420,7 @@
 
     if-nez v4, :cond_1b
 
-    const-string p0, "Y\u00eau c\u1ea7u trang b\u1ecb C\u1ea3i trang Yardrat"
+    const-string p0, "C\u1ea7n mang c\u1ea3i trang Yadrat"
 
     invoke-static {p0}, Lx/xab6;->x3u4(Ljava/lang/String;)V
 

@@ -1,6 +1,8 @@
 package ios;
 
 import java.io.ByteArrayInputStream;
+import java.io.DataInputStream;
+import java.io.IOException;
 import java.io.InputStream;
 
 /** Thay cho các hàm Java không có hoặc khác khi chạy bằng TeaVM; IosBuild đổi lời gọi trong game sang đây. */
@@ -24,6 +26,20 @@ public final class Rt {
    }
 
    public static void wake(Object o) {
+   }
+
+   /**
+    * Luồng nhận LAN của game đọc qua hai hàm này: chờ đủ byte rồi mới đọc. Không để chính InputStream chờ, vì khi đó
+    * TeaVM coi mọi chỗ đọc dữ liệu trong game đều có thể ngủ, mã sinh ra chậm và lớn hơn nhiều.
+    */
+   public static int readUnsignedShort(DataInputStream in) throws IOException {
+      LanSocket.await(in, 2);
+      return in.readUnsignedShort();
+   }
+
+   public static void readFully(DataInputStream in, byte[] b) throws IOException {
+      LanSocket.await(in, b.length);
+      in.readFully(b);
    }
 
    public static String prop(String k) {

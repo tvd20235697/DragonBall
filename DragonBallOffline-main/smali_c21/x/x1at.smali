@@ -9341,7 +9341,7 @@
 
     if-ne p2, v0, :cond_e8
 
-    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+    invoke-static {}, Lx/x92o;->x3u4()J
 
     move-result-wide v2
 
@@ -27277,7 +27277,7 @@
 
     invoke-static/range {v1 .. v6}, Lx/xbci;->xvkd(Lx/xrin;IIIII)V
 
-    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+    invoke-static {}, Lx/x92o;->x3u4()J
 
     move-result-wide v5
 

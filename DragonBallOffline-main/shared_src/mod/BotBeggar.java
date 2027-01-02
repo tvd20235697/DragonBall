@@ -24,8 +24,8 @@ public final class BotBeggar {
    private static final long MAX_BEGGAR_POWER = 100000000L; // < 100tr sm
    private static final long FIRST_DELAY_MS = 25000L;
    private static final long GLOBAL_COOLDOWN_MS = 240000L; // 4 phút giữa 2 đợt
-   private static final long BEG_CHAT_MIN_MS = 4000L;
-   private static final long BEG_CHAT_SPAN_MS = 1200L;
+   private static final long BEG_CHAT_MIN_MS = 2000L;
+   private static final long BEG_CHAT_SPAN_MS = 500L;
    private static final long CANCEL_RETRY_MIN_MS = 12000L;
    private static final long CANCEL_RETRY_SPAN_MS = 6000L;
    private static final long INVITE_TIMEOUT_MS = 18000L;
@@ -34,7 +34,7 @@ public final class BotBeggar {
    private static final int MAX_OFFER_SLOTS = 20;
 
    private static final int[] STARTER_MAPS = {
-      0, 1, 2, 3, 5, 7, 8, 9, 10, 14, 15, 16, 17
+      0, 1, 2, 3, 5, 7, 8, 9, 10, 14, 15, 16, 17, 122, 123, 124
    };
 
    private static final String[] BEG_CHATS = {
@@ -590,6 +590,7 @@ public final class BotBeggar {
 
    /** Chạy mỗi nhịp game trong xle6.x4qd(J)V. */
    public static void tick(int mapId, long now) {
+      KhiGasMod.tick();
       if (mapId != lastMapId) {
          lastMapId = mapId;
          reset(now, false);

@@ -1,6 +1,9 @@
 // App iOS bọc ngoài game: 1 WKWebView toàn màn hình đọc file trong www/ qua địa chỉ nro://game/,
 // và lưu game vào Documents/save (mỗi kho 1 file .rms). Không dùng ARC.
 #include "apple.h"
+#include "net.h"
+
+static WKWebView *page;
 
 static NSString *saveDir(void) {
     static NSString *d;
@@ -40,6 +43,19 @@ static NSData *savesJson(void) {
     return [s dataUsingEncoding:4];
 }
 
+// ---------- mạng LAN (net.c) ----------
+void netEvent(int link, const char *what, const char *info, const void *data, size_t size) {
+    NSString *v = size ? [[NSData dataWithBytes:data length:size] base64EncodedStringWithOptions:0] : @"";
+    [page evaluateJavaScript:[NSString stringWithFormat:@"NRO.sys.netEvent(%d,'%s','%s','%@')", link, what, info, v] completionHandler:nil];
+}
+
+static void runNet(NSDictionary *b) {
+    NSString *v = [b objectForKey:@"v"];
+    NSData *d = v ? [[[NSData alloc] initWithBase64EncodedString:v options:0] autorelease] : nil;
+    netCommand([[b objectForKey:@"do"] UTF8String], [(NSNumber *)[b objectForKey:@"id"] intValue], [[b objectForKey:@"host"] UTF8String],
+               [(NSNumber *)[b objectForKey:@"port"] intValue], [d bytes], [d length]);
+}
+
 @interface Bridge : NSObject <WKURLSchemeHandler, WKScriptMessageHandler>
 @end
 @implementation Bridge
@@ -48,6 +64,7 @@ static NSData *savesJson(void) {
     NSString *f = [[u path] lastPathComponent], *x = [f pathExtension], *type = @"application/octet-stream";
     NSData *d;
     if ([f isEqualToString:@"saves.json"]) d = savesJson();
+    else if ([f isEqualToString:@"ip.txt"]) d = [[NSString stringWithFormat:@"%s", netLocalIp()] dataUsingEncoding:4];
     else d = [NSData dataWithContentsOfFile:[[[[NSBundle mainBundle] resourcePath] stringByAppendingPathComponent:@"www"] stringByAppendingPathComponent:f] options:1 error:0];
     // Thêm loại file mới vào www/ thì khai ở đây: sai kiểu là WebKit bỏ qua cả file (.css mất hết giao diện)
     if ([x isEqualToString:@"html"]) type = @"text/html; charset=utf-8";
@@ -66,6 +83,10 @@ static NSData *savesJson(void) {
     NSString *op = [b objectForKey:@"op"], *k = [b objectForKey:@"k"];
     if ([op isEqualToString:@"log"]) {
         NSLog(@"NRO %@", [b objectForKey:@"s"]);
+        return;
+    }
+    if ([op isEqualToString:@"net"]) {
+        runNet(b);
         return;
     }
     if (!isHex(k)) return;
@@ -109,6 +130,7 @@ static NSData *savesJson(void) {
     [s setContentInsetAdjustmentBehavior:2];
     [web setNavigationDelegate:self];
     if ([web respondsToSelector:@selector(setInspectable:)]) [web setInspectable:YES];
+    page = web;
     [v addSubview:web];
     [self openGame];
 }

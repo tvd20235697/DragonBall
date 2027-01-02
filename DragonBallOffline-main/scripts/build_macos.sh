@@ -1,6 +1,6 @@
 #!/bin/bash
 # Build the macOS app (macOS 12+, Apple Silicon and Intel) on a Mac. Same web part as the iOS build:
-#   J2ME jar -> TeaVM -> game.js;  macos/shell/main.m -> clang -> universal executable;  both packed into the .app, then a .dmg
+#   J2ME jar -> TeaVM -> game.js;  macos/shell/main.m + ios/shell/net.c -> clang -> universal executable;  both packed into the .app, then a .dmg
 # Needs: Xcode Command Line Tools, JDK 17+, Maven (first run only, downloads TeaVM), Python 3 with Pillow.
 # The app is signed ad hoc (no Apple Developer account). See docs/macos.md.
 #
@@ -63,7 +63,7 @@ cp "$ROOT"/ios/web/www/* "$WORK/www/"
 echo "[3/4] Compiling the macOS app (arm64 + x86_64)..."
 EXE="$WORK/NgocRongOffline"
 xcrun clang -arch arm64 -arch x86_64 "-mmacosx-version-min=$MIN_MACOS" -Os -Wall -Wextra -Werror -Wno-unused-parameter \
-  -fobjc-arc -framework Cocoa -framework WebKit -o "$EXE" "$ROOT/macos/shell/main.m"
+  -fobjc-arc -framework Cocoa -framework WebKit -o "$EXE" "$ROOT/macos/shell/main.m" "$ROOT/ios/shell/net.c"
 
 echo "[4/4] Packing the .app and .dmg..."
 IMAGE="$WORK/dmg"

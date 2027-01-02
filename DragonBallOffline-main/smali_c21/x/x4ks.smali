@@ -52,10 +52,41 @@
     :cond_10
     invoke-static {p1}, Lx/xle6;->xa7i(I)Z
 
+    move-result v0
+
+    if-eqz v0, :cond_1e
+
+    const/16 v0, 0x7e
+
+    if-eq p1, v0, :cond_evt_1_portal
+
+    invoke-static {p1}, Lx/xm4j;->x_is_mabu_map(I)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_chk_nhs_portal
+
+    goto :cond_evt_1_portal
+
+    :cond_chk_nhs_portal
+    const/16 v0, 0x7a
+
+    if-lt p1, v0, :cond_normal_portals
+
+    const/16 v0, 0x7c
+
+    if-gt p1, v0, :cond_normal_portals
+
+    :cond_evt_1_portal
+    invoke-static {}, Lx/x6uu;->xvkd()I
+
     move-result p1
 
-    if-eqz p1, :cond_1e
+    if-lt p1, v1, :cond_1e
 
+    return v1
+
+    :cond_normal_portals
     invoke-static {}, Lx/x6uu;->xvkd()I
 
     move-result p1

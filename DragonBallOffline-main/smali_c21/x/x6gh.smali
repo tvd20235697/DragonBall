@@ -4076,11 +4076,11 @@
 
     if-nez v4, :cond_1f
 
-    invoke-static {v3}, Lx/x6gh;->xyhq(Lx/xe73;)I
+    invoke-static {v3, p1}, Lx/x6gh;->xyhq(Lx/xe73;I)Z
 
     move-result v3
 
-    if-ne v3, p1, :cond_1f
+    if-eqz v3, :cond_1f
 
     add-int/lit8 v1, v1, 0x1
 
@@ -19817,8 +19817,8 @@
     return v0
 .end method
 
-.method private static xyhq(Lx/xe73;)I
-    .registers 3
+.method private static xyhq(Lx/xe73;I)Z
+    .registers 4
 
     invoke-virtual {p0}, Lx/xe73;->xvkd()V
 
@@ -19829,7 +19829,7 @@
 
     if-lt v0, v1, :cond_a
 
-    const/4 p0, -0x1
+    const/4 p0, 0x0
 
     return p0
 
@@ -19842,9 +19842,11 @@
 
     move-result v1
 
-    if-ltz v1, :cond_15
+    if-ne v1, p1, :cond_15
 
-    return v1
+    const/4 p0, 0x1
+
+    return p0
 
     :cond_15
     add-int/lit8 v0, v0, 0x1

@@ -3131,17 +3131,37 @@
 
     move-result-object v1
 
-    aget v3, v1, v6
+    array-length v3, v1
 
-    aget v1, v1, v11
+    add-int/lit8 v4, v3, 0x1
 
-    const/16 v4, 0x1e
+    new-array v5, v4, [I
 
-    filled-new-array {v3, v1, v4}, [I
+    const/4 v10, 0x0
 
-    move-result-object v1
+    :goto_skh_opt
+    if-lt v10, v3, :cond_skh_copy
 
-    new-array v3, v10, [I
+    const/16 v10, 0x1e
+
+    aput v10, v5, v3
+
+    new-array v3, v4, [I
+
+    move-object v1, v5
+
+    goto :goto_skh_done
+
+    :cond_skh_copy
+    aget v12, v1, v10
+
+    aput v12, v5, v10
+
+    add-int/lit8 v10, v10, 0x1
+
+    goto :goto_skh_opt
+
+    :goto_skh_done
 
     move v0, v2
 
@@ -3660,6 +3680,10 @@
     move-wide/from16 v11, p3
 
     :goto_1f
+    invoke-static {v11, v12}, Lmod/KhiGasMod;->scaleMobHp(J)J
+
+    move-result-wide v11
+
     const/16 v3, 0x46
 
     if-ne v7, v3, :cond_31
@@ -3796,6 +3820,10 @@
     invoke-virtual {v0, v6}, Lx/xfi1;->x3u4(Ljava/lang/Object;)V
 
     invoke-static {v6}, Lx/x4jp;->x3u4(Lx/x9io;)V
+
+    move/from16 v0, p0
+
+    invoke-static {v6, v0}, Lmod/KhiGasMod;->onMobSpawned(Lx/x9io;I)V
 
     return-object v6
 
@@ -5614,6 +5642,30 @@
 
     move-result-wide v1
 
+    iget v3, v7, Lx/x9io;->x7ug:I
+
+    const/16 v4, 0x7a
+
+    if-eq v3, v4, :cond_nhs_tnsm
+
+    const/16 v4, 0x7b
+
+    if-eq v3, v4, :cond_nhs_tnsm
+
+    const/16 v4, 0x7c
+
+    if-ne v3, v4, :cond_not_nhs_tnsm
+
+    :cond_nhs_tnsm
+    const-wide/16 v3, 0x3
+
+    mul-long v1, v1, v3
+
+    const-wide/16 v3, 0x2
+
+    div-long v1, v1, v3
+
+    :cond_not_nhs_tnsm
     invoke-static {v0}, Lx/x6gh;->xyhq(Lx/x7cd;)I
 
     move-result v3
@@ -7863,6 +7915,8 @@
 
     invoke-virtual {v9}, Lx/x9io;->x9xs()V
 
+    invoke-static {v9}, Lmod/KhiGasMod;->onMobKilled(Lx/x9io;)V
+
     invoke-static {}, Lx/xyhq;->x3u4()Lx/xyhq;
 
     move-result-object v1
@@ -9691,19 +9745,36 @@
 .method private static x3u4(B)[I
     .registers 5
 
-    const/16 v0, 0x23
+    const/4 v0, 0x4
 
-    const/16 v1, 0x28
+    invoke-static {v0}, Lx/x4jp;->x3u4(I)I
 
-    const/16 v2, 0x64
+    move-result v0
+
+    const/4 v1, 0x1
+
+    const/4 v2, 0x2
 
     if-nez p0, :cond_27
 
-    invoke-static {v2}, Lx/x4jp;->x3u4(I)I
+    if-nez v0, :cond_td_1
 
-    move-result p0
+    const/16 p0, 0xf5
 
-    if-ge p0, v1, :cond_17
+    const/16 v0, 0xf6
+
+    const/16 v1, 0xf7
+
+    const/16 v2, 0xf8
+
+    filled-new-array {p0, v0, v1, v2}, [I
+
+    move-result-object p0
+
+    return-object p0
+
+    :cond_td_1
+    if-ne v0, v1, :cond_17
 
     const/16 p0, 0x80
 
@@ -9717,11 +9788,7 @@
     return-object p0
 
     :cond_17
-    invoke-static {v2}, Lx/x4jp;->x3u4(I)I
-
-    move-result p0
-
-    if-ge p0, v0, :cond_22
+    if-ne v0, v2, :cond_22
 
     const/16 p0, 0x7f
 
@@ -9737,15 +9804,26 @@
     goto :goto_12
 
     :cond_27
-    const/4 v3, 0x1
+    if-ne p0, v1, :cond_45
 
-    if-ne p0, v3, :cond_45
+    if-nez v0, :cond_nm_1
 
-    invoke-static {v2}, Lx/x4jp;->x3u4(I)I
+    const/16 p0, 0xed
 
-    move-result p0
+    const/16 v0, 0xee
 
-    if-ge p0, v1, :cond_35
+    const/16 v1, 0xef
+
+    const/16 v2, 0xf0
+
+    filled-new-array {p0, v0, v1, v2}, [I
+
+    move-result-object p0
+
+    return-object p0
+
+    :cond_nm_1
+    if-ne v0, v1, :cond_35
 
     const/16 p0, 0x82
 
@@ -9754,11 +9832,7 @@
     goto :goto_12
 
     :cond_35
-    invoke-static {v2}, Lx/x4jp;->x3u4(I)I
-
-    move-result p0
-
-    if-ge p0, v0, :cond_40
+    if-ne v0, v2, :cond_40
 
     const/16 p0, 0x83
 
@@ -9774,11 +9848,24 @@
     goto :goto_12
 
     :cond_45
-    invoke-static {v2}, Lx/x4jp;->x3u4(I)I
+    if-nez v0, :cond_xd_1
 
-    move-result p0
+    const/16 p0, 0xf1
 
-    if-ge p0, v1, :cond_50
+    const/16 v0, 0xf2
+
+    const/16 v1, 0xf3
+
+    const/16 v2, 0xf4
+
+    filled-new-array {p0, v0, v1, v2}, [I
+
+    move-result-object p0
+
+    return-object p0
+
+    :cond_xd_1
+    if-ne v0, v1, :cond_50
 
     const/16 p0, 0x86
 
@@ -9787,11 +9874,7 @@
     goto :goto_12
 
     :cond_50
-    invoke-static {v2}, Lx/x4jp;->x3u4(I)I
-
-    move-result p0
-
-    if-ge p0, v0, :cond_5b
+    if-ne v0, v2, :cond_5b
 
     const/16 p0, 0x87
 

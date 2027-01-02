@@ -218,22 +218,33 @@
 .end method
 
 .method static x3u4(I)J
-    .registers 4
+    .registers 6
 
     invoke-static {p0}, Lx/x1v5;->x3u4(I)I
 
-    move-result p0
+    move-result v0
 
-    sget-boolean v0, Lx/x1v5;->xvkd:Z
+    sget-boolean v1, Lx/x1v5;->xvkd:Z
 
-    if-eqz v0, :cond_f
+    if-eqz v1, :cond_f
 
-    if-ltz p0, :cond_f
+    if-ltz v0, :cond_f
 
-    sget-object v0, Lx/x1v5;->x3u4:[J
+    sget-object v1, Lx/x1v5;->x3u4:[J
 
-    aget-wide v1, v0, p0
+    aget-wide v1, v1, v0
 
+    invoke-static {p0}, Lx/xm4j;->x3u4(I)J
+
+    move-result-wide v3
+
+    cmp-long p0, v1, v3
+
+    if-lez p0, :cond_ret_mb
+
+    move-wide v1, v3
+
+    :cond_ret_mb
     goto :goto_11
 
     :cond_f

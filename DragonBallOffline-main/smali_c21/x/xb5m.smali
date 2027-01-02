@@ -24,7 +24,7 @@
 
 .field private static final x3u4:Lx/xb5m;
 
-.field private static x3u4:Z
+.field public static x3u4:Z
 
 .field private static final x3u4:[B
 
@@ -1847,6 +1847,17 @@
 
     sget v0, Lx/x2qg;->xz82:I
 
+    invoke-static {v0}, Lmod/KhiGasMod;->isActiveMap(I)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_not_khigas
+
+    const-wide/16 v0, 0x0
+
+    return-wide v0
+
+    :cond_not_khigas
     invoke-static {v0}, Lx/xb5m;->xvkd(I)Z
 
     move-result v0

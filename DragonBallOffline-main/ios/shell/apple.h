@@ -35,6 +35,7 @@ LATE @interface NSString : NSObject
 - (NSString *)stringByDeletingPathExtension;
 - (NSString *)stringByAppendingPathComponent:(NSString *)s;
 - (NSData *)dataUsingEncoding:(NSUInteger)e;
+- (const char *)UTF8String;
 @end
 LATE @interface NSMutableString : NSString
 + (id)string;
@@ -42,11 +43,16 @@ LATE @interface NSMutableString : NSString
 - (void)appendFormat:(NSString *)f, ... __attribute__((format(__NSString__, 1, 2)));
 @end
 LATE @interface NSData : NSObject
++ (id)dataWithBytes:(const void *)b length:(NSUInteger)n;
 + (id)dataWithContentsOfFile:(NSString *)p options:(NSUInteger)o error:(NSError **)e;
 - (id)initWithBase64EncodedString:(NSString *)s options:(NSUInteger)o;
 - (NSString *)base64EncodedStringWithOptions:(NSUInteger)o;
 - (BOOL)writeToFile:(NSString *)p options:(NSUInteger)o error:(NSError **)e;
 - (NSUInteger)length;
+- (const void *)bytes;
+@end
+LATE @interface NSNumber : NSObject
+- (int)intValue;
 @end
 LATE @interface NSArray : NSObject
 - (NSUInteger)count;

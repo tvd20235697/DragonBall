@@ -200,17 +200,25 @@ jobs:
           if ($LASTEXITCODE -ne 0) { gh release download --repo $env:UPSTREAM_REPO --pattern "*.apk" --dir build/base_apk }
           if ($LASTEXITCODE -ne 0) { throw "No release APK found" }
 
-      - name: Build the unsigned IPA
+      - name: Build the unsigned IPAs (HD + standard x1)
         run: |
           $apk = (Get-ChildItem build/base_apk -Filter *.apk | Select-Object -First 1).FullName
-          ./scripts/build_ipa.ps1 -Apk $apk -Llvm "C:\Program Files\LLVM\bin"
-          Get-FileHash build/NgocRongOffline.ipa
+          $jar = (Get-ChildItem build/j2me/dist -Filter *.jar | Select-Object -First 1).FullName
+          ./scripts/build_ipa.ps1 -Apk $apk -OutIpa build/NgocRongOffline_HD.ipa -Llvm "C:\Program Files\LLVM\bin"
+          Remove-Item build/ios/www/res*.bin, build/ios/www/res.json -Force -ErrorAction SilentlyContinue
+          python -X utf8 ios/tool/pack_assets.py --jar $jar --assets ios/assets --out build/ios/www --x1-only
+          if ($LASTEXITCODE -ne 0) { throw "pack_assets x1-only failed ($LASTEXITCODE)" }
+          python -X utf8 ios/tool/pack_ipa.py --exe build/ios/obj/NgocRongOffline --www build/ios/www --jar $jar --out build/NgocRongOffline.ipa
+          if ($LASTEXITCODE -ne 0) { throw "pack_ipa x1-only failed ($LASTEXITCODE)" }
+          Get-FileHash build/NgocRongOffline.ipa, build/NgocRongOffline_HD.ipa
 
-      - name: Upload IPA artifact
+      - name: Upload IPA artifacts
         uses: actions/upload-artifact@v4
         with:
           name: NgocRongOffline-iOS
-          path: build/NgocRongOffline.ipa
+          path: |
+            build/NgocRongOffline.ipa
+            build/NgocRongOffline_HD.ipa
           compression-level: 0
           if-no-files-found: error
 
@@ -251,7 +259,7 @@ jobs:
       - name: Build the macOS app
         run: |
           APK="$(find build/base_apk -maxdepth 1 -name '*.apk' | head -n 1)"
-          PYTHON=python scripts/build_macos.sh --apk "$APK"
+          PYTHON=python bash scripts/build_macos.sh --apk "$APK"
           shasum -a 256 build/NgocRongOffline-macOS.dmg
 
       - name: Upload macOS artifact

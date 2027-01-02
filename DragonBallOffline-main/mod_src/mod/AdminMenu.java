@@ -4402,7 +4402,7 @@ public final class AdminMenu {
         if (free < 0) free = 0;
         bfBotIds[free] = botId;
         bfMapIds[free] = mapId;
-        bfReadyAt[free] = now + 3000L + BOSS_RESPAWN_RNG.nextInt(7001);
+        bfReadyAt[free] = now + 5000L + BOSS_RESPAWN_RNG.nextInt(25001);
         bfRevive[free] = BOSS_RESPAWN_RNG.nextBoolean();
     }
 

@@ -83,20 +83,24 @@ def from_dir(root, sub):
 def main():
     parser = argparse.ArgumentParser(description="Pack game resources for the iOS build.")
     parser.add_argument("--jar", required=True, help="J2ME jar (x1 assets and game data)")
-    parser.add_argument("--apk", required=True, help="Android APK (x3 assets)")
+    parser.add_argument("--apk", required=False, default="", help="Android APK (x3 assets, required unless --x1-only)")
     parser.add_argument("--assets", required=True, help="Folder with the x4 and x2 sets (ios/assets)")
     parser.add_argument("--out", required=True, help="Output folder")
+    parser.add_argument("--x1-only", action="store_true", help="Pack only x1 pixel assets (no x2/x3/x4)")
     args = parser.parse_args()
 
     packer = Packer(args.out)
     packer.add(from_zip(args.jar, lambda n: not is_x3(n) and not n.startswith("META-INF/")), [1, 2, 3, 4])
-    packer.add(((n, mark_x3(n, data)) for n, data in from_zip(args.apk, is_x3)), [2, 3, 4])
-    for zoom in (4, 2):
-        packer.add(from_dir(args.assets, f"x{zoom}"), [zoom])
-        if f"x{zoom}/graphics.ready" not in packer.files:
-            raise SystemExit(f"{args.assets} thiếu bộ x{zoom}")
-    if "x3/graphics.ready" not in packer.files:
-        raise SystemExit("APK không có bộ ảnh x3")
+    if not args.x1_only:
+        if not args.apk:
+            raise SystemExit("Thiếu --apk (hoặc dùng --x1-only)")
+        packer.add(((n, mark_x3(n, data)) for n, data in from_zip(args.apk, is_x3)), [2, 3, 4])
+        for zoom in (4, 2):
+            packer.add(from_dir(args.assets, f"x{zoom}"), [zoom])
+            if f"x{zoom}/graphics.ready" not in packer.files:
+                raise SystemExit(f"{args.assets} thiếu bộ x{zoom}")
+        if "x3/graphics.ready" not in packer.files:
+            raise SystemExit("APK không có bộ ảnh x3")
     packer.finish()
     print(f"{len(packer.parts)} gói, {sum(p['size'] for p in packer.parts)} byte, {len(packer.files)} file")
 

@@ -5,6 +5,8 @@
 # static fields
 .field private static x004:J
 
+.field private static x102:J
+
 .field private static x3u4:I
 
 .field private static x3u4:J
@@ -1662,7 +1664,7 @@
 .end method
 
 .method private static x9io()J
-    .registers 5
+    .registers 9
 
     sget-boolean v0, Lx/x92o;->xvkd:Z
 
@@ -1693,21 +1695,47 @@
     return-wide v0
 
     :cond_18
+    sget-wide v2, Lx/x92o;->x102:J
+
+    const-wide/16 v4, 0x0
+
+    cmp-long v6, v2, v4
+
+    if-nez v6, :cond_21
+
+    move-wide v2, v0
+
+    :cond_21
+    sput-wide v0, Lx/x92o;->x102:J
+
+    sub-long v2, v0, v2
+
+    cmp-long v6, v2, v4
+
+    if-gez v6, :cond_2a
+
+    move-wide v2, v4
+
+    :cond_2a
+    sget-wide v6, Lx/x92o;->xvkd:J
+
+    cmp-long v8, v6, v4
+
+    if-lez v8, :cond_38
+
+    add-long/2addr v6, v2
+
+    invoke-static {v0, v1, v6, v7}, Lx/x92o;->x3u4(JJ)J
+
+    move-result-wide v0
+
+    :cond_38
     sget-wide v2, Lx/x92o;->x3u4:J
 
     invoke-static {v0, v1, v2, v3}, Lx/x92o;->x3u4(JJ)J
 
     move-result-wide v0
 
-    sget-wide v2, Lx/x92o;->xvkd:J
-
-    cmp-long v4, v0, v2
-
-    if-gez v4, :cond_26
-
-    sget-wide v0, Lx/x92o;->xvkd:J
-
-    :cond_26
     sput-wide v0, Lx/x92o;->xvkd:J
 
     return-wide v0
@@ -2149,6 +2177,12 @@
 
     sput-wide v1, Lx/x92o;->xyhq:J
 
+    sput-wide v1, Lx/x92o;->x3u4:J
+
+    sput-wide v1, Lx/x92o;->xvkd:J
+
+    sput-wide v1, Lx/x92o;->x102:J
+
     iget-wide v1, p0, Lx/x7cd;->x9io:J
 
     sget-wide v3, Lx/x92o;->x3u4:J
@@ -2183,6 +2217,8 @@
     invoke-static {}, Lx/x92o;->x1oh()J
 
     move-result-wide v1
+
+    sput-wide v1, Lx/x92o;->x102:J
 
     sget-wide v3, Lx/x92o;->x3u4:J
 
@@ -2360,6 +2396,8 @@
     sput v1, Lx/x92o;->x3u4:I
 
     sput-wide v2, Lx/x92o;->xyhq:J
+
+    sput-wide v2, Lx/x92o;->x102:J
     :try_end_10
     .catchall {:try_start_4 .. :try_end_10} :catchall_12
 

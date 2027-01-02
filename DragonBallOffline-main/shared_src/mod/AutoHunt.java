@@ -292,7 +292,7 @@ final class AutoHunt {
          AutoMod.jump(me, mob.x1oh_I + side * gap, mob.xv4z_I);
       }
       aim(me, mob);
-      if (cooled(s)) {
+      if (cooled(s) && mana(me, s)) {
          fire(me, s, mob.x1oh_I);
          hitAt = now;
       }
@@ -338,7 +338,7 @@ final class AutoHunt {
 
    /** Đánh mục tiêu đang ngắm nếu trong tầm. */
    private static boolean hit(xyhq me, xki7 s) {
-      if (s == null || !cooled(s)) {
+      if (s == null || !cooled(s) || !mana(me, s)) {
          return false;
       }
       int x;

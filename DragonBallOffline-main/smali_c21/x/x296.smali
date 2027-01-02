@@ -346,9 +346,21 @@
     return-void
 
     :cond_40
-    const/16 v3, 0xa
+    add-int/lit8 v3, v2, 0x1
 
-    invoke-virtual {v0, v3}, Ljava/lang/StringBuffer;->append(C)Ljava/lang/StringBuffer;
+    rem-int/lit8 v4, v3, 0xa
+
+    if-nez v4, :cond_sep_comma
+
+    const-string v3, "\n"
+
+    goto :goto_sep
+
+    :cond_sep_comma
+    const-string v3, "\u0008"
+
+    :goto_sep
+    invoke-virtual {v0, v3}, Ljava/lang/StringBuffer;->append(Ljava/lang/String;)Ljava/lang/StringBuffer;
 
     move-result-object v3
 
@@ -3208,19 +3220,27 @@
 
     sget-object v0, Lx/x296;->x4qd:[I
 
-    aget v1, v5, v6
+    const/16 v3, 0x10
 
-    aput v1, v0, v2
+    const/16 v4, 0x1f
+
+    invoke-static {v5, v3, v4}, Lx/x296;->x3u4([III)I
+
+    move-result v3
+
+    aput v3, v0, v2
+
+    const/16 v3, 0x8
+
+    const/16 v4, 0xf
+
+    invoke-static {v5, v3, v4}, Lx/x296;->x3u4([III)I
+
+    move-result v3
+
+    aput v3, v0, v6
 
     const/4 v1, 0x2
-
-    const/4 v2, 0x3
-
-    invoke-static {v5, v1, v2}, Lx/x296;->x3u4([III)I
-
-    move-result v2
-
-    aput v2, v0, v6
 
     const/4 v2, 0x4
 
@@ -3234,25 +3254,21 @@
 
     const/4 v1, 0x3
 
-    const/16 v3, 0x8
+    const/4 v2, 0x2
 
-    const/16 v4, 0xf
+    const/4 v3, 0x3
 
-    invoke-static {v5, v3, v4}, Lx/x296;->x3u4([III)I
+    invoke-static {v5, v2, v3}, Lx/x296;->x3u4([III)I
 
     move-result v3
 
     aput v3, v0, v1
 
-    const/16 v3, 0x10
+    const/4 v2, 0x4
 
-    const/16 v4, 0x1f
+    aget v1, v5, v6
 
-    invoke-static {v5, v3, v4}, Lx/x296;->x3u4([III)I
-
-    move-result v3
-
-    aput v3, v0, v2
+    aput v1, v0, v2
 
     return-void
 

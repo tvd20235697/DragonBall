@@ -361,7 +361,10 @@ public final class BotWorld {
          if (!active()) {
             return;
          }
-         int i = find((byte)c.x5p9_I, 1000000L, 0, Integer.MAX_VALUE, TRADER, GROUP);
+         int mapId = x2qg.xz82_I;
+         int i = (mapId >= 122 && mapId <= 124)
+            ? find((byte)c.x5p9_I, 1500000L, 50, 200, TRADER, GROUP)
+            : find((byte)c.x5p9_I, 1000000L, 0, Integer.MAX_VALUE, TRADER, GROUP);
          if (i >= 0) {
             x6we b = xle6.x3u4_x6we(c.x652_I, name(i), race(i), 0);
             dress(b, i);

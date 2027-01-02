@@ -1,6 +1,7 @@
 package javax.microedition.io;
 
-public interface Datagram extends java.io.DataInput, java.io.DataOutput {
+/** Bản đầy đủ của J2ME còn có DataInput và DataOutput; game không dùng tới. */
+public interface Datagram {
    String getAddress();
 
    byte[] getData();

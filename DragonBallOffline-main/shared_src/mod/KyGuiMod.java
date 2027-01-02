@@ -1,5 +1,6 @@
 package mod;
 
+import javax.microedition.rms.RecordStore;
 import x.*;
 
 /**
@@ -8,9 +9,10 @@ import x.*;
  * - Gioi han sao: <= 5 sao cho do, <= 4 sao cho nhan ban bang vang (tran gia nhan vang 500tr)
  * - Gang than linh (562, 564, 566) gia vang x10 (ngoc giu nguyen); do than linh khac gia vang x3
  * - Sao pha le: 5 mau (do/lam/hong/vang/luc), random 3-15 vien, 1tr vang / 1 vien
- * - Thoi vang (457): ban bang ngoc, 20 ngoc / 1 thoi, random 2-8 thoi, option +1% vang roi tu quai
+ * - Thoi vang (457): giu nguyen gia & so luong goc (> 1k ngoc)
  * - Dau than x99; da nang cap x99 / x200 / x300; buff & NRO so luong nhieu hon
  * - Them 4 Nhan than linh (561)
+ * - Luu trang thai da mua (id >= 63) vao RecordStore theo slot de khong bi hien lai khi out ra vao lai
  */
 public final class KyGuiMod {
     private static final int MAX_GOLD = 2000000000;
@@ -30,31 +32,114 @@ public final class KyGuiMod {
     private static final int[] currPages = new int[5];
     private static final boolean[] boughtExt = new boolean[MAX_LISTINGS];
     private static int boughtExtCycle = -1;
+    private static int boughtExtSlot = -1;
 
     private KyGuiMod() {
     }
 
-    public static void clearBought(int cycle) {
+    private static int currentSlot() {
+        try {
+            x15f inst = x15f.x3u4_x15f();
+            if (inst != null) {
+                return inst.x3u4_I;
+            }
+        } catch (Throwable ignored) {
+        }
+        return 1;
+    }
+
+    private static String storeName(int slot) {
+        return "nro_kg_ext_" + slot;
+    }
+
+    private static void saveBought(int slot, int cycle) {
+        RecordStore rs = null;
+        try {
+            byte[] data = new byte[4 + (MAX_LISTINGS + 7) / 8];
+            data[0] = (byte) (cycle >>> 24);
+            data[1] = (byte) (cycle >>> 16);
+            data[2] = (byte) (cycle >>> 8);
+            data[3] = (byte) cycle;
+            for (int i = 0; i < boughtExt.length; i++) {
+                if (boughtExt[i]) {
+                    data[4 + (i >> 3)] |= (byte) (1 << (i & 7));
+                }
+            }
+            rs = RecordStore.openRecordStore(storeName(slot), true);
+            if (rs.getNumRecords() >= 1) {
+                rs.setRecord(1, data, 0, data.length);
+            } else {
+                rs.addRecord(data, 0, data.length);
+            }
+        } catch (Throwable ignored) {
+        } finally {
+            if (rs != null) {
+                try {
+                    rs.closeRecordStore();
+                } catch (Throwable ignored) {
+                }
+            }
+        }
+    }
+
+    private static void ensureLoaded(int cycle) {
+        int slot = currentSlot();
+        if (slot == boughtExtSlot && cycle == boughtExtCycle) {
+            return;
+        }
+        boughtExtSlot = slot;
         boughtExtCycle = cycle;
         for (int i = 0; i < boughtExt.length; i++) {
             boughtExt[i] = false;
         }
+        RecordStore rs = null;
+        try {
+            rs = RecordStore.openRecordStore(storeName(slot), false);
+            if (rs.getNumRecords() >= 1) {
+                byte[] data = rs.getRecord(1);
+                if (data != null && data.length >= 4 + (MAX_LISTINGS + 7) / 8) {
+                    int savedCycle = ((data[0] & 0xff) << 24)
+                            | ((data[1] & 0xff) << 16)
+                            | ((data[2] & 0xff) << 8)
+                            | (data[3] & 0xff);
+                    if (savedCycle == cycle) {
+                        for (int i = 0; i < boughtExt.length; i++) {
+                            boughtExt[i] = (data[4 + (i >> 3)] & (1 << (i & 7))) != 0;
+                        }
+                    }
+                }
+            }
+        } catch (Throwable ignored) {
+        } finally {
+            if (rs != null) {
+                try {
+                    rs.closeRecordStore();
+                } catch (Throwable ignored) {
+                }
+            }
+        }
+    }
+
+    public static void clearBought(int cycle) {
+        int slot = currentSlot();
+        boughtExtSlot = slot;
+        boughtExtCycle = cycle;
+        for (int i = 0; i < boughtExt.length; i++) {
+            boughtExt[i] = false;
+        }
+        saveBought(slot, cycle);
     }
 
     public static void markBoughtExt(int cycle, int id) {
-        if (cycle != boughtExtCycle) {
-            clearBought(cycle);
-        }
+        ensureLoaded(cycle);
         if (id >= 0 && id < boughtExt.length) {
             boughtExt[id] = true;
+            saveBought(boughtExtSlot, cycle);
         }
     }
 
     public static boolean isBoughtExt(int cycle, int id) {
-        if (cycle != boughtExtCycle) {
-            clearBought(cycle);
-            return false;
-        }
+        ensureLoaded(cycle);
         return id >= 0 && id < boughtExt.length && boughtExt[id];
     }
 
@@ -176,7 +261,6 @@ public final class KyGuiMod {
         }
         try {
             int maxId = -1;
-            boolean hasGoldBar = false;
             for (int i = 0; i < list.length; i++) {
                 xns7 l = list[i];
                 if (l == null) continue;
@@ -189,18 +273,8 @@ public final class KyGuiMod {
                 int oldQty = it.xvkd_I;
                 if (oldQty < 1) oldQty = 1;
 
-                // Thoi vang (457): ban bang ngoc, 20 ngoc / 1 thoi, random 2-8 thoi, +1% vang roi tu quai
+                // Thoi vang (457): giu nguyen gia & so luong goc (> 1k ngoc)
                 if (id == 457) {
-                    hasGoldBar = true;
-                    int qty = 2 + rng.x3u4_I(7);
-                    xe73 bar = xe73.x3u4_xe73(457, qty, 100, 1);
-                    if (bar != null) {
-                        l.x3u4_xe73 = bar;
-                    } else {
-                        it.xvkd_I = qty;
-                    }
-                    l.x3u4_B = 1;
-                    l.xyhq_I = qty * 20;
                     continue;
                 }
 
@@ -271,23 +345,6 @@ public final class KyGuiMod {
                     entry.x3u4_B = 0;
                     entry.x004_I = 2;
                     entry.xyhq_I = qty * SPL_UNIT_PRICE;
-                    extra[added++] = entry;
-                }
-            }
-
-            // 1 lo Thoi vang (457) neu chua co trong list: ban bang ngoc, 20 ngoc / 1 thoi, random 2-8 thoi, +1% vang
-            if (!hasGoldBar && added < room) {
-                int qty = 2 + rng.x3u4_I(7);
-                xe73 bar = xe73.x3u4_xe73(457, qty, 100, 1);
-                if (bar != null) {
-                    xns7 entry = new xns7(null);
-                    entry.x3u4_I = nextId;
-                    entry.xvkd_I = nextId + 1000;
-                    nextId++;
-                    entry.x3u4_xe73 = bar;
-                    entry.x3u4_B = 1;
-                    entry.x004_I = 2;
-                    entry.xyhq_I = qty * 20;
                     extra[added++] = entry;
                 }
             }

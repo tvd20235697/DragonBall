@@ -2746,6 +2746,10 @@
 
     invoke-static {v3, v1}, Lx/xlud;->x3u4(Lx/xyhq;Lx/x6we;)Z
 
+    sget v2, Lx/x2qg;->xz82:I
+
+    invoke-static {v3, v2}, Lx/xle6;->x_nhs_costume(Lx/xyhq;I)V
+
     const/4 v2, -0x1
 
     iput v2, v3, Lx/xyhq;->xfxq:I
@@ -2919,20 +2923,6 @@
 .method private static x004(IJ)V
     .registers 8
 
-    invoke-static {p0}, Lx/xa0e;->x3u4(I)Z
-
-    move-result v0
-
-    if-nez v0, :cond_6c
-
-    invoke-static {p0}, Lx/xo9l;->x3u4(I)Z
-
-    move-result v0
-
-    if-eqz v0, :cond_d
-
-    goto :goto_6c
-
     :cond_d
     invoke-static {}, Lx/xle6;->xt2k()V
 
@@ -3053,7 +3043,7 @@
 .end method
 
 .method private static x004(J)V
-    .registers 14
+    .registers 15
 
     const/4 v0, 0x0
 
@@ -3092,13 +3082,24 @@
 
     const/4 v5, 0x5
 
-    if-ne v4, v5, :cond_6c
+    if-eq v4, v5, :cond_rev_ok
 
+    invoke-static {v2}, Lx/xle6;->xis_clan(Lx/x6we;)Z
+
+    move-result v4
+
+    if-nez v4, :cond_rev_ok
+
+    goto :goto_6c
+
+    :cond_rev_ok
     iget-byte v4, v3, Lx/xjx9;->x3u4:B
 
     const/4 v5, 0x3
 
     if-ne v4, v5, :cond_6c
+
+    move-object v11, v3
 
     iget-wide v3, v3, Lx/xjx9;->x004:J
 
@@ -3109,6 +3110,71 @@
     goto :goto_6c
 
     :cond_2b
+    iget v4, v2, Lx/x6we;->x3u4:I
+
+    invoke-static {v4}, Lx/xle6;->xvkd(I)Lx/xyhq;
+
+    move-result-object v4
+
+    if-eqz v4, :cond_old_cleanup
+
+    invoke-static {v2}, Lx/xle6;->xv4z(Lx/x6we;)I
+
+    move-result v5
+
+    iput v5, v2, Lx/x6we;->x9io:I
+
+    invoke-static {v2}, Lx/xle6;->x652(Lx/x6we;)I
+
+    move-result v5
+
+    iput v5, v2, Lx/x6we;->xa7i:I
+
+    invoke-static {v2}, Lx/xle6;->x9xs(Lx/x6we;)V
+
+    iget-wide v5, v4, Lx/xyhq;->x004:J
+
+    iput-wide v5, v4, Lx/xyhq;->xyhq:J
+
+    const/4 v5, 0x1
+
+    iput v5, v4, Lx/xyhq;->x1oh:I
+
+    const/16 v5, 0x8
+
+    iput-byte v5, v4, Lx/xyhq;->x4qd:B
+
+    const/16 v5, 0x91b
+
+    iput v5, v4, Lx/xyhq;->xm61:I
+
+    const/4 v5, 0x2
+
+    iput-byte v5, v11, Lx/xjx9;->x3u4:B
+
+    const-wide/16 v5, 0x0
+
+    iput-wide v5, v11, Lx/xjx9;->x004:J
+
+    iget v5, v2, Lx/x6we;->x3u4:I
+
+    invoke-static {v5, v0}, Lx/xle6;->x3u4(IZ)Lx/xxj6;
+
+    move-result-object v12
+
+    if-eqz v12, :cond_6c
+
+    iput-byte v0, v12, Lx/xxj6;->x3u4:B
+
+    const-wide/16 v5, 0x0
+
+    iput-wide v5, v12, Lx/xxj6;->x3u4:J
+
+    iput-wide v5, v12, Lx/xxj6;->xvkd:J
+
+    goto :goto_6c
+
+    :cond_old_cleanup
     iget v3, v2, Lx/x6we;->x3u4:I
 
     invoke-static {v3}, Lx/xle6;->xvkd(I)Lx/xyhq;
@@ -3264,8 +3330,21 @@
     goto :goto_45
 
     :cond_35
-    if-ltz p0, :cond_43
+    if-ltz p0, :cond_35_nhs
 
+    const/16 p0, 0x7a
+
+    if-eq p1, p0, :cond_35_nhs
+
+    const/16 p0, 0x7b
+
+    if-eq p1, p0, :cond_35_nhs
+
+    const/16 p0, 0x7c
+
+    if-ne p1, p0, :cond_43
+
+    :cond_35_nhs
     const/16 p0, 0x32
 
     const/16 p2, 0x1e
@@ -3435,11 +3514,32 @@
 
     iput-byte p0, v3, Lx/xjx9;->x3u4:B
 
+    iget-byte p0, v3, Lx/xjx9;->x9xs:B
+
+    const/4 p1, 0x5
+
+    if-eq p0, p1, :cond_death_fast
+
+    invoke-static {v1}, Lx/xle6;->xis_clan(Lx/x6we;)Z
+
+    move-result p0
+
+    if-eqz p0, :cond_death_norm
+
+    :cond_death_fast
+    const-wide/16 p1, 0x5dc
+
+    goto :goto_death_add
+
+    :cond_death_norm
     const-wide/16 p1, 0x1388
 
+    :goto_death_add
     add-long/2addr p1, v4
 
     iput-wide p1, v3, Lx/xjx9;->x004:J
+
+    const/4 p0, 0x3
 
     invoke-static {v3}, Lx/xle6;->xz82(Lx/xjx9;)V
 
@@ -6712,6 +6812,38 @@
     const/4 v7, 0x0
 
     :goto_49
+    if-gtz v7, :cond_49_ok
+
+    iget-byte v4, p0, Lx/x6we;->x3u4:B
+
+    const/4 v6, 0x1
+
+    if-ne v4, v6, :cond_49_ok
+
+    if-eqz v1, :cond_49_ok
+
+    array-length v4, v1
+
+    if-ge v2, v4, :cond_49_ok
+
+    aget-object v4, v1, v2
+
+    if-eqz v4, :cond_49_ok
+
+    iget-byte v4, v4, Lx/xfxq;->x3u4:B
+
+    const/16 v6, 0xc
+
+    if-eq v4, v6, :cond_49_unlock
+
+    const/16 v6, 0x11
+
+    if-ne v4, v6, :cond_49_ok
+
+    :cond_49_unlock
+    const/4 v7, 0x1
+
+    :cond_49_ok
     const/4 v4, 0x2
 
     if-ge v2, v4, :cond_4f
@@ -7886,6 +8018,8 @@
 .method private static x1oh(I)Lx/xyhq;
     .registers 6
 
+    move v3, p0
+
     invoke-static {p0}, Lx/xle6;->xjjj(I)Z
 
     move-result v0
@@ -7936,6 +8070,8 @@
 
     invoke-static {v2, v0, v1, p0}, Lx/xlud;->x3u4(Lx/xyhq;BII)V
 
+    invoke-static {v2, v3}, Lx/xle6;->x_nhs_costume(Lx/xyhq;I)V
+
     const/4 p0, -0x1
 
     iput p0, v2, Lx/xyhq;->xfxq:I
@@ -7981,6 +8117,10 @@
     iput-boolean v0, v2, Lx/xyhq;->xa7i:Z
 
     invoke-static {v2}, Lmod/BotWorld;->passer(Lx/xyhq;)V
+
+    sget p0, Lx/x2qg;->xz82:I
+
+    invoke-static {v2, p0}, Lx/xle6;->x_nhs_costume(Lx/xyhq;I)V
 
     iget-object p0, v2, Lx/xyhq;->x004:Ljava/lang/String;
 
@@ -10737,14 +10877,27 @@
     :cond_b
     invoke-static {p0}, Lx/xle6;->xv4z(I)I
 
-    move-result p0
+    move-result v0
 
     const/16 p1, 0x14
 
     const/4 p2, 0x0
 
-    if-ltz p0, :cond_1d
+    if-ltz v0, :cond_nhs_bots
 
+    const/16 v0, 0x7a
+
+    if-eq p0, v0, :cond_nhs_bots
+
+    const/16 v0, 0x7b
+
+    if-eq p0, v0, :cond_nhs_bots
+
+    const/16 v0, 0x7c
+
+    if-ne p0, v0, :cond_1d
+
+    :cond_nhs_bots
     const/16 p0, 0x32
 
     const/16 v0, 0x1e
@@ -11913,6 +12066,35 @@
     add-int/lit16 v1, v1, 0x1f4
 
     :cond_74
+    const/16 v0, 0x11
+
+    if-ne p2, v0, :cond_check_egg_score
+
+    iget-byte v0, p0, Lx/x6we;->x3u4:B
+
+    const/4 v3, 0x1
+
+    if-ne v0, v3, :cond_74_next
+
+    add-int/lit16 v1, v1, 0x258
+
+    goto :goto_74_next
+
+    :cond_check_egg_score
+    const/16 v0, 0xc
+
+    if-ne p2, v0, :cond_74_next
+
+    iget-byte v0, p0, Lx/x6we;->x3u4:B
+
+    const/4 v3, 0x1
+
+    if-ne v0, v3, :cond_74_next
+
+    add-int/lit16 v1, v1, 0x190
+
+    :cond_74_next
+    :goto_74_next
     const/16 v0, 0xd
 
     if-ne p2, v0, :cond_94
@@ -12096,6 +12278,15 @@
 
     if-ne v8, v9, :cond_58
 
+    invoke-static {p1}, Lx/xle6;->x_is_farm_ai(Lx/xjx9;)Z
+
+    move-result v9
+
+    if-eqz v9, :cond_troi_ev1
+
+    goto :goto_aa
+
+    :cond_troi_ev1
     invoke-static {}, Lx/xle6;->x102()Z
 
     move-result v9
@@ -23974,6 +24165,15 @@
 
     if-ne v2, v4, :cond_3c
 
+    invoke-static {p1}, Lx/xle6;->x_is_farm_ai(Lx/xjx9;)Z
+
+    move-result v4
+
+    if-eqz v4, :cond_troi_ev2
+
+    return-object v0
+
+    :cond_troi_ev2
     invoke-static {}, Lx/xle6;->x102()Z
 
     move-result v4
@@ -24160,6 +24360,30 @@
     const/4 p3, 0x1
 
     :cond_20
+    invoke-static {p0}, Lx/xle6;->xis_nm_clan(Lx/x6we;)Z
+
+    move-result v3
+
+    if-eqz v3, :cond_not_nm_clan_lh
+
+    invoke-static {p0}, Lx/xle6;->xnm_lh(Lx/x6we;)Lx/xki7;
+
+    move-result-object v3
+
+    if-eqz v3, :cond_not_nm_clan_lh
+
+    invoke-static {p0, v3}, Lx/xle6;->xvkd(Lx/x6we;Lx/xki7;)Z
+
+    move-result v6
+
+    if-eqz v6, :cond_nm_clan_lh_ret
+
+    invoke-static {p0, p1, p2, p4, p5}, Lx/xle6;->x9xs(Lx/x6we;Lx/xyhq;Lx/xjx9;J)V
+
+    :cond_nm_clan_lh_ret
+    return-object v3
+
+    :cond_not_nm_clan_lh
     if-ne v5, v1, :cond_49
 
     if-nez p3, :cond_49
@@ -24247,19 +24471,13 @@
     return-object v4
 
     :cond_69
-    iget-byte p3, p0, Lx/x6we;->x3u4:B
+    invoke-static {p0}, Lx/xle6;->xis_nm_clan(Lx/x6we;)Z
 
-    const/4 v1, 0x1
+    move-result p3
 
-    if-ne p3, v1, :cond_not_nm_bh
+    if-eqz p3, :cond_not_nm_bh
 
-    if-eqz p2, :cond_not_nm_bh
-
-    iget-byte p3, p2, Lx/xjx9;->x1oh:B
-
-    const/4 v1, 0x3
-
-    if-ne p3, v1, :cond_not_nm_bh
+    :cond_nm_lh_go
 
     invoke-static {p0}, Lx/xle6;->xnm_lh(Lx/x6we;)Lx/xki7;
 
@@ -29527,6 +29745,10 @@
 
     move-result-wide v4
 
+    invoke-static {v4, v5}, Lx/xle6;->x_nhs_mob_dmg(J)J
+
+    move-result-wide v4
+
     iget v0, v3, Lx/x6we;->x9io:I
 
     int-to-long v10, v0
@@ -33205,93 +33427,85 @@
         }
     .end annotation
 
-    if-nez p0, :cond_3
+    if-nez p0, :cond_san_start
 
     return-void
 
-    :cond_3
-    iget-wide v0, p0, Lx/x6we;->x3u4:J
-
+    :cond_san_start
     const-wide/16 v2, 0x0
-
-    cmp-long v4, v0, v2
-
-    if-ltz v4, :cond_4d
-
-    iget-wide v0, p0, Lx/x6we;->x3u4:J
 
     const-wide v4, 0x174876e800L
 
-    cmp-long v6, v0, v4
-
-    if-gtz v6, :cond_4d
-
-    iget-wide v0, p0, Lx/x6we;->xyhq:J
+    iget-wide v0, p0, Lx/x6we;->x3u4:J
 
     cmp-long v6, v0, v2
 
-    if-ltz v6, :cond_4d
+    if-gez v6, :cond_pow_lo_ok
 
-    iget-wide v0, p0, Lx/x6we;->xyhq:J
+    move-wide v0, v2
 
-    iget-wide v6, p0, Lx/x6we;->x3u4:J
+    iput-wide v0, p0, Lx/x6we;->x3u4:J
 
-    cmp-long v8, v0, v6
-
-    if-gtz v8, :cond_4d
-
-    iget-wide v0, p0, Lx/x6we;->xyhq:J
-
+    :cond_pow_lo_ok
     cmp-long v6, v0, v4
 
-    if-gtz v6, :cond_4d
+    if-lez v6, :cond_pow_hi_ok
 
-    iget-wide v0, p0, Lx/x6we;->x3u4:J
+    move-wide v0, v4
 
+    iput-wide v0, p0, Lx/x6we;->x3u4:J
+
+    :cond_pow_hi_ok
+    iget-wide v4, p0, Lx/x6we;->xyhq:J
+
+    cmp-long v6, v4, v2
+
+    if-gez v6, :cond_pet_lo_ok
+
+    move-wide v4, v2
+
+    :cond_pet_lo_ok
+    cmp-long v6, v4, v0
+
+    if-lez v6, :cond_pet_hi_ok
+
+    move-wide v4, v0
+
+    :cond_pet_hi_ok
     invoke-static {p0}, Lx/xle6;->x3u4(Lx/x6we;)J
 
-    move-result-wide v4
+    move-result-wide v7
 
-    cmp-long v6, v0, v4
+    cmp-long v6, v0, v7
 
-    if-gez v6, :cond_3a
+    if-gez v6, :cond_has_pet_tier
 
-    iget-wide v0, p0, Lx/x6we;->xyhq:J
+    move-wide v4, v2
 
-    cmp-long v4, v0, v2
+    goto :cond_san_done
 
-    if-nez v4, :cond_4d
-
-    :cond_3a
-    iget-wide v0, p0, Lx/x6we;->x3u4:J
-
-    invoke-static {p0}, Lx/xle6;->x3u4(Lx/x6we;)J
-
-    move-result-wide v2
-
-    cmp-long v4, v0, v2
-
-    if-ltz v4, :cond_4c
-
-    iget-wide v0, p0, Lx/x6we;->xyhq:J
-
+    :cond_has_pet_tier
     const-wide/16 v2, 0x7d0
 
-    cmp-long p0, v0, v2
+    cmp-long v6, v4, v2
 
-    if-ltz p0, :cond_4d
+    if-gez v6, :cond_san_done
 
-    :cond_4c
+    cmp-long v6, v0, v2
+
+    if-gez v6, :cond_use_min_2000
+
+    move-wide v4, v0
+
+    goto :cond_san_done
+
+    :cond_use_min_2000
+    move-wide v4, v2
+
+    :cond_san_done
+    iput-wide v4, p0, Lx/x6we;->xyhq:J
+
     return-void
-
-    :cond_4d
-    new-instance p0, Ljava/lang/Exception;
-
-    const-string v0, "S\u1ee9c m\u1ea1nh \u0111\u1ec7 t\u1eed \u1ea3o BOT kh\u00f4ng h\u1ee3p l\u1ec7"
-
-    invoke-direct {p0, v0}, Ljava/lang/Exception;-><init>(Ljava/lang/String;)V
-
-    throw p0
 .end method
 
 .method private static x3u4(Lx/x6we;BBJ)V
@@ -37543,6 +37757,25 @@
 
     iput-wide p4, p2, Lx/xjx9;->x004:J
 
+    invoke-static {p0}, Lx/xle6;->xis_clan(Lx/x6we;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_not_clan_rev
+
+    invoke-static {}, Lx/x92o;->x3u4()J
+
+    move-result-wide p4
+
+    const-wide/16 v2, 0x5dc
+
+    add-long/2addr p4, v2
+
+    iput-wide p4, p2, Lx/xjx9;->x004:J
+
+    const-wide/16 p4, 0x0
+
+    :cond_not_clan_rev
     iput-byte v0, p2, Lx/xjx9;->xvkd:B
 
     const/4 v1, -0x1
@@ -37816,10 +38049,24 @@
     return-void
 
     :cond_38
+    invoke-static {p0}, Lx/xle6;->xis_nm_clan(Lx/x6we;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_nm_38_orig
+
+    invoke-static {p0}, Lx/xle6;->xnm_lh(Lx/x6we;)Lx/xki7;
+
+    move-result-object v3
+
+    if-nez v3, :cond_nm_38_ok
+
+    :cond_nm_38_orig
     invoke-static {p0, v8}, Lx/xle6;->xvkd(Lx/x6we;I)Lx/xki7;
 
     move-result-object v3
 
+    :cond_nm_38_ok
     if-nez v3, :cond_3f
 
     return-void
@@ -48167,6 +48414,10 @@
     invoke-static {p0, p1}, Lx/xlud;->x3u4(Lx/xyhq;Lx/x6we;)Z
 
     :cond_6e
+    sget v0, Lx/x2qg;->xz82:I
+
+    invoke-static {p0, v0}, Lx/xle6;->x_nhs_costume(Lx/xyhq;I)V
+
     iget v0, p1, Lx/x6we;->xjjj:I
 
     iput v0, p0, Lx/xyhq;->xma4:I
@@ -55482,6 +55733,15 @@
     move-result v14
 
     :goto_ea
+    if-gt v3, v8, :cond_ea_multi
+
+    const/4 v14, 0x0
+
+    const/4 v15, 0x0
+
+    goto :goto_f4
+
+    :cond_ea_multi
     add-int/lit8 v15, v3, -0x1
 
     invoke-static {v15}, Lx/xle6;->xvkd(I)I
@@ -55493,6 +55753,7 @@
     add-int/lit8 v15, v15, 0x1
 
     :cond_f4
+    :goto_f4
     invoke-static {v15, v9}, Lx/x6uu;->xvkd(I[I)Z
 
     move-result v16
@@ -55523,6 +55784,8 @@
     invoke-static {v1, v6, v8, v7}, Lx/xle6;->xvkd(IIII)I
 
     move-result v1
+
+    if-le v3, v8, :cond_118
 
     const/16 v6, 0x60
 
@@ -60942,6 +61205,37 @@
     move-object v3, v4
 
     :goto_3e
+    invoke-static {p1}, Lx/xle6;->xis_nm_clan(Lx/x6we;)Z
+
+    move-result v4
+
+    if-eqz v4, :cond_not_nm_clan_61
+
+    if-eqz v3, :cond_force_nm_lh_61
+
+    iget-object v5, v3, Lx/xki7;->x3u4:Lx/xfxq;
+
+    if-eqz v5, :cond_force_nm_lh_61
+
+    iget-byte v4, v5, Lx/xfxq;->x3u4:B
+
+    const/16 v6, 0xc
+
+    if-ne v4, v6, :cond_force_nm_lh_61
+
+    goto :goto_not_nm_clan_61
+
+    :cond_force_nm_lh_61
+    invoke-static {p1}, Lx/xle6;->xnm_lh(Lx/x6we;)Lx/xki7;
+
+    move-result-object v7
+
+    if-eqz v7, :cond_not_nm_clan_61
+
+    move-object v3, v7
+
+    :cond_not_nm_clan_61
+    :goto_not_nm_clan_61
     if-eqz v3, :cond_6d
 
     move-object v0, p1
@@ -72619,6 +72913,12 @@
 .method public static x5y7(I)Z
     .registers 2
 
+    invoke-static {p0}, Lx/xm4j;->x_is_mabu_map(I)Z
+
+    move-result v0
+
+    if-nez v0, :cond_allow_boss_race
+
     const/16 v0, 0x7e
 
     if-eq p0, v0, :cond_allow_boss_race
@@ -73311,6 +73611,21 @@
     goto :cond_38
 
     :cond_not_hiru
+    invoke-static {p0}, Lx/xm4j;->x_is_mabu_map(I)Z
+
+    move-result v1
+
+    if-nez v1, :cond_38
+
+    const/16 v1, 0x7a
+
+    if-lt p0, v1, :cond_not_nhs
+
+    const/16 v1, 0x7c
+
+    if-le p0, v1, :cond_38
+
+    :cond_not_nhs
     const/16 v1, 0x9c
 
     if-lt p0, v1, :cond_56
@@ -73322,6 +73637,19 @@
     goto :goto_56
 
     :cond_38
+    const/16 v1, 0x7e
+
+    if-eq p0, v1, :cond_4e
+
+    invoke-static {p0}, Lx/xm4j;->x_is_mabu_map(I)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_normal_type_chk
+
+    goto :cond_4e
+
+    :cond_normal_type_chk
     invoke-static {p0}, Lx/xk3w;->x3u4(I)[Ljava/lang/String;
 
     move-result-object p0
@@ -78668,6 +78996,10 @@
 
     iput-wide v12, v6, Lx/x6we;->x3u4:J
 
+    const-wide/16 v11, 0x7d0
+
+    iput-wide v11, v6, Lx/x6we;->xyhq:J
+
     const/16 v11, 0x64
 
     iput v11, v6, Lx/x6we;->x1oh:I
@@ -81531,6 +81863,12 @@
 .method private static xmrf(I)Z
     .registers 2
 
+    invoke-static {p0}, Lx/xm4j;->x_is_mabu_map(I)Z
+
+    move-result v0
+
+    if-nez v0, :cond_allow_boss_map
+
     const/16 v0, 0x7e
 
     if-eq p0, v0, :cond_allow_boss_map
@@ -81541,8 +81879,20 @@
 
     const/16 v0, 0xb3
 
-    if-ne p0, v0, :cond_check_map
+    if-ne p0, v0, :cond_check_nhs
 
+    goto :goto_allow_boss_map
+
+    :cond_check_nhs
+    const/16 v0, 0x7a
+
+    if-lt p0, v0, :cond_check_map
+
+    const/16 v0, 0x7c
+
+    if-gt p0, v0, :cond_check_map
+
+    :goto_allow_boss_map
     :cond_allow_boss_map
     const/4 v0, 0x1
 
@@ -86658,6 +87008,21 @@
 
     move-result-wide v6
 
+    sget p1, Lx/x2qg;->xz82:I
+
+    const/16 v8, 0x7a
+
+    if-lt p1, v8, :cond_not_nhs_pow
+
+    const/16 v8, 0x7c
+
+    if-gt p1, v8, :cond_not_nhs_pow
+
+    const-wide/16 v4, 0x2ee0
+
+    const-wide/16 v6, 0x4b0
+
+    :cond_not_nhs_pow
     const/16 p1, 0x33
 
     invoke-static {p1}, Lx/xle6;->xvkd(I)I
@@ -86947,7 +87312,23 @@
 
     iput-boolean p4, v2, Lx/x6we;->x3u4:Z
 
-    iput-wide p1, v2, Lx/x6we;->xyhq:J
+    invoke-static {v2}, Lx/xle6;->x3u4(Lx/x6we;)J
+
+    move-result-wide v5
+
+    cmp-long v3, p1, v5
+
+    if-ltz v3, :cond_pet_zero
+
+    move-wide v3, p1
+
+    goto :goto_pet_set
+
+    :cond_pet_zero
+    const-wide/16 v3, 0x0
+
+    :goto_pet_set
+    iput-wide v3, v2, Lx/x6we;->xyhq:J
 
     invoke-static {p3}, Lx/xle6;->x004(I)B
 
@@ -97925,6 +98306,15 @@
     if-lt v3, v2, :cond_86
 
     :cond_10
+    iget-byte v3, p0, Lx/x6we;->x3u4:B
+
+    const/4 v4, 0x1
+
+    if-ne v3, v4, :cond_10_delay
+
+    goto :goto_1c
+
+    :cond_10_delay
     iget-wide v3, p1, Lx/xjx9;->x5e6:J
 
     sub-long v3, p2, v3
@@ -97938,6 +98328,7 @@
     goto/16 :goto_86
 
     :cond_1c
+    :goto_1c
     const/16 v3, 0x64
 
     :goto_1e
@@ -99633,20 +100024,6 @@
 
 .method private static xyhq(IJ)V
     .registers 7
-
-    invoke-static {p0}, Lx/xa0e;->x3u4(I)Z
-
-    move-result v0
-
-    if-nez v0, :cond_54
-
-    invoke-static {p0}, Lx/xo9l;->x3u4(I)Z
-
-    move-result v0
-
-    if-eqz v0, :cond_d
-
-    goto :goto_54
 
     :cond_d
     invoke-static {}, Lx/xle6;->xt2k()V
@@ -106865,6 +107242,107 @@
     return-object v1
 .end method
 
+.method private static x_nhs_costume(Lx/xyhq;I)V
+    .registers 5
+
+    if-nez p0, :cond_has_bot
+
+    return-void
+
+    :cond_has_bot
+    const/16 v0, 0x7a
+
+    if-eq p1, v0, :cond_in_nhs
+
+    const/16 v0, 0x7b
+
+    if-eq p1, v0, :cond_in_nhs
+
+    const/16 v0, 0x7c
+
+    if-eq p1, v0, :cond_in_nhs
+
+    return-void
+
+    :cond_in_nhs
+    const/4 v0, 0x5
+
+    invoke-static {v0}, Lx/x4jp;->x3u4(I)I
+
+    move-result v0
+
+    if-nez v0, :cond_c1
+
+    const/16 v0, 0x1c9
+
+    const/16 v1, 0x1ca
+
+    const/16 v2, 0x1cb
+
+    goto :goto_apply
+
+    :cond_c1
+    const/4 v1, 0x1
+
+    if-ne v0, v1, :cond_c2
+
+    const/16 v0, 0x1cc
+
+    const/16 v1, 0x1ca
+
+    const/16 v2, 0x1cb
+
+    goto :goto_apply
+
+    :cond_c2
+    const/4 v1, 0x2
+
+    if-ne v0, v1, :cond_c3
+
+    const/16 v0, 0x1cd
+
+    const/16 v1, 0x1ca
+
+    const/16 v2, 0x1cb
+
+    goto :goto_apply
+
+    :cond_c3
+    const/4 v1, 0x3
+
+    if-ne v0, v1, :cond_c4
+
+    const/16 v0, 0x1ce
+
+    const/16 v1, 0x1cf
+
+    const/16 v2, 0x1d0
+
+    goto :goto_apply
+
+    :cond_c4
+    const/16 v0, 0x1d1
+
+    const/16 v1, 0x1d2
+
+    const/16 v2, 0x1d0
+
+    :goto_apply
+    iput v0, p0, Lx/xyhq;->xkmf:I
+
+    iput v1, p0, Lx/xyhq;->x7p7:I
+
+    iput v2, p0, Lx/xyhq;->xy1y:I
+
+    invoke-static {v0}, Lx/xqwr;->x3u4(I)I
+
+    move-result v0
+
+    iput v0, p0, Lx/xyhq;->x9oi:I
+
+    return-void
+.end method
+
 .method public static xz82()V
     .registers 1
 
@@ -109674,53 +110152,212 @@
 .end method
 
 .method private static xnm_lh(Lx/x6we;)Lx/xki7;
-    .registers 6
+    .registers 10
 
     const/4 v0, 0x0
 
     if-eqz p0, :cond_ret
 
-    iget-object v1, p0, Lx/x6we;->xvkd:[B
+    invoke-static {}, Lx/x23v;->x3u4()V
 
-    if-nez v1, :cond_ok
+    iget-byte v5, p0, Lx/x6we;->x3u4:B
 
-    goto :cond_ret
+    invoke-static {v5}, Lx/xle6;->x3u4(B)[Lx/xfxq;
 
-    :cond_ok
-    const/4 v2, 0x0
+    move-result-object v1
+
+    if-eqz v1, :cond_ret
 
     array-length v3, v1
+
+    const/4 v2, 0x0
 
     :goto_loop
     if-ge v2, v3, :cond_ret
 
-    invoke-static {p0, v2}, Lx/xle6;->xvkd(Lx/x6we;I)Lx/xki7;
-
-    move-result-object v4
+    aget-object v4, v1, v2
 
     if-eqz v4, :cond_next
 
-    iget-object v1, v4, Lx/xki7;->x3u4:Lx/xfxq;
+    iget-byte v5, v4, Lx/xfxq;->x3u4:B
 
-    if-eqz v1, :cond_next
+    const/16 v8, 0x11
 
-    iget-byte v1, v1, Lx/xfxq;->x3u4:B
+    if-ne v5, v8, :cond_next
 
-    const/16 v0, 0x11
+    iget-object v7, v4, Lx/xfxq;->x3u4:[Lx/xki7;
 
-    if-ne v1, v0, :cond_next
+    if-eqz v7, :cond_next
 
-    return-object v4
+    array-length v8, v7
+
+    if-lez v8, :cond_next
+
+    const/4 v5, 0x1
+
+    iget-object v6, p0, Lx/x6we;->xvkd:[B
+
+    if-eqz v6, :cond_have_lvl
+
+    array-length v8, v6
+
+    if-ge v2, v8, :cond_have_lvl
+
+    aget-byte v5, v6, v2
+
+    and-int/lit16 v5, v5, 0xff
+
+    if-gtz v5, :cond_have_lvl
+
+    const/4 v5, 0x1
+
+    aput-byte v5, v6, v2
+
+    :cond_have_lvl
+    array-length v8, v7
+
+    if-le v5, v8, :cond_idx_ok
+
+    move v5, v8
+
+    :cond_idx_ok
+    add-int/lit8 v5, v5, -0x1
+
+    if-gez v5, :cond_pick
+
+    const/4 v5, 0x0
+
+    :cond_pick
+    aget-object v0, v7, v5
+
+    return-object v0
 
     :cond_next
-    const/4 v0, 0x0
-
     add-int/lit8 v2, v2, 0x1
 
     goto :goto_loop
 
     :cond_ret
+    return-object v0
+.end method
+
+
+.method public static x_nhs_mob_dmg(J)J
+    .registers 6
+
+    const-wide/16 v0, 0x0
+
+    cmp-long v2, p0, v0
+
+    if-lez v2, :cond_ret
+
+    sget v2, Lx/x2qg;->xz82:I
+
+    const/16 v3, 0x7a
+
+    if-lt v2, v3, :cond_ret
+
+    const/16 v3, 0x7c
+
+    if-gt v2, v3, :cond_ret
+
+    const-wide/16 v0, 0xa
+
+    div-long/2addr p0, v0
+
+    const-wide/16 v0, 0x1
+
+    cmp-long v2, p0, v0
+
+    if-gez v2, :cond_ret
+
+    move-wide p0, v0
+
+    :cond_ret
+    return-wide p0
+.end method
+
+.method private static xis_clan(Lx/x6we;)Z
+    .registers 6
+
     const/4 v0, 0x0
 
-    return-object v0
+    if-nez p0, :cond_ok
+
+    return v0
+
+    :cond_ok
+    invoke-static {}, Lx/x15f;->x3u4()Lx/x15f;
+
+    move-result-object v1
+
+    if-nez v1, :cond_inst
+
+    return v0
+
+    :cond_inst
+    iget-object v2, v1, Lx/x15f;->x3u4:Lx/x7cd;
+
+    if-nez v2, :cond_player
+
+    return v0
+
+    :cond_player
+    iget v3, p0, Lx/x6we;->x3u4:I
+
+    invoke-static {v2, v3}, Lx/xle6;->x3u4(Lx/x7cd;I)Lx/x6we;
+
+    move-result-object v4
+
+    if-eqz v4, :cond_ret
+
+    const/4 v0, 0x1
+
+    :cond_ret
+    return v0
+.end method
+
+.method private static xis_nm_clan(Lx/x6we;)Z
+    .registers 4
+
+    const/4 v0, 0x0
+
+    if-nez p0, :cond_ok
+
+    return v0
+
+    :cond_ok
+    iget-byte v1, p0, Lx/x6we;->x3u4:B
+
+    const/4 v2, 0x1
+
+    if-eq v1, v2, :cond_chk
+
+    return v0
+
+    :cond_chk
+    invoke-static {p0}, Lx/xle6;->xis_clan(Lx/x6we;)Z
+
+    move-result v0
+
+    return v0
+.end method
+
+.method private static x_is_farm_ai(Lx/xjx9;)Z
+    .registers 3
+
+    const/4 v0, 0x0
+
+    if-eqz p0, :cond_ret
+
+    iget-byte v1, p0, Lx/xjx9;->x9xs:B
+
+    const/4 v2, 0x1
+
+    if-ne v1, v2, :cond_ret
+
+    const/4 v0, 0x1
+
+    :cond_ret
+    return v0
 .end method

@@ -3,7 +3,7 @@
  * Phần nền của bản iOS. Mã Java (TeaVM, xem ios/web/src/ios/Js.java) gọi các hàm NRO.*;
  * NRO.on(loại, a, b, chữ) gọi ngược lại Java. Những gì chỉ dùng giữa các file .js nằm trong NRO.sys.
  *
- * Thứ tự nạp: core -> png -> resize -> images -> renderer -> audio -> saves -> screen -> input -> start.
+ * Thứ tự nạp: core -> png -> resize -> images -> renderer -> audio -> saves -> net -> screen -> input -> start.
  */
 window.NRO = {
   /** Cỡ canvas (điểm ảnh) và mức zoom 1-4, do screen.js chọn. */
@@ -29,6 +29,19 @@ window.NRO = {
   sys.fail = (text) => { errors.push(text); NRO.log(text); };
   window.addEventListener('error', (e) => sys.fail(e.message + ' ' + ((e.error && e.error.stack) || '')));
   window.addEventListener('unhandledrejection', (e) => sys.fail('promise ' + e.reason));
+
+  // ---------- dữ liệu nhị phân gửi qua lại với app dưới dạng base64 ----------
+  sys.encode = function (bytes) {
+    const u8 = new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.length);
+    let text = '';
+    for (let i = 0; i < u8.length; i += 8192) text += String.fromCharCode(...u8.subarray(i, i + 8192));
+    return btoa(text);
+  };
+  sys.decode = function (base64) {
+    const text = atob(base64), out = new Int8Array(text.length);
+    for (let i = 0; i < text.length; i++) out[i] = text.charCodeAt(i);
+    return out;
+  };
 
   // ---------- tài nguyên: các gói res0.bin, res1.bin... + danh mục res.json do pack_assets.py tạo ----------
   /** tên file -> [số gói, vị trí, độ dài] */

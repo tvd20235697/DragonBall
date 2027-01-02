@@ -57,6 +57,8 @@ def info_plist(version):
         "UIFileSharingEnabled": True,
         "LSSupportsOpeningDocumentsInPlace": True,
         "ITSAppUsesNonExemptEncryption": False,
+        # Câu iOS hiện khi hỏi quyền Mạng cục bộ; thiếu nó thì không nối được máy khác
+        "NSLocalNetworkUsageDescription": "Để chơi mạng LAN với các máy chung Wi-Fi.",
     }
 
 

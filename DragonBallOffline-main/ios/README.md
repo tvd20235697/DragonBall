@@ -9,7 +9,7 @@ Cần JDK 17, Maven (lần đầu), Python + Pillow, và LLVM cho Windows (cách
 
 Hoặc để GitHub build: tab Actions, chạy workflow "Build J2ME JAR + iOS IPA + macOS app", tải `NgocRongOffline-iOS`.
 
-IPA chưa ký: cài bằng Sideloadly hoặc AltStore, iOS 15 trở lên. Save nằm trong `Documents/save` của app. Chưa có chơi mạng LAN.
+IPA chưa ký: cài bằng Sideloadly hoặc AltStore, iOS 15 trở lên. Save nằm trong `Documents/save` của app.
 
 ## Cách hoạt động
 
@@ -19,9 +19,15 @@ Jar J2ME được TeaVM chuyển thành `game.js`, chạy trong một WKWebView 
 |---|---|
 | `web/src` | Lớp J2ME (`javax.microedition.*`) viết lại cho iOS, gọi xuống JavaScript qua `ios/Js.java` |
 | `web/www` | Phần nền JavaScript: đọc PNG, vẽ WebGL, tiếng, lưu game, chạm, ô nhập chữ |
-| `shell` | App iOS bọc ngoài (`main.m`) và khai báo tối thiểu thay cho iOS SDK |
+| `shell` | App iOS bọc ngoài (`main.m`), socket cho mạng LAN (`net.c`, dùng chung với macOS) và khai báo tối thiểu thay cho iOS SDK (`apple.h`, `darwin.h`, `tbd`) |
 | `tool` | `IosBuild.java` (jar -> `game.js`), `PanelShift.java` (dời bảng tránh tai thỏ), `pack_assets.py` (gom tài nguyên), `pack_ipa.py` (đóng gói) |
 | `assets` | Ảnh và chữ riêng cho zoom 4 và 2 |
+
+## Mạng LAN
+
+Cách chơi như bản macOS, xem [docs/macos.md](../docs/macos.md#chơi-mạng-lan). Lần đầu iOS hỏi quyền **Mạng cục bộ**: bấm cho phép rồi kết nối lại; bật lại ở **Cài đặt → Quyền riêng tư & Bảo mật → Mạng cục bộ**. iOS dừng app khi xuống nền, nên máy chủ là iPhone thì phải giữ game trên màn hình.
+
+Game gọi `Connector.open("socket://...")` như trên J2ME; đường đi: `Connector.java` → `LanSocket`, `LanServer`, `LanUdp` → `www/net.js` → `shell/net.c`. TeaVM chạy mọi luồng Java trên một luồng JavaScript, nên chỉ hai chỗ đọc của lớp TCP trong game được phép chờ dữ liệu; `IosBuild.java` đổi hai lệnh đó sang `ios/Rt.java` và báo lỗi nếu bản game mới có số chỗ đọc khác.
 
 ## Mức zoom
 
