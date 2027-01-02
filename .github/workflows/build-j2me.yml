@@ -1,0 +1,319 @@
+name: Build J2ME JAR + iOS IPA + macOS app + Windows installer
+
+on:
+  workflow_dispatch:
+    inputs:
+      include_x3:
+        description: 'Include x3 high-res assets (~120 MB extra)'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  # A fork has no releases of its own: take the APK from here instead
+  UPSTREAM_REPO: duykhang020806/DragonBallOffline
+
+jobs:
+  build-j2me:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+
+      - name: Download J2ME build tools and CLDC/MIDP stubs
+        run: |
+          set -euo pipefail
+          mkdir -p build/j2me/tools build/j2me/j2me_lib build/j2me/base_apk build/j2me/dist
+          curl -fsSL -o build/j2me/tools/Bytecode-Viewer-2.13.2.jar \
+            "https://github.com/Konloch/bytecode-viewer/releases/download/v2.13.2/Bytecode-Viewer-2.13.2.jar"
+          curl -fsSL -o build/j2me/tools/proguard-7.10.0.tar.gz \
+            "https://github.com/Guardsquare/proguard/releases/download/v7.10.0/proguard-7.10.0.tar.gz"
+          tar -xzf build/j2me/tools/proguard-7.10.0.tar.gz -C build/j2me/tools
+          curl -fsSL -o build/j2me/j2me_lib/cldcapi11-2.0.4.jar \
+            "https://repo1.maven.org/maven2/org/microemu/cldcapi11/2.0.4/cldcapi11-2.0.4.jar"
+          curl -fsSL -o build/j2me/j2me_lib/midpapi20-2.0.4.jar \
+            "https://repo1.maven.org/maven2/org/microemu/midpapi20/2.0.4/midpapi20-2.0.4.jar"
+          curl -fsSL -o build/j2me/j2me_lib/microemu-jsr-75-2.0.4.jar \
+            "https://repo1.maven.org/maven2/org/microemu/microemu-jsr-75/2.0.4/microemu-jsr-75-2.0.4.jar"
+          curl -fsSL -o build/j2me/j2me_lib/microemu-jsr-135-2.0.4.jar \
+            "https://repo1.maven.org/maven2/org/microemu/microemu-jsr-135/2.0.4/microemu-jsr-135-2.0.4.jar"
+
+      - name: Download latest release APK for J2ME assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release download --repo "${{ github.repository }}" --pattern "*.apk" --dir build/j2me/base_apk \
+            || gh release download --repo "$UPSTREAM_REPO" --pattern "*.apk" --dir build/j2me/base_apk
+          ls -lh build/j2me/base_apk
+
+      - name: Assemble smali_c21 (main + x)
+        run: |
+          set -euo pipefail
+          mkdir -p build/j2me/smali_game
+          cp -r smali_c21/main build/j2me/smali_game/
+          cp -r smali_c21/x build/j2me/smali_game/
+          java -jar tools/smali-2.5.2.jar assemble build/j2me/smali_game -o build/j2me/game_only.dex
+
+      - name: Convert game DEX to JAR via dex2jar
+        run: |
+          set -euo pipefail
+          java -Xmx2g -cp build/j2me/tools/Bytecode-Viewer-2.13.2.jar \
+            com.googlecode.dex2jar.tools.Dex2jarCmd -f -o build/j2me/game_d2j.jar build/j2me/game_only.dex
+
+      - name: Lower game bytecode to Java 1.3 and generate mod/XAccess.class
+        run: |
+          set -euo pipefail
+          mkdir -p build/j2me/bridge_cls build/j2me/lower_tool
+          javac -encoding UTF-8 -cp build/j2me/tools/Bytecode-Viewer-2.13.2.jar \
+            -d build/j2me/lower_tool tools/j2me/J2meLowerAndBridge.java
+          java -cp "build/j2me/lower_tool:build/j2me/tools/Bytecode-Viewer-2.13.2.jar" \
+            J2meLowerAndBridge build/j2me/game_d2j.jar build/j2me/game_v47.jar build/j2me/bridge_cls
+
+      - name: Compile shared_src/mod (admin menu shared with the Android build)
+        run: |
+          set -euo pipefail
+          BCV=build/j2me/tools/Bytecode-Viewer-2.13.2.jar
+          LIB=build/j2me/j2me_lib
+          mkdir -p build/j2me/shared_tool build/j2me/shared_named build/j2me/shared_cls
+          javac -nowarn -encoding UTF-8 -cp "$BCV" -d build/j2me/shared_tool tools/shared/SharedTool.java
+          java -cp "build/j2me/shared_tool:$BCV" SharedTool named build/j2me/game_d2j.jar build/j2me/game_named.jar
+          javac -nowarn -source 8 -target 8 -encoding UTF-8 \
+            -cp "build/j2me/game_named.jar:$LIB/cldcapi11-2.0.4.jar:$LIB/midpapi20-2.0.4.jar" \
+            -d build/j2me/shared_named shared_src/mod/*.java
+          java -cp "build/j2me/shared_tool:$BCV" SharedTool back build/j2me/game_d2j.jar build/j2me/shared_named build/j2me/shared_cls
+          java -cp "build/j2me/shared_tool:$BCV" SharedTool api build/j2me/shared_cls "$LIB/cldcapi11-2.0.4.jar" "$LIB/midpapi20-2.0.4.jar"
+
+      - name: Compile j2me_src/mod for CLDC 1.1 / MIDP 2.0
+        run: |
+          set -euo pipefail
+          mkdir -p build/j2me/mod_cls
+          BOOTCP="build/j2me/j2me_lib/cldcapi11-2.0.4.jar:build/j2me/j2me_lib/midpapi20-2.0.4.jar:build/j2me/j2me_lib/microemu-jsr-75-2.0.4.jar:build/j2me/j2me_lib/microemu-jsr-135-2.0.4.jar"
+          javac -source 1.3 -target 1.1 -encoding UTF-8 \
+            -bootclasspath "$BOOTCP" \
+            -classpath "build/j2me/game_v47.jar:build/j2me/bridge_cls:build/j2me/shared_cls" \
+            -d build/j2me/mod_cls \
+            j2me_src/mod/*.java
+
+      - name: Preverify classes with ProGuard (-microedition)
+        run: |
+          set -euo pipefail
+          mkdir -p build/j2me/all_cls build/j2me/preverified
+          unzip -q -o build/j2me/game_v47.jar -d build/j2me/all_cls
+          cp -r build/j2me/bridge_cls/. build/j2me/all_cls/
+          cp -r build/j2me/shared_cls/. build/j2me/all_cls/
+          cp -r build/j2me/mod_cls/. build/j2me/all_cls/
+          (cd build/j2me/all_cls && jar cf ../all_cls.jar .)
+          PG_JAVA="java"
+          if [ -n "${JAVA_HOME_17_X64:-}" ] && [ -x "${JAVA_HOME_17_X64}/bin/java" ]; then
+            PG_JAVA="${JAVA_HOME_17_X64}/bin/java"
+          fi
+          "$PG_JAVA" -jar build/j2me/tools/proguard-7.10.0/lib/proguard.jar \
+            -injars build/j2me/all_cls.jar \
+            -outjars build/j2me/preverified.jar \
+            -libraryjars build/j2me/j2me_lib/cldcapi11-2.0.4.jar \
+            -libraryjars build/j2me/j2me_lib/midpapi20-2.0.4.jar \
+            -libraryjars build/j2me/j2me_lib/microemu-jsr-75-2.0.4.jar \
+            -libraryjars build/j2me/j2me_lib/microemu-jsr-135-2.0.4.jar \
+            -microedition \
+            -dontshrink \
+            -dontoptimize \
+            -dontobfuscate \
+            -ignorewarnings \
+            -dontnote
+          unzip -q -o build/j2me/preverified.jar -d build/j2me/preverified
+
+      - name: Package JAR + JAD
+        run: |
+          set -euo pipefail
+          BASE_APK="$(find build/j2me/base_apk -maxdepth 1 -name '*.apk' | head -n 1)"
+          if [ -z "$BASE_APK" ]; then
+            echo "ERROR: No APK found in build/j2me/base_apk"
+            exit 1
+          fi
+          EXTRA_ARGS=""
+          if [ "${{ inputs.include_x3 }}" = "true" ]; then
+            EXTRA_ARGS="--include-x3"
+          fi
+          python3 scripts/repack_j2me.py \
+            --classes-dir build/j2me/preverified \
+            --base-apk "$BASE_APK" \
+            --out-jar build/j2me/dist/NgocRongOffline.jar \
+            --out-jad build/j2me/dist/NgocRongOffline.jad \
+            $EXTRA_ARGS
+          ls -lh build/j2me/dist
+          sha256sum build/j2me/dist/NgocRongOffline.jar build/j2me/dist/NgocRongOffline.jad
+
+      - name: Upload J2ME JAR + JAD artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NgocRongOffline-J2ME
+          path: |
+            build/j2me/dist/NgocRongOffline.jar
+            build/j2me/dist/NgocRongOffline.jad
+          if-no-files-found: error
+
+  build-ipa:
+    needs: build-j2me
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Pillow
+        run: python -m pip install --disable-pip-version-check pillow
+
+      - name: Download the J2ME JAR built above
+        uses: actions/download-artifact@v4
+        with:
+          name: NgocRongOffline-J2ME
+          path: build/j2me/dist
+
+      - name: Download latest release APK for x3 images
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo "${{ github.repository }}" --pattern "*.apk" --dir build/base_apk
+          if ($LASTEXITCODE -ne 0) { gh release download --repo $env:UPSTREAM_REPO --pattern "*.apk" --dir build/base_apk }
+          if ($LASTEXITCODE -ne 0) { throw "No release APK found" }
+
+      - name: Build the unsigned IPAs (HD + standard x1)
+        run: |
+          $apk = (Get-ChildItem build/base_apk -Filter *.apk | Select-Object -First 1).FullName
+          $jar = (Get-ChildItem build/j2me/dist -Filter *.jar | Select-Object -First 1).FullName
+          ./scripts/build_ipa.ps1 -Apk $apk -OutIpa build/NgocRongOffline_HD.ipa -Llvm "C:\Program Files\LLVM\bin"
+          Remove-Item build/ios/www/res*.bin, build/ios/www/res.json -Force -ErrorAction SilentlyContinue
+          python -X utf8 ios/tool/pack_assets.py --jar $jar --assets ios/assets --out build/ios/www --x1-only
+          if ($LASTEXITCODE -ne 0) { throw "pack_assets x1-only failed ($LASTEXITCODE)" }
+          python -X utf8 ios/tool/pack_ipa.py --exe build/ios/obj/NgocRongOffline --www build/ios/www --jar $jar --out build/NgocRongOffline.ipa
+          if ($LASTEXITCODE -ne 0) { throw "pack_ipa x1-only failed ($LASTEXITCODE)" }
+          Get-FileHash build/NgocRongOffline.ipa, build/NgocRongOffline_HD.ipa
+
+      - name: Upload IPA artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: NgocRongOffline-iOS
+          path: |
+            build/NgocRongOffline.ipa
+            build/NgocRongOffline_HD.ipa
+          compression-level: 0
+          if-no-files-found: error
+
+  build-macos:
+    needs: build-j2me
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Pillow
+        run: python -m pip install --disable-pip-version-check pillow
+
+      - name: Download the J2ME JAR built above
+        uses: actions/download-artifact@v4
+        with:
+          name: NgocRongOffline-J2ME
+          path: build/j2me/dist
+
+      - name: Download latest release APK for x3 images
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo "${{ github.repository }}" --pattern "*.apk" --dir build/base_apk \
+            || gh release download --repo "$UPSTREAM_REPO" --pattern "*.apk" --dir build/base_apk
+
+      - name: Build the macOS app
+        run: |
+          APK="$(find build/base_apk -maxdepth 1 -name '*.apk' | head -n 1)"
+          PYTHON=python bash scripts/build_macos.sh --apk "$APK"
+          shasum -a 256 build/NgocRongOffline-macOS.dmg
+
+      - name: Upload macOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NgocRongOffline-macOS
+          path: build/NgocRongOffline-macOS.dmg
+          compression-level: 0
+          if-no-files-found: error
+
+  build-windows:
+    needs: build-j2me
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install NSIS and Pillow
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends nsis python3-pil
+
+      - name: Download the J2ME JAR built above
+        uses: actions/download-artifact@v4
+        with:
+          name: NgocRongOffline-J2ME
+          path: build/j2me/dist
+
+      - name: Download latest release APK for x3 images
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo "${{ github.repository }}" --pattern "*.apk" --dir build/base_apk \
+            || gh release download --repo "$UPSTREAM_REPO" --pattern "*.apk" --dir build/base_apk
+
+      - name: Build the Windows installers (HD + Pixel)
+        run: |
+          APK="$(find build/base_apk -maxdepth 1 -name '*.apk' | head -n 1)"
+          PYTHON=/usr/bin/python3 bash scripts/build_windows.sh --apk "$APK" --out build/NgocRongOffline-Windows_HD.exe
+          PYTHON=/usr/bin/python3 bash scripts/build_windows.sh --pixel --out build/NgocRongOffline-Windows_pixel.exe
+          sha256sum build/NgocRongOffline-Windows_HD.exe build/NgocRongOffline-Windows_pixel.exe
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NgocRongOffline-Windows
+          path: |
+            build/NgocRongOffline-Windows_HD.exe
+            build/NgocRongOffline-Windows_pixel.exe
+          compression-level: 0
+          if-no-files-found: error
