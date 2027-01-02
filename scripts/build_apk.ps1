@@ -34,9 +34,12 @@ New-Item -ItemType Directory -Force -Path $BuildDir | Out-Null
 if ($AssembleSmali) {
     $smaliJar = Join-Path $RepoRoot "tools\smali-2.5.2.jar"
     $c21Out = Join-Path $RepoRoot "patched_dex\classes21_patched.dex"
+    if (Test-Path -LiteralPath $c21Out) { Remove-Item -LiteralPath $c21Out -Force }
     Write-Host "Assembling smali_c21 -> $c21Out ..."
     java -jar $smaliJar assemble (Join-Path $RepoRoot "smali_c21") -o $c21Out
-    if ($LASTEXITCODE -ne 0) { throw "smali assemble failed ($LASTEXITCODE)" }
+    if ($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $c21Out) -or (Get-Item -LiteralPath $c21Out).Length -eq 0) {
+        throw "smali assemble failed ($LASTEXITCODE)"
+    }
 }
 
 # Admin menu shared with the J2ME build. Use JDK 8-17: d8 8.x cannot read anonymous classes made by javac 21.

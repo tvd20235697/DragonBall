@@ -20,7 +20,7 @@
 
     sput-object v0, Lx/xg3u;->x3u4:Lx/xo3n;
 
-    const/16 v0, 0x14
+    const/16 v0, 0x15
 
     new-array v0, v0, [Lx/xvex;
 
@@ -958,6 +958,102 @@
 
     aput-object v2, v0, v12
 
+    const/4 v12, 0x7
+
+    new-array v2, v12, [Lx/x4hn;
+
+    const/16 v12, 0x64
+
+    invoke-static {v12, v13, v11}, Lx/xg3u;->x3u4(III)Lx/x4hn;
+
+    move-result-object v12
+
+    aput-object v12, v2, v11
+
+    const/16 v12, 0x13
+
+    const/4 v15, 0x5
+
+    invoke-static {v12, v15, v13}, Lx/xg3u;->x3u4(III)Lx/x4hn;
+
+    move-result-object v12
+
+    aput-object v12, v2, v13
+
+    const/16 v12, 0x64
+
+    invoke-static {v12, v1, v13}, Lx/xg3u;->x3u4(III)Lx/x4hn;
+
+    move-result-object v12
+
+    aput-object v12, v2, v14
+
+    const/16 v12, 0xe
+
+    const/4 v15, 0x5
+
+    invoke-static {v12, v15, v14}, Lx/xg3u;->x3u4(III)Lx/x4hn;
+
+    move-result-object v12
+
+    aput-object v12, v2, v1
+
+    const/16 v12, 0x64
+
+    invoke-static {v12, v1, v14}, Lx/xg3u;->x3u4(III)Lx/x4hn;
+
+    move-result-object v12
+
+    aput-object v12, v2, v22
+
+    const/4 v12, 0x5
+
+    invoke-static {v12, v12, v1}, Lx/xg3u;->x3u4(III)Lx/x4hn;
+
+    move-result-object v15
+
+    aput-object v15, v2, v12
+
+    const/16 v12, 0x64
+
+    const/4 v15, 0x4
+
+    invoke-static {v12, v15, v1}, Lx/xg3u;->x3u4(III)Lx/x4hn;
+
+    move-result-object v12
+
+    const/4 v15, 0x6
+
+    aput-object v12, v2, v15
+
+    const/16 v32, 0x3d
+
+    const/16 v23, 0x83a
+
+    const/16 v24, 0x4586
+
+    const/16 v25, 0x6
+
+    const/16 v26, 0xa1f
+
+    const/16 v27, 0xa20
+
+    const/16 v28, 0xa21
+
+    const-string v29, "Th\u1ebb Broly"
+
+    const-string v30, "V\u1eadt ph\u1ea9m s\u1ef1 ki\u1ec7n"
+
+    move-object/from16 v31, v2
+
+    invoke-static/range {v23 .. v32}, Lx/xg3u;->x3u4(IIIIIILjava/lang/String;Ljava/lang/String;[Lx/x4hn;I)Lx/xvex;
+
+    move-result-object v2
+
+    const/16 v12, 0x14
+
+    aput-object v2, v0, v12
+
     sput-object v0, Lx/xg3u;->x3u4:[Lx/xvex;
 
     return-void
@@ -1001,6 +1097,43 @@
     return v0
 
     :cond_4
+    const/16 v1, 0x83a
+
+    invoke-static {p0, v1}, Lx/xg3u;->x3u4(Lx/x7cd;I)Lx/x5wd;
+
+    move-result-object v1
+
+    if-eqz v1, :cond_broly_end
+
+    iget-boolean v2, v1, Lx/x5wd;->x3u4:Z
+
+    if-eqz v2, :cond_broly_end
+
+    iget v2, v1, Lx/x5wd;->x004:I
+
+    const/4 v3, 0x2
+
+    if-lt v2, v3, :cond_broly_lv1
+
+    const/16 p0, 0x3f
+
+    return p0
+
+    :cond_broly_lv1
+    const/4 v3, 0x1
+
+    if-ne v2, v3, :cond_broly_base
+
+    const/16 p0, 0x3e
+
+    return p0
+
+    :cond_broly_base
+    const/16 p0, 0x3d
+
+    return p0
+
+    :cond_broly_end
     const/16 v1, 0x7f8
 
     invoke-static {p0, v1}, Lx/xg3u;->x3u4(Lx/x7cd;I)Lx/x5wd;
@@ -1217,7 +1350,7 @@
 
     iget v7, v7, Lx/x4hn;->xyhq:I
 
-    if-ne v7, v4, :cond_59
+    if-gt v7, v4, :cond_59
 
     iget-object v7, v5, Lx/xvex;->x3u4:[Lx/x4hn;
 
@@ -1678,7 +1811,7 @@
 
     invoke-virtual {v1, v7}, Lx/xfi1;->x3u4(Ljava/lang/Object;)V
 
-    if-lez v5, :cond_19
+    if-eqz v5, :cond_19
 
     add-int/lit8 v4, v4, 0x1
 
@@ -1840,7 +1973,7 @@
 
     iget-byte v1, v1, Lx/xv43;->x4qd:B
 
-    if-lez v1, :cond_71
+    if-eqz v1, :cond_71
 
     add-int/lit8 v0, v0, 0x1
 
@@ -2753,6 +2886,21 @@
 
     iget v8, v7, Lx/x5wd;->x3u4:I
 
+    const/16 v9, 0x6ff
+
+    if-lt v8, v9, :cond_oz_ok
+
+    const/16 v9, 0x701
+
+    if-gt v8, v9, :cond_oz_ok
+
+    const/16 v8, 0x6eb
+
+    iput v8, v7, Lx/x5wd;->x3u4:I
+
+    :cond_oz_ok
+    iget v8, v7, Lx/x5wd;->x3u4:I
+
     invoke-static {v8}, Lx/xg3u;->x3u4(I)Lx/xvex;
 
     move-result-object v8
@@ -3002,6 +3150,8 @@
             Ljava/lang/Exception;
         }
     .end annotation
+
+    invoke-static {p0}, Lx/xg3u;->xvkd(Lx/x7cd;)V
 
     iget-object v0, p0, Lx/x7cd;->x3u4:[Lx/x5wd;
 

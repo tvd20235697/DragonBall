@@ -1,6 +1,8 @@
 package mod;
 
 import java.util.Random;
+import java.util.Vector;
+import javax.microedition.rms.RecordStore;
 import x.*;
 
 /**
@@ -22,30 +24,337 @@ public final class DragonExt implements x5j3 {
    private static int pendingStartId = 0;
    private static int pendingEndId = 0;
 
-   // Buff timers (System.currentTimeMillis)
+   // Buff timers (System.currentTimeMillis) & persisted dragon ball icon IDs
+   private static String loadedChar = null;
    private static long selfExpX3Until = 0L;
    private static long petExpX3Until = 0L;
    private static long porataHpUntil = 0L;
    private static long porataKiUntil = 0L;
    private static long porataSdUntil = 0L;
+   private static int selfExpItemId = 925;
+   private static int blackBaseItemId = 702;
+   private static int prevSelfExpItemId = 0;
+   private static int prevBlackBaseItemId = 0;
+   private static x004 activeWishPopup = null;
+   private static boolean hadAnyBuff = false;
+   private static boolean welcomeShown = false;
+   private static long welcomeReadyAt = 0L;
    private static long tdhsChatAt = 0L;
    private static xrzw lastEff1 = null;
    private static xrzw lastEff2 = null;
+
+   private static String storeKey(String name) {
+      if (name == null) {
+         return "drg_0";
+      }
+      return "drg_" + Integer.toHexString(name.hashCode());
+   }
+
+   private static void writeLong(byte[] buf, int off, long val) {
+      for (int i = 7; i >= 0; i--) {
+         buf[off + i] = (byte) (val & 0xFFL);
+         val >>>= 8;
+      }
+   }
+
+   private static long readLong(byte[] buf, int off) {
+      long v = 0L;
+      for (int i = 0; i < 8; i++) {
+         v = (v << 8) | (buf[off + i] & 0xFFL);
+      }
+      return v;
+   }
+
+   private static void ensureLoaded(x7cd p) {
+      String name = (p != null && p.x3u4_String != null) ? p.x3u4_String : "";
+      if (loadedChar != null && loadedChar.equals(name)) {
+         return;
+      }
+      loadedChar = name;
+      selfExpX3Until = 0L;
+      petExpX3Until = 0L;
+      porataHpUntil = 0L;
+      porataKiUntil = 0L;
+      porataSdUntil = 0L;
+      selfExpItemId = 925;
+      blackBaseItemId = 702;
+      hadAnyBuff = false;
+      RecordStore rs = null;
+      try {
+         rs = RecordStore.openRecordStore(storeKey(name), false);
+         if (rs != null && rs.getNumRecords() > 0) {
+            byte[] data = rs.getRecord(1);
+            if (data != null && data.length >= 44) {
+               long now = System.currentTimeMillis();
+               long t0 = readLong(data, 0);
+               long t1 = readLong(data, 8);
+               long t2 = readLong(data, 16);
+               long t3 = readLong(data, 24);
+               long t4 = readLong(data, 32);
+               if (t0 > now) selfExpX3Until = t0;
+               if (t1 > now) petExpX3Until = t1;
+               if (t2 > now) porataHpUntil = t2;
+               if (t3 > now) porataKiUntil = t3;
+               if (t4 > now) porataSdUntil = t4;
+               int sId = ((data[40] & 0xFF) << 8) | (data[41] & 0xFF);
+               int bId = ((data[42] & 0xFF) << 8) | (data[43] & 0xFF);
+               if (sId > 0) selfExpItemId = sId;
+               if (bId > 0) blackBaseItemId = bId;
+               hadAnyBuff = (selfExpX3Until > now) || (petExpX3Until > now)
+                  || (porataHpUntil > now) || (porataKiUntil > now) || (porataSdUntil > now);
+            }
+         }
+      } catch (Exception ignored) {
+      } finally {
+         if (rs != null) {
+            try {
+               rs.closeRecordStore();
+            } catch (Exception ignored) {
+            }
+         }
+      }
+   }
+
+   private static void saveState(x7cd p) {
+      if (p == null) {
+         return;
+      }
+      String name = (p.x3u4_String != null) ? p.x3u4_String : "";
+      loadedChar = name;
+      RecordStore rs = null;
+      try {
+         rs = RecordStore.openRecordStore(storeKey(name), true);
+         byte[] data = new byte[44];
+         writeLong(data, 0, selfExpX3Until);
+         writeLong(data, 8, petExpX3Until);
+         writeLong(data, 16, porataHpUntil);
+         writeLong(data, 24, porataKiUntil);
+         writeLong(data, 32, porataSdUntil);
+         data[40] = (byte) ((selfExpItemId >>> 8) & 0xFF);
+         data[41] = (byte) (selfExpItemId & 0xFF);
+         data[42] = (byte) ((blackBaseItemId >>> 8) & 0xFF);
+         data[43] = (byte) (blackBaseItemId & 0xFF);
+         if (rs.getNumRecords() > 0) {
+            rs.setRecord(1, data, 0, 44);
+         } else {
+            rs.addRecord(data, 0, 44);
+         }
+      } catch (Exception ignored) {
+      } finally {
+         if (rs != null) {
+            try {
+               rs.closeRecordStore();
+            } catch (Exception ignored) {
+            }
+         }
+      }
+   }
+
+   private static int iconOfItem(int itemId) {
+      xkok tpl = xs7o.x3u4_xkok((short) itemId);
+      return tpl != null ? (tpl.xvkd_S & 0xFFFF) : 0;
+   }
+
+   private static void syncOneIcon(Vector icons, int itemId, long untilMs, long now) {
+      if (icons == null) {
+         return;
+      }
+      int iconId = iconOfItem(itemId);
+      if (iconId <= 0) {
+         return;
+      }
+      xuq7 existing = xuq7.x3u4_xuq7(iconId);
+      long remMs = untilMs - now;
+      if (remMs <= 0L) {
+         if (existing != null) {
+            icons.removeElement(existing);
+         }
+         return;
+      }
+      int remSec = (int) ((remMs + 999L) / 1000L);
+      if (existing == null) {
+         icons.addElement(new xuq7((short) iconId, remSec));
+      } else {
+         int curSec = existing.xvkd_I * 60 + existing.x3u4_I;
+         int diff = curSec - remSec;
+         if (diff < 0) diff = -diff;
+         if (diff > 2) {
+            existing.xvkd_I = remSec / 60;
+            existing.x3u4_I = remSec % 60;
+         }
+      }
+   }
+
+   public static void syncIcons(x7cd p) {
+      ensureLoaded(p);
+      Vector icons = xyhq.x3u4_Vector;
+      if (icons == null) {
+         return;
+      }
+      long now = System.currentTimeMillis();
+      int curSelf = selfExpItemId > 0 ? selfExpItemId : 925;
+      if (prevSelfExpItemId > 0 && prevSelfExpItemId != curSelf) {
+         syncOneIcon(icons, prevSelfExpItemId, 0L, now);
+      }
+      prevSelfExpItemId = curSelf;
+      syncOneIcon(icons, curSelf, selfExpX3Until, now);
+      int b = blackBaseItemId > 0 ? blackBaseItemId : 702;
+      if (prevBlackBaseItemId > 0 && prevBlackBaseItemId != b) {
+         syncOneIcon(icons, prevBlackBaseItemId + 1, 0L, now);
+         syncOneIcon(icons, prevBlackBaseItemId + 2, 0L, now);
+         syncOneIcon(icons, prevBlackBaseItemId + 3, 0L, now);
+         syncOneIcon(icons, prevBlackBaseItemId + 4, 0L, now);
+      }
+      prevBlackBaseItemId = b;
+      syncOneIcon(icons, b + 1, petExpX3Until, now);
+      syncOneIcon(icons, b + 2, porataHpUntil, now);
+      syncOneIcon(icons, b + 3, porataKiUntil, now);
+      syncOneIcon(icons, b + 4, porataSdUntil, now);
+   }
+
+   private static boolean isPorataFused(x7cd p) {
+      return p != null && p.x5p9_Z && (p.x38g_B == 4 || p.x38g_B == 6 || p.x38g_B == 9);
+   }
+
+   public static int getBonusPorataHpPct(x7cd p) {
+      ensureLoaded(p);
+      return (isPorataFused(p) && System.currentTimeMillis() < porataHpUntil) ? 15 : 0;
+   }
+
+   public static int getBonusPorataKiPct(x7cd p) {
+      ensureLoaded(p);
+      return (isPorataFused(p) && System.currentTimeMillis() < porataKiUntil) ? 15 : 0;
+   }
+
+   public static int getBonusPorataSdPct(x7cd p) {
+      ensureLoaded(p);
+      return (isPorataFused(p) && System.currentTimeMillis() < porataSdUntil) ? 15 : 0;
+   }
+
+   public static void tick(x7cd p, long now) {
+      if (activeDragon != 0 && (xjcx.x3u4_xvdb == null || !xjcx.x3u4_xvdb.x3u4_Z)) {
+         closeWishPopup();
+         clearDragonEffect();
+         xq25.xvkd_V(false);
+         activeDragon = 0;
+      }
+      if (p == null) {
+         return;
+      }
+      if (!welcomeShown && xyhq.x3u4_xyhq() != null && !x6uu.xvkd_Z()) {
+         if (welcomeReadyAt == 0L) {
+            welcomeReadyAt = now + 1500L;
+         } else if (now >= welcomeReadyAt && xjcx.x3u4_xvcv == null && x004.xvkd_x004 == null) {
+            welcomeShown = true;
+            showAdminWelcome();
+         }
+      }
+      ensureLoaded(p);
+      boolean anyActive = (selfExpX3Until > now) || (petExpX3Until > now)
+         || (porataHpUntil > now) || (porataKiUntil > now) || (porataSdUntil > now);
+      if (anyActive) {
+         hadAnyBuff = true;
+         boolean needSync = false;
+         if (selfExpX3Until > now && xuq7.x3u4_xuq7(iconOfItem(selfExpItemId)) == null) needSync = true;
+         int b = blackBaseItemId > 0 ? blackBaseItemId : 702;
+         if (petExpX3Until > now && xuq7.x3u4_xuq7(iconOfItem(b + 1)) == null) needSync = true;
+         if (porataHpUntil > now && xuq7.x3u4_xuq7(iconOfItem(b + 2)) == null) needSync = true;
+         if (porataKiUntil > now && xuq7.x3u4_xuq7(iconOfItem(b + 3)) == null) needSync = true;
+         if (porataSdUntil > now && xuq7.x3u4_xuq7(iconOfItem(b + 4)) == null) needSync = true;
+         if (needSync) {
+            syncIcons(p);
+         }
+      }
+      boolean expired = false;
+      if (selfExpX3Until > 0L && now >= selfExpX3Until) { selfExpX3Until = 0L; expired = true; }
+      if (petExpX3Until > 0L && now >= petExpX3Until) { petExpX3Until = 0L; expired = true; }
+      if (porataHpUntil > 0L && now >= porataHpUntil) { porataHpUntil = 0L; expired = true; }
+      if (porataKiUntil > 0L && now >= porataKiUntil) { porataKiUntil = 0L; expired = true; }
+      if (porataSdUntil > 0L && now >= porataSdUntil) { porataSdUntil = 0L; expired = true; }
+      if (expired) {
+         hadAnyBuff = anyActive;
+         saveState(p);
+         syncIcons(p);
+         x6gh.x3u4_V(p, true);
+      }
+   }
+
+   private static void showAdminWelcome() {
+      String msg =
+         "Cách bật cheat là chat \"xacnhancheat\" nhé.\n"
+         + "Thêm Sổ sưu tầm mảnh Broly và toàn bộ cải trang của Teamobi\n"
+         + "Thêm toàn bộ Cải trang, Thú cưỡi, Item của Teamobi mới nhất.\n"
+         + "Thêm sổ sưu tầm Mảnh khỉ con có hào quang mới.\n"
+         + "Thêm pha lê hoá trang bị lên 10 sao, ép bằng Ngọc rồng Xanh, gỡ sao pha lê bằng Mũi Khoan VIP\n"
+         + "Bổ xung toàn bộ Rồng thần trong game\n"
+         + "Bổ xung item đổi đệ tử 2, ghép 7 ngọc rồng 1 sao => Ngọc Rồng Siêu Cấp\n"
+         + "Thêm NPC Rương Sưu Tầm ở Nhà Bulma (Tương lai).\n"
+         + "Cân bằng TNSM nhận được khi đánh quái";
+      try {
+         xkb0 npc = new xkb0(-1, 0, 0, 0, 0, 0);
+         npc.xuhh_I = 10477;
+         x004.x3u4_V(msg, 100000, npc);
+         x004 big = x004.xvkd_x004;
+         if (big != null) {
+            xav5 btn = new xav5(x37m.xh1g_String, big, 1001, null);
+            btn.xvkd_I = xjcx.x652_I / 2 - 35;
+            btn.xyhq_I = xjcx.xaqf_I - 35;
+            big.xvkd_xav5 = btn;
+         }
+      } catch (Exception ignored) {
+      }
+   }
 
    private DragonExt() {
    }
 
    private static final int[] EXTRA_COSPLAY_IDS = {
-      2075, 2053, 2052, 2051, 2050, 2049, 2048, 2043, 2039, 2033, 2027, 2026, 2020, 2005,
-      1919, 1913, 1907, 1906, 1889, 1886, 1880, 1879, 1870, 1867, 1866, 1865,
-      1855, 1854, 1853, 1851, 1850, 1849, 1848, 1847, 1846, 1845, 1844, 1843, 1842, 1841,
-      1832, 1829, 1827, 1826, 1818, 1817, 1816, 1815, 1811, 1810, 1808, 1807, 1805, 1804, 1803, 1800,
-      1797, 1796, 1795, 1788, 1786, 1785, 1784, 1783, 1782, 1781, 1780, 1779, 1778, 1775, 1764, 1763, 1762, 1761
+      2108, 2104, 2091, 2086, 2085, 2082, 2075, 2053, 2052, 2051, 2050, 2049, 2048, 2043, 2039,
+      2033, 2027, 2026, 2020, 2005, 1999, 1997, 1996, 1972, 1968, 1957, 1955, 1952, 1949, 1946,
+      1937, 1934, 1933, 1931, 1926, 1921, 1919, 1913, 1907, 1906, 1889, 1886, 1880, 1879, 1869,
+      1867, 1866, 1865, 1854, 1853, 1848, 1847, 1832, 1829, 1827, 1826, 1811, 1810, 1805, 1803,
+      1800, 1797, 1795, 1790, 1785, 1778, 1777, 1775, 1764, 1763, 1762
    };
    private static final int EXTRA_COSPLAY_PRICE = 500;
 
    public static int getExtraCosplayCount() {
       return EXTRA_COSPLAY_IDS.length;
+   }
+
+   /** Rơi Mảnh Broly (2106, opt 30) tỉ lệ 0.2% khi đánh quái ở Hành tinh Ngục tù (map 155). */
+   public static void onMobKill() {
+      try {
+         if (x2qg.xz82_I != 155) {
+            return;
+         }
+         if (RNG.nextInt(1000) >= 2) {
+            return;
+         }
+         x7cd p = AdminBuff.now();
+         if (p == null || p.x004_axe73 == null) {
+            return;
+         }
+         xe73 it = xe73.x3u4_xe73();
+         it.x3u4_I = 2106;
+         it.xvkd_I = 1;
+         it.x3u4_J = 0L;
+         it.x3u4_V(30, 0);
+         it.xvkd_V();
+         int slot = xkj0.x3u4_I(p.x004_axe73, it);
+         if (slot < 0) {
+            return;
+         }
+         xe73 cur = p.x004_axe73[slot];
+         if (cur != null && !cur.x3u4_Z() && cur.x3u4_I == 2106) {
+            cur.xvkd_I += 1;
+         } else {
+            p.x004_axe73[slot] = it;
+         }
+         x6gh.x3u4_V(p, true);
+         x15f.x3u4_x15f().xyhq_V();
+         xab6.x3u4_V("Nh\u1eadn \u0111\u01b0\u1ee3c 1 M\u1ea3nh Broly");
+      } catch (Throwable ignored) {
+      }
    }
 
    public static boolean isExtraCosplay(int itemId) {
@@ -72,10 +381,6 @@ public final class DragonExt implements x5j3 {
          it.x652_I = EXTRA_COSPLAY_PRICE;
          it.x004_I = 1;
          it.x3u4_ax5x9 = new x5x9[]{
-            new x5x9(50, 20),
-            new x5x9(77, 20),
-            new x5x9(103, 20),
-            new x5x9(14, 10),
             new x5x9(251, 0)
          };
          arr[startIdx++] = it;
@@ -95,10 +400,6 @@ public final class DragonExt implements x5j3 {
       it.x3u4_I = itemId;
       it.xvkd_I = 1;
       it.x3u4_J = 0L;
-      it.x3u4_V(50, 20);
-      it.x3u4_V(77, 20);
-      it.x3u4_V(103, 20);
-      it.x3u4_V(14, 10);
       it.x3u4_V(251, 0);
       it.xvkd_V();
       int slot = xkj0.x3u4_I(p.x004_axe73, it);
@@ -201,6 +502,7 @@ public final class DragonExt implements x5j3 {
       }
       long now = System.currentTimeMillis();
       x7cd me = AdminBuff.now();
+      ensureLoaded(me);
       if (me != null && ch == me) {
          if (now < selfExpX3Until) {
             return exp * 3L;
@@ -211,18 +513,8 @@ public final class DragonExt implements x5j3 {
       return exp;
    }
 
-   /** +15% HP/KI/SĐ khi hợp thể Porata (từ Rồng Đen). statType: 0=HP, 1=KI, 2=SĐ. */
+   /** Đã chuyển sang getBonusPorataHp/Ki/SdPct trong x6gh.x3u4(x7cd, Z) để tránh cộng lặp. */
    public static int applyPorataStat(int statType, int val) {
-      x7cd p = AdminBuff.now();
-      if (p == null || !p.x5p9_Z || p.x38g_B != 4) {
-         return val;
-      }
-      long now = System.currentTimeMillis();
-      if ((statType == 0 && now < porataHpUntil)
-            || (statType == 1 && now < porataKiUntil)
-            || (statType == 2 && now < porataSdUntil)) {
-         return (int) ((val * 115L) / 100L);
-      }
       return val;
    }
 
@@ -394,6 +686,7 @@ public final class DragonExt implements x5j3 {
          labels = new String[]{"Điều\nước 1", "Điều\nước 2", "Điều\nước 3", "Điều\nước 4", "Điều\nước 5", "Điều\nước 6", "Từ chối"};
       }
 
+      closeWishPopup();
       if (xjcx.x3u4_x9jw != null && xjcx.x3u4_x9jw.x3u4_Z) {
          xjcx.x3u4_x9jw.x1dy_V();
       }
@@ -403,11 +696,23 @@ public final class DragonExt implements x5j3 {
          menu.x3u4_V(new xav5(labels[i], INSTANCE, cmd, null));
       }
       xjcx.x3u4_xvdb.x3u4_V(menu);
-      x004.x3u4_x004(title, 100000, xq25.x3u4_xkb0());
+      activeWishPopup = x004.x3u4_x004(title, 100000, xq25.x3u4_xkb0());
+   }
+
+   private static void closeWishPopup() {
+      if (activeWishPopup != null) {
+         if (xm3y.xvkd_xfi1 != null) xm3y.xvkd_xfi1.x3u4_Z(activeWishPopup);
+         if (xm3y.x004_xfi1 != null) xm3y.x004_xfi1.x3u4_Z(activeWishPopup);
+         if (x004.x3u4_x004 == activeWishPopup) x004.x3u4_x004 = null;
+         if (x004.xvkd_x004 == activeWishPopup) x004.xvkd_x004 = null;
+         if (xyhq.x3u4_x004 == activeWishPopup) xyhq.x3u4_x004 = null;
+         activeWishPopup = null;
+      }
    }
 
    public void x3u4_V(int cmd, Object arg) {
       if (cmd == CMD_CLOSE) {
+         closeWishPopup();
          clearDragonEffect();
          xq25.xvkd_V(false);
          activeDragon = 0;
@@ -416,6 +721,7 @@ public final class DragonExt implements x5j3 {
       if (cmd < CMD_WISH_BASE || cmd >= CMD_WISH_BASE + 10) {
          return;
       }
+      closeWishPopup();
       int wish = cmd - CMD_WISH_BASE + 1;
       x7cd p = AdminBuff.now();
       if (p == null) {
@@ -455,7 +761,7 @@ public final class DragonExt implements x5j3 {
          xe73 it = xe73.x3u4_xe73();
          it.x3u4_I = ctId;
          it.xvkd_I = 1;
-         it.x3u4_J = System.currentTimeMillis() + 90L * 86400000L;
+         it.x3u4_J = System.currentTimeMillis();
          it.x3u4_V(50, 23);  // Sức đánh +23%
          it.x3u4_V(77, 20);  // HP +20%
          it.x3u4_V(103, 20); // KI +20%
@@ -478,6 +784,9 @@ public final class DragonExt implements x5j3 {
                ? (Spl10Ext.ITEM_GREEN_MIN + RNG.nextInt(7))
                : (1426 + RNG.nextInt(9)); // Sao pha lê lấp lánh (1426..1434)
          xe73 it = Spl10Ext.createBoundItem(rewardId, 1);
+         if (rewardId >= 1426 && rewardId <= 1434) {
+            x6gh.x3u4_Z(it);
+         }
          return giveBagItem(p, it);
       }
       return false;
@@ -489,12 +798,22 @@ public final class DragonExt implements x5j3 {
             xab6.x3u4_V("Ngươi đâu có đệ tử?");
             return false;
          }
+         if (p.xt2k_aI == null || p.x38g_aI == null || p.xt2k_aI.length < 4 || p.x38g_aI.length < 4
+               || p.xt2k_aI[2] < 0) {
+            xab6.x3u4_V("Ít nhất đệ tử ngươi phải có chiêu 3 chứ!");
+            return false;
+         }
          p.xt2k_aI[2] = xg8h.xyhq_I(2);
          p.x38g_aI[2] = 1;
-         p.xt2k_aI[3] = xg8h.xyhq_I(3);
-         p.x38g_aI[3] = 1;
+         boolean hasSkill4 = (p.xt2k_aI[3] >= 0);
+         if (hasSkill4) {
+            p.xt2k_aI[3] = xg8h.xyhq_I(3);
+            p.x38g_aI[3] = 1;
+         }
          xg8h.xvkd_V(p, xyhq.xyhq_xyhq());
-         xab6.x3u4_V("Đã đổi kỹ năng 3 và 4 của đệ tử!");
+         xab6.x3u4_V(hasSkill4
+               ? "Đã đổi kỹ năng 3 và 4 của đệ tử!"
+               : "Đã đổi kỹ năng 3 của đệ tử!");
          return true;
       }
       if (wish == 2) {
@@ -517,7 +836,15 @@ public final class DragonExt implements x5j3 {
          return true;
       }
       if (wish == 5) {
-         selfExpX3Until = System.currentTimeMillis() + 60L * 60000L;
+         ensureLoaded(p);
+         long now = System.currentTimeMillis();
+         long base = (selfExpX3Until > now) ? selfExpX3Until : now;
+         selfExpX3Until = base + 60L * 60000L;
+         selfExpItemId = 925;
+         hadAnyBuff = true;
+         saveState(p);
+         syncIcons(p);
+         x6gh.x3u4_V(p, true);
          xab6.x3u4_V("Nhận x3 TNSM bản thân trong 60 phút!");
          return true;
       }
@@ -531,39 +858,77 @@ public final class DragonExt implements x5j3 {
             xab6.x3u4_V("Ngươi đâu có đệ tử?");
             return false;
          }
-         int[] punch = {0, 14, 28};
-         p.xt2k_aI[0] = punch[RNG.nextInt(punch.length)];
-         p.x38g_aI[0] = 1;
+         if (p.xt2k_aI == null || p.x38g_aI == null || p.xt2k_aI.length < 3 || p.x38g_aI.length < 3
+               || p.xt2k_aI[1] < 0) {
+            xab6.x3u4_V("Ít nhất đệ tử ngươi phải có chiêu 2 chứ!");
+            return false;
+         }
+         if (p.xt2k_aI[0] >= 0) {
+            int[] punch = {0, 14, 28};
+            p.xt2k_aI[0] = punch[RNG.nextInt(punch.length)];
+            p.x38g_aI[0] = 1;
+         }
          p.xt2k_aI[1] = xg8h.xyhq_I(1);
          p.x38g_aI[1] = 1;
-         p.xt2k_aI[2] = xg8h.xyhq_I(2);
-         p.x38g_aI[2] = 1;
+         boolean hasSkill3 = (p.xt2k_aI[2] >= 0);
+         if (hasSkill3) {
+            p.xt2k_aI[2] = xg8h.xyhq_I(2);
+            p.x38g_aI[2] = 1;
+         }
          xg8h.xvkd_V(p, xyhq.xyhq_xyhq());
-         xab6.x3u4_V("Đã đổi cả 3 kỹ năng đầu của đệ tử!");
+         xab6.x3u4_V(hasSkill3
+               ? "Đã đổi cả 3 kỹ năng đầu của đệ tử!"
+               : "Đã đổi 2 kỹ năng đầu của đệ tử!");
          return true;
       }
+      if (wish >= 2 && wish <= 6) {
+         ensureLoaded(p);
+         blackBaseItemId = (pendingStartId > 0) ? pendingStartId : 702;
+         hadAnyBuff = true;
+      }
       if (wish == 2) {
-         petExpX3Until = now + 30L * 60000L;
+         long base = (petExpX3Until > now) ? petExpX3Until : now;
+         petExpX3Until = base + 30L * 60000L;
+         saveState(p);
+         syncIcons(p);
+         x6gh.x3u4_V(p, true);
          xab6.x3u4_V("Đệ tử nhận x3 TNSM trong 30 phút!");
          return true;
       }
       if (wish == 3) {
-         porataHpUntil = now + 30L * 60000L;
+         long base = (porataHpUntil > now) ? porataHpUntil : now;
+         porataHpUntil = base + 30L * 60000L;
+         saveState(p);
+         syncIcons(p);
+         x6gh.x3u4_V(p, true);
          xab6.x3u4_V("Tăng +15% HP khi hợp thể Porata trong 30 phút!");
          return true;
       }
       if (wish == 4) {
-         porataKiUntil = now + 30L * 60000L;
+         long base = (porataKiUntil > now) ? porataKiUntil : now;
+         porataKiUntil = base + 30L * 60000L;
+         saveState(p);
+         syncIcons(p);
+         x6gh.x3u4_V(p, true);
          xab6.x3u4_V("Tăng +15% KI khi hợp thể Porata trong 30 phút!");
          return true;
       }
       if (wish == 5) {
-         porataSdUntil = now + 30L * 60000L;
+         long base = (porataSdUntil > now) ? porataSdUntil : now;
+         porataSdUntil = base + 30L * 60000L;
+         saveState(p);
+         syncIcons(p);
+         x6gh.x3u4_V(p, true);
          xab6.x3u4_V("Tăng +15% Sức đánh khi hợp thể Porata trong 30 phút!");
          return true;
       }
       if (wish == 6) {
-         selfExpX3Until = now + 30L * 60000L;
+         long base = (selfExpX3Until > now) ? selfExpX3Until : now;
+         selfExpX3Until = base + 30L * 60000L;
+         selfExpItemId = blackBaseItemId;
+         saveState(p);
+         syncIcons(p);
+         x6gh.x3u4_V(p, true);
          xab6.x3u4_V("Nhận x3 TNSM bản thân trong 30 phút!");
          return true;
       }

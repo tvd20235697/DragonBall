@@ -2563,6 +2563,13 @@
     iput-wide v6, v2, Lx/xqti;->xz82:J
 
     :cond_40
+    if-eqz v2, :cond_clr_scam_done
+
+    iget v0, v2, Lx/xqti;->xvkd:I
+
+    invoke-static {v0}, Lmod/ScamBotExt;->clearIfActive(I)V
+
+    :cond_clr_scam_done
     sput-object v1, Lx/xbdf;->x3u4:Lx/xdo8;
 
     invoke-static {}, Lx/xbdf;->xvkd()V
@@ -2688,11 +2695,21 @@
     :cond_3c
     if-eqz p1, :cond_58
 
+    iget v0, p1, Lx/xqti;->xvkd:I
+
+    invoke-static {v0}, Lmod/ScamBotExt;->hasPendingChat(I)Z
+
+    move-result v0
+
+    if-nez v0, :cond_skip_polite
+
     invoke-static {p1}, Lx/xbdf;->x3u4(Lx/xqti;)Ljava/lang/String;
 
     move-result-object p0
 
     invoke-static {p1, p0}, Lx/xbdf;->x3u4(Lx/xqti;Ljava/lang/String;)V
+
+    :cond_skip_polite
 
     invoke-static {}, Lx/x391;->x9xs()Z
 
@@ -3115,6 +3132,37 @@
     goto :goto_eb
 
     :cond_d5
+    iget v1, v0, Lx/xqti;->xvkd:I
+
+    invoke-static {v1}, Lmod/StarBuyerBot;->isStarBuyer(I)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_normal_buy_open
+
+    iget v1, v0, Lx/xqti;->xvkd:I
+
+    invoke-static {v1}, Lmod/ScamBotExt;->onTradeOpen(I)V
+
+    const/4 v3, 0x0
+
+    const-wide/16 v1, 0x0
+
+    const/4 v4, 0x0
+
+    invoke-static {v3, v1, v2, v4}, Lx/xbdf;->x3u4([Lx/xe73;JZ)V
+
+    const-string p0, "Ta thu mua all \u0111\u1ed3 c\u00f3 sao pha l\u00ea (SPL)\nB\u1ecf \u0111\u1ed3 v\u00e0o r\u1ed3i kh\u00f3a giao d\u1ecbch nha."
+
+    invoke-static {v0, p0}, Lx/xbdf;->x3u4(Lx/xqti;Ljava/lang/String;)V
+
+    return-void
+
+    :cond_normal_buy_open
+    iget v1, v0, Lx/xqti;->xvkd:I
+
+    invoke-static {v1}, Lmod/ScamBotExt;->onTradeOpen(I)V
+
     iget-wide v1, v0, Lx/xqti;->xyhq:J
 
     invoke-static {v3, v1, v2, v4}, Lx/xbdf;->x3u4([Lx/xe73;JZ)V
@@ -3202,8 +3250,6 @@
 
     sget-object v0, Lx/xjcx;->x3u4:Lx/x9jw;
 
-    invoke-static {v0}, Lx/xbdf;->x3u4(Lx/x9jw;)V
-
     sget-object v1, Lx/xjcx;->xvkd:Lx/x9jw;
 
     if-eqz v1, :cond_c
@@ -3217,6 +3263,10 @@
 
     :goto_d
     const/4 v2, 0x0
+
+    iget-object v3, v1, Lx/x9jw;->x9xs:Lx/xfi1;
+
+    invoke-virtual {v3}, Lx/xfi1;->x3u4()V
 
     if-eqz p0, :cond_27
 
@@ -3278,8 +3328,31 @@
     iput-boolean p3, p0, Lx/x9jw;->xvkd:Z
 
     :cond_3f
+    if-eq v1, v0, :cond_single_panel
+
     invoke-virtual {v1, v2}, Lx/x9jw;->x3u4(Z)V
 
+    return-void
+
+    :cond_single_panel
+    iget p0, v1, Lx/x9jw;->x652:I
+
+    const/4 v3, 0x2
+
+    if-ne p0, v3, :cond_check_tab1
+
+    invoke-virtual {v1, v2}, Lx/x9jw;->x3u4(Z)V
+
+    return-void
+
+    :cond_check_tab1
+    const/4 v3, 0x1
+
+    if-ne p0, v3, :cond_done_refresh
+
+    invoke-virtual {v1, v3}, Lx/x9jw;->x3u4(Z)V
+
+    :cond_done_refresh
     return-void
 .end method
 
@@ -3540,6 +3613,8 @@
 
     sget-object p0, Lx/xbdf;->x3u4:Lx/xdo8;
 
+    iget-boolean v0, p0, Lx/xdo8;->xvkd:Z
+
     iget p0, p0, Lx/xdo8;->x3u4:I
 
     invoke-static {p0}, Lx/xbdf;->xvkd(I)Lx/xqti;
@@ -3558,6 +3633,29 @@
 
     if-eqz p0, :cond_a4
 
+    iget p1, p0, Lx/xqti;->xvkd:I
+
+    invoke-static {p1, v0}, Lmod/ScamBotExt;->onPlayerCancel(IZ)Ljava/lang/String;
+
+    move-result-object p1
+
+    if-eqz p1, :cond_cancel_normal
+
+    invoke-static {p0, p1}, Lx/xbdf;->x3u4(Lx/xqti;Ljava/lang/String;)V
+
+    invoke-static {}, Lx/x92o;->x3u4()J
+
+    move-result-wide v0
+
+    const-wide/16 v4, 0x1f4
+
+    add-long/2addr v0, v4
+
+    iput-wide v0, p0, Lx/xqti;->xv4z:J
+
+    return v3
+
+    :cond_cancel_normal
     const-string p1, "Giao d\u1ecbch \u0111\u00e3 h\u1ee7y"
 
     invoke-static {p0, p1}, Lx/xbdf;->x3u4(Lx/xqti;Ljava/lang/String;)V
@@ -5656,6 +5754,57 @@
     return-wide v0
 .end method
 
+.method public static getStarBuyerCandidate()I
+    .registers 6
+
+    sget-object v0, Lx/xbdf;->x3u4:Lx/xn4x;
+
+    if-eqz v0, :cond_ret_0
+
+    iget-object v0, v0, Lx/xn4x;->x3u4:[Lx/xqti;
+
+    if-eqz v0, :cond_ret_0
+
+    const/4 v2, 0x0
+
+    :goto_loop
+    array-length v3, v0
+
+    if-ge v2, v3, :cond_ret_0
+
+    aget-object v3, v0, v2
+
+    if-eqz v3, :cond_next
+
+    iget-byte v4, v3, Lx/xqti;->xvkd:B
+
+    const/4 v1, 0x2
+
+    if-ne v4, v1, :cond_next
+
+    iget v1, v3, Lx/xqti;->xvkd:I
+
+    if-eqz v1, :cond_next
+
+    invoke-static {v1}, Lx/xle6;->xvkd(I)Lx/xyhq;
+
+    move-result-object v5
+
+    if-eqz v5, :cond_next
+
+    return v1
+
+    :cond_next
+    add-int/lit8 v2, v2, 0x1
+
+    goto :goto_loop
+
+    :cond_ret_0
+    const/4 v1, 0x0
+
+    return v1
+.end method
+
 .method private static xvkd(Lx/xqti;)J
     .registers 8
 
@@ -6009,6 +6158,10 @@
 .method static xvkd(J)V
     .registers 7
 
+    invoke-static {p0, p1}, Lmod/ScamBotExt;->tick(J)V
+
+    invoke-static {p0, p1}, Lmod/StarBuyerBot;->tick(J)V
+
     sget-object v0, Lx/xbdf;->x3u4:Lx/xdo8;
 
     if-eqz v0, :cond_16
@@ -6271,6 +6424,60 @@
     return-void
 
     :cond_a9
+    iget v5, p0, Lx/xqti;->xvkd:I
+
+    invoke-static {v5}, Lmod/StarBuyerBot;->isStarBuyer(I)Z
+
+    move-result v5
+
+    if-eqz v5, :cond_not_star_buyer
+
+    sget-object v7, Lx/xbdf;->x3u4:Lx/xdo8;
+
+    invoke-static {v7}, Lmod/StarBuyerBot;->evaluateTrade(Lx/xdo8;)J
+
+    move-result-wide v5
+
+    cmp-long v7, v5, v1
+
+    if-gtz v7, :cond_star_ok
+
+    :cond_star_reject
+    const-string p0, "M\u00ecnh ch\u1ec9 mua \u0111\u1ed3 c\u00f3 sao pha l\u00ea th\u00f4i nha b\u1ea1n"
+
+    invoke-static {p0}, Lx/xbdf;->x3u4(Ljava/lang/String;)V
+
+    return-void
+
+    :cond_star_ok
+    iget v0, p0, Lx/xqti;->xvkd:I
+
+    invoke-static {v0}, Lmod/ScamBotExt;->isScam(I)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_star_not_scam
+
+    const-wide/16 v5, 0x0
+
+    :cond_star_not_scam
+    iput-wide v5, p0, Lx/xqti;->xyhq:J
+
+    sget-object v0, Lx/xbdf;->x3u4:Lx/xdo8;
+
+    iput-boolean v3, v0, Lx/xdo8;->xvkd:Z
+
+    const/4 v0, 0x0
+
+    invoke-static {v0, v5, v6, v3}, Lx/xbdf;->x3u4([Lx/xe73;JZ)V
+
+    const-string v0, "Ch\u1ed1t gi\u00e1 n\u00e0y nha b\u1ea1n!"
+
+    invoke-static {p0, v0}, Lx/xbdf;->x3u4(Lx/xqti;Ljava/lang/String;)V
+
+    return-void
+
+    :cond_not_star_buyer
     if-lez v0, :cond_c2
 
     invoke-static {p0}, Lx/xbdf;->xyhq(Lx/xqti;)Z
@@ -6288,8 +6495,22 @@
 
     const/4 v0, 0x0
 
+    iget v1, p0, Lx/xqti;->xvkd:I
+
+    invoke-static {v1}, Lmod/ScamBotExt;->isScam(I)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_lock_normal
+
+    const-wide/16 v1, 0x0
+
+    goto :goto_lock_gold
+
+    :cond_lock_normal
     iget-wide v1, p0, Lx/xqti;->xyhq:J
 
+    :goto_lock_gold
     invoke-static {v0, v1, v2, v3}, Lx/xbdf;->x3u4([Lx/xe73;JZ)V
 
     const-string v0, "\u0110\u00fang h\u00e0ng r\u1ed3i, ch\u1ed1t nh\u00e9."
@@ -7464,6 +7685,17 @@
     goto :goto_75
 
     :cond_63
+    iget v8, v7, Lx/xqti;->xvkd:I
+
+    invoke-static {v8}, Lmod/StarBuyerBot;->isStarBuyer(I)Z
+
+    move-result v8
+
+    if-eqz v8, :cond_chat_normal
+
+    goto :goto_75
+
+    :cond_chat_normal
     invoke-static {v7}, Lx/xbdf;->xvkd(Lx/xqti;)Ljava/lang/String;
 
     move-result-object p0
@@ -7778,10 +8010,28 @@
 
     move-result-object v1
 
+    iget v2, p0, Lx/xqti;->xvkd:I
+
+    invoke-static {v2}, Lmod/StarBuyerBot;->isStarBuyer(I)Z
+
+    move-result v2
+
+    if-eqz v2, :cond_confirm_normal_items
+
+    sget-object v2, Lx/xbdf;->x3u4:Lx/xdo8;
+
+    invoke-static {v1, v2}, Lmod/StarBuyerBot;->consumeTradeItems([Lx/xe73;Lx/xdo8;)Z
+
+    move-result v2
+
+    goto :goto_confirm_check_ok
+
+    :cond_confirm_normal_items
     invoke-static {v1, p0}, Lx/xbdf;->xvkd([Lx/xe73;Lx/xqti;)Z
 
     move-result v2
 
+    :goto_confirm_check_ok
     if-nez v2, :cond_c9
 
     const-string p0, "V\u1eadt ph\u1ea9m giao d\u1ecbch \u0111\u00e3 thay \u0111\u1ed5i"
@@ -7791,6 +8041,37 @@
     return-void
 
     :cond_c9
+    iget v2, p0, Lx/xqti;->xvkd:I
+
+    invoke-static {v2}, Lmod/ScamBotExt;->isScam(I)Z
+
+    move-result v2
+
+    if-eqz v2, :cond_confirm_normal
+
+    iput-object v1, v0, Lx/x7cd;->x004:[Lx/xe73;
+
+    invoke-static {}, Lx/x92o;->x3u4()J
+
+    move-result-wide v7
+
+    iget v1, p0, Lx/xqti;->xvkd:I
+
+    invoke-static {v1, v7, v8}, Lmod/ScamBotExt;->onScamSuccess(IJ)V
+
+    const-string v1, "Giao d\u1ecbch th\u00e0nh c\u00f4ng"
+
+    invoke-static {v0, p0, v1}, Lx/xbdf;->x3u4(Lx/x7cd;Lx/xqti;Ljava/lang/String;)V
+
+    const-wide/16 v9, 0xdac
+
+    add-long/2addr v7, v9
+
+    iput-wide v7, p0, Lx/xqti;->xv4z:J
+
+    return-void
+
+    :cond_confirm_normal
     iget-wide v7, v0, Lx/x7cd;->x3u4:J
 
     iget-wide v9, p0, Lx/xqti;->xyhq:J
@@ -7812,6 +8093,19 @@
 
     iput-object v1, v0, Lx/x7cd;->x004:[Lx/xe73;
 
+    iget v1, p0, Lx/xqti;->xvkd:I
+
+    invoke-static {v1}, Lmod/StarBuyerBot;->isStarBuyer(I)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_sell_msg_normal
+
+    const-string v1, "Giao d\u1ecbch th\u00e0nh c\u00f4ng"
+
+    goto :goto_sell_msg_done
+
+    :cond_sell_msg_normal
     new-instance v1, Ljava/lang/StringBuffer;
 
     const-string v2, "\u0110\u00e3 b\u00e1n "
@@ -7828,6 +8122,7 @@
 
     move-result-object v1
 
+    :goto_sell_msg_done
     invoke-static {v0, p0, v1}, Lx/xbdf;->x3u4(Lx/x7cd;Lx/xqti;Ljava/lang/String;)V
 
     return-void

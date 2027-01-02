@@ -32,6 +32,7 @@ public final class CollectionChest {
    private static int slotsUnlocked = 20;
    private static final Vector entries = new Vector();
    private static boolean active;
+   private static int openMapId = -1;
 
    // ---------------------------------------------------------------- dữ liệu & lưu trữ
 
@@ -153,7 +154,18 @@ public final class CollectionChest {
    // ---------------------------------------------------------------- API công khai
 
    public static void deactivate() {
+      if (!active) {
+         return;
+      }
       active = false;
+      openMapId = -1;
+      try {
+         x7cd p = AdminBuff.now();
+         if (p != null) {
+            xe91.xvkd_V(p);
+            xkj0.xvkd_V(p);
+         }
+      } catch (Throwable ignored) {}
    }
 
    public static int getUnlockedSlots() {
@@ -259,6 +271,7 @@ public final class CollectionChest {
          return;
       }
       active = true;
+      openMapId = x2qg.xz82_I;
       xlit.x3u4_V();
       xe91.xvkd_V(p);
       syncNativeBox(p);
@@ -270,6 +283,10 @@ public final class CollectionChest {
 
    public static boolean tryHandleMove(x7cd p, int action, int slotIdx) {
       if (!active || p == null || xjcx.x3u4_x9jw == null || xjcx.x3u4_x9jw.xv4z_I != 2) {
+         return false;
+      }
+      if (openMapId >= 0 && x2qg.xz82_I != openMapId) {
+         deactivate();
          return false;
       }
       if (action != 0 && action != 1 && action != 3) {

@@ -1676,7 +1676,7 @@
 
     aput-object v1, v0, v2
 
-    const-string v7, "2561"
+    const-string v7, "2599"
 
     const-string v8, "15288"
 
@@ -1684,9 +1684,9 @@
 
     const-string v4, "R\u01b0\u01a1ng S\u01b0u T\u1ea7m"
 
-    const-string v5, "2559"
+    const-string v5, "2597"
 
-    const-string v6, "2560"
+    const-string v6, "2598"
 
     filled-new-array/range {v3 .. v8}, [Ljava/lang/String;
 

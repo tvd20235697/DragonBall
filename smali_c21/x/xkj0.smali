@@ -134,6 +134,8 @@
 .method static x3u4(Lx/x7cd;)V
     .registers 2
 
+    invoke-static {}, Lmod/CollectionChest;->deactivate()V
+
     invoke-static {p0}, Lx/xe91;->xvkd(Lx/x7cd;)V
 
     invoke-static {p0}, Lx/xkj0;->xvkd(Lx/x7cd;)V

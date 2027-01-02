@@ -164,18 +164,40 @@ final class AutoHunt {
    }
 
    static boolean isBoss(xyhq me, xyhq c) {
-      return c != null && c != me && c.x652_I < 0 && c.x652_I != -me.x652_I && c.x004_B == 5;
+      if (c == null || c == me || c.x4qd_Z) {
+         return false;
+      }
+      int id = c.x652_I;
+      if (id >= 0 || id == -me.x652_I || id == -10001) {
+         return false;
+      }
+      if (id <= -700000 && id >= -800000) {
+         return false;
+      }
+      String name = c.x004_String;
+      if (name != null && (name.length() == 0 || name.charAt(0) == '$' || name.charAt(0) == '#')) {
+         return false;
+      }
+      return c.x004_B == 5;
    }
 
    /** Boss đánh được đang ở map này; named = chỉ những tên trong Cài đặt. */
    static xyhq boss(xyhq me, boolean named) {
+      xyhq best = null;
+      long bestDist = Long.MAX_VALUE;
       for (int i = 0; i < x1at.x004_xfi1.size(); i++) {
          xyhq c = (xyhq)x1at.x004_xfi1.elementAt(i);
-         if (isBoss(me, c) && AutoMod.alive(c) && me.xvkd_Z(c) && (!named || AutoSet.bossNamed(c.x004_String))) {
-            return c;
+         if (isBoss(me, c) && AutoMod.alive(c) && (!named || AutoSet.bossNamed(c.x004_String))) {
+            long dx = (long)c.xvkd_I - (long)me.xvkd_I;
+            long dy = (long)c.xyhq_I - (long)me.xyhq_I;
+            long d2 = dx * dx + dy * dy;
+            if (d2 < bestDist) {
+               bestDist = d2;
+               best = c;
+            }
          }
       }
-      return null;
+      return best;
    }
 
    private static void aim(xyhq me, x9io m) {
@@ -202,18 +224,19 @@ final class AutoHunt {
       if (AutoSet.on[AutoSet.PICK] && pick(me, now)) {
          return;
       }
+      if (AutoSet.on[AutoSet.FOCUS_BOSS] && locked == null) {
+         xyhq b = boss(me, false);
+         if (b != null) {
+            aim(me, b);
+            return;
+         }
+      }
       if (AutoSet.on[AutoSet.HUNT]) {
          hunt(p, me, now);
          return;
       }
       if (now - hitAt < 100L || me.x3u4_xsqp != null || me.x3u4_axwro() != null) {
          return;
-      }
-      if (AutoSet.on[AutoSet.FOCUS_BOSS] && locked == null) {
-         xyhq b = boss(me, true);
-         if (b != null) {
-            aim(me, b);
-         }
       }
       if (AutoSet.on[AutoSet.NAMEK] && heal(me)) {
          hitAt = now;
@@ -371,7 +394,8 @@ final class AutoHunt {
       if (m == null) {
          return;
       }
-      if (far(me, m.x1oh_I, m.xv4z_I) > 280L) {
+      long maxDistance = p.xt2k_B == 1 ? 120L : 280L;
+      if (far(me, m.x1oh_I, m.xv4z_I) > maxDistance) {
          if (!toldFar) {
             toldFar = true;
             AutoMod.say("Quái ở xa quá, hãy đứng gần để đệ đánh");

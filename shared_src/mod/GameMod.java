@@ -99,6 +99,8 @@ public final class GameMod {
             BuffScr.popup();
             AdminTool.tick(p);
             AutoMod.tick(p);
+            IpanaExt.tick(p, System.currentTimeMillis());
+            DragonExt.tick(p, System.currentTimeMillis());
          }
       } catch (Exception e) {
          e.printStackTrace();

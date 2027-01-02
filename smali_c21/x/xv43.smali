@@ -143,7 +143,7 @@
 
 # virtual methods
 .method public final x3u4()V
-    .registers 12
+    .registers 14
 
     new-instance v0, Lx/x004;
 
@@ -434,7 +434,7 @@
 
     iget-byte v10, v10, Lx/x5x9;->x3u4:B
 
-    if-ne v10, v9, :cond_10b
+    if-gt v10, v9, :cond_10b
 
     const-string v9, "1"
 

@@ -8652,6 +8652,17 @@
     goto/16 :goto_1ca
 
     :cond_not_beggar_ctrl
+    iget v5, v1, Lx/xyhq;->x652:I
+
+    invoke-static {v5}, Lmod/ClanTroi;->isHolding(I)Z
+
+    move-result v5
+
+    if-eqz v5, :cond_not_troi_ctrl
+
+    goto/16 :goto_1ca
+
+    :cond_not_troi_ctrl
     iget-boolean v5, v1, Lx/xyhq;->xrin:Z
 
     if-nez v5, :cond_1ca

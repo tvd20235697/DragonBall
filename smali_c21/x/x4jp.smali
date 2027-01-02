@@ -3783,6 +3783,8 @@
     :goto_66
     if-lt v1, p1, :cond_69
 
+    invoke-static {v2}, Lx/x6gh;->x3u4(Lx/xe73;)Z
+
     return-object v2
 
     :cond_69

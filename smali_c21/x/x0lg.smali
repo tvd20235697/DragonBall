@@ -139,6 +139,30 @@
 
     if-ne v1, v3, :cond_myuu_179
 
+    if-eqz v2, :cond_myuu_need_fide
+
+    iget v3, v2, Lx/x7cd;->xi3g:I
+
+    const/16 v4, 0x18
+
+    if-ge v3, v4, :cond_myuu_fide_ok
+
+    :cond_myuu_need_fide
+    const-string v3, "\u0110\u00f3ng"
+
+    invoke-static {v3}, Lx/x0lg;->xvkd(Ljava/lang/String;)Lx/x8vb;
+
+    move-result-object v3
+
+    const-string v4, "Ng\u01b0\u01a1i c\u1ea7n ho\u00e0n th\u00e0nh nhi\u1ec7m v\u1ee5 Fide m\u1edbi c\u00f3 th\u1ec3 v\u00e0o \u0111\u00e2y."
+
+    invoke-static {v4, v3}, Lx/x0lg;->x3u4(Ljava/lang/String;Lx/x8vb;)Lx/x4kj;
+
+    move-result-object v3
+
+    return-object v3
+
+    :cond_myuu_fide_ok
     const-string v3, "\u0110\u1ed3ng \u00fd"
 
     const/16 v4, 0xb3

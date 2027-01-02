@@ -467,6 +467,8 @@
 
     move-result-object p0
 
+    invoke-static {p0}, Lx/x6gh;->x3u4(Lx/xe73;)Z
+
     return-object p0
 
     :pswitch_25
@@ -541,6 +543,8 @@
 
     move-result-object p0
 
+    invoke-static {p0}, Lx/x6gh;->x3u4(Lx/xe73;)Z
+
     return-object p0
 
     :pswitch_5e
@@ -557,6 +561,8 @@
     invoke-static {p0, p1, v5, v4}, Lx/xe73;->x3u4(IIII)Lx/xe73;
 
     move-result-object p0
+
+    invoke-static {p0}, Lx/x6gh;->x3u4(Lx/xe73;)Z
 
     return-object p0
 
@@ -594,6 +600,8 @@
     invoke-static {p0, p1, v5, v4}, Lx/xe73;->x3u4(IIII)Lx/xe73;
 
     move-result-object p0
+
+    invoke-static {p0}, Lx/x6gh;->x3u4(Lx/xe73;)Z
 
     return-object p0
 

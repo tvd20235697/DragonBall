@@ -99,11 +99,13 @@ final class Quest {
 
    static void skip() {
       x7cd p = AdminBuff.now();
-      if (p.xi3g_I > LAST) {
-         BuffScr.note(brief(p));
-      } else {
-         xeor.xvkd_Z(p.xi3g_I + 1);
-      }
+      if (p == null || p.xi3g_I > LAST) return;
+      // The native chooser also rebuilds boss/map state while the cheat menu is open.
+      // A skip only needs to advance the saved quest cursor, without quest rewards.
+      p.xi3g_I++;
+      p.x3u4_S = 0;
+      p.xvkd_S = 0;
+      AdminBuff.save();
    }
 
    static boolean hasDaily(x7cd p) {

@@ -29,6 +29,7 @@ public final class BotBeggar {
    private static final long CANCEL_RETRY_MIN_MS = 12000L;
    private static final long CANCEL_RETRY_SPAN_MS = 6000L;
    private static final long INVITE_TIMEOUT_MS = 18000L;
+   private static final long BEG_IDLE_TIMEOUT_MS = 15000L;
    private static final long THANK_LEAVE_MS = 3500L;
    private static final int MAX_CANCELS = 3;
    private static final int MAX_OFFER_SLOTS = 20;
@@ -531,6 +532,7 @@ public final class BotBeggar {
                   typeAInvite = false;
                   cancelCount = 1;
                   state = ST_CANCEL_WAIT;
+                  stateUntil = now + BEG_IDLE_TIMEOUT_MS;
                   nextChatAt = now + BEG_CHAT_MIN_MS + rng.nextInt((int) BEG_CHAT_SPAN_MS);
                } else {
                   if (bot != null) {
@@ -684,6 +686,7 @@ public final class BotBeggar {
          bot.x1oh_I = 1;
          bot.x3u4_V(pick(BEG_CHATS));
          state = ST_BEG;
+         stateUntil = now + BEG_IDLE_TIMEOUT_MS;
          nextChatAt = now + BEG_CHAT_MIN_MS + rng.nextInt((int) BEG_CHAT_SPAN_MS);
          if (typeAInvite) {
             pendingFirstInviteAt = now + 3000L;
@@ -715,11 +718,17 @@ public final class BotBeggar {
          if (typeAInvite && inviteExpiresAt > 0L && now >= inviteExpiresAt) {
             inviteExpiresAt = 0L;
             onCancelled(beggarId, now);
+         } else if (!typeAInvite && stateUntil > 0L && now >= stateUntil) {
+            reset(now, true);
          }
          return;
       }
 
       if (state == ST_CANCEL_WAIT) {
+         if (!typeAInvite && stateUntil > 0L && now >= stateUntil) {
+            reset(now, true);
+            return;
+         }
          int dx = me.xvkd_I - bot.xvkd_I;
          int dy = me.xyhq_I - bot.xyhq_I;
          int absDx = dx < 0 ? -dx : dx;

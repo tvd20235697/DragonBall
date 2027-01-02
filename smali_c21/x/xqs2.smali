@@ -129,6 +129,8 @@
 
     move-result-wide v5
 
+    const-wide/16 v5, 0x0
+
     aput-wide v5, v4, v3
 
     add-int/lit8 v2, v2, 0x1
@@ -5540,29 +5542,11 @@
     goto :goto_53
 
     :cond_3a
-    new-instance p0, Ljava/lang/Exception;
+    const/4 v1, 0x0
 
-    new-instance p1, Ljava/lang/StringBuffer;
+    aput-object v1, p0, v0
 
-    invoke-static {p3}, Ljava/lang/String;->valueOf(Ljava/lang/Object;)Ljava/lang/String;
-
-    move-result-object p2
-
-    invoke-direct {p1, p2}, Ljava/lang/StringBuffer;-><init>(Ljava/lang/String;)V
-
-    const-string p2, " ch\u1ee9a v\u1eadt ph\u1ea9m sai v\u1ecb tr\u00ed"
-
-    invoke-virtual {p1, p2}, Ljava/lang/StringBuffer;->append(Ljava/lang/String;)Ljava/lang/StringBuffer;
-
-    move-result-object p1
-
-    invoke-virtual {p1}, Ljava/lang/StringBuffer;->toString()Ljava/lang/String;
-
-    move-result-object p1
-
-    invoke-direct {p0, p1}, Ljava/lang/Exception;-><init>(Ljava/lang/String;)V
-
-    throw p0
+    goto/16 :goto_c6
 
     :cond_53
     :goto_53
@@ -5583,104 +5567,32 @@
     goto :goto_c6
 
     :cond_62
-    new-instance p0, Ljava/lang/Exception;
+    const/4 v1, 0x0
 
-    new-instance p1, Ljava/lang/StringBuffer;
+    aput-object v1, p0, v0
 
-    invoke-static {p3}, Ljava/lang/String;->valueOf(Ljava/lang/Object;)Ljava/lang/String;
-
-    move-result-object p2
-
-    invoke-direct {p1, p2}, Ljava/lang/StringBuffer;-><init>(Ljava/lang/String;)V
-
-    const-string p2, " ch\u1ee9a trang b\u1ecb sai \u00f4"
-
-    invoke-virtual {p1, p2}, Ljava/lang/StringBuffer;->append(Ljava/lang/String;)Ljava/lang/StringBuffer;
-
-    move-result-object p1
-
-    invoke-virtual {p1}, Ljava/lang/StringBuffer;->toString()Ljava/lang/String;
-
-    move-result-object p1
-
-    invoke-direct {p0, p1}, Ljava/lang/Exception;-><init>(Ljava/lang/String;)V
-
-    throw p0
+    goto/16 :goto_c6
 
     :cond_7b
-    new-instance p0, Ljava/lang/Exception;
+    const/4 v1, 0x0
 
-    new-instance p1, Ljava/lang/StringBuffer;
+    aput-object v1, p0, v0
 
-    invoke-static {p3}, Ljava/lang/String;->valueOf(Ljava/lang/Object;)Ljava/lang/String;
-
-    move-result-object p2
-
-    invoke-direct {p1, p2}, Ljava/lang/StringBuffer;-><init>(Ljava/lang/String;)V
-
-    const-string p2, " ch\u1ee9a v\u1eadt ph\u1ea9m kh\u00f4ng t\u1ed3n t\u1ea1i"
-
-    invoke-virtual {p1, p2}, Ljava/lang/StringBuffer;->append(Ljava/lang/String;)Ljava/lang/StringBuffer;
-
-    move-result-object p1
-
-    invoke-virtual {p1}, Ljava/lang/StringBuffer;->toString()Ljava/lang/String;
-
-    move-result-object p1
-
-    invoke-direct {p0, p1}, Ljava/lang/Exception;-><init>(Ljava/lang/String;)V
-
-    throw p0
+    goto/16 :goto_c6
 
     :cond_94
-    new-instance p0, Ljava/lang/Exception;
+    const/4 v1, 0x0
 
-    new-instance p1, Ljava/lang/StringBuffer;
+    aput-object v1, p0, v0
 
-    invoke-static {p3}, Ljava/lang/String;->valueOf(Ljava/lang/Object;)Ljava/lang/String;
-
-    move-result-object p2
-
-    invoke-direct {p1, p2}, Ljava/lang/StringBuffer;-><init>(Ljava/lang/String;)V
-
-    const-string p2, " ch\u1ee9a v\u1eadt ph\u1ea9m kh\u00f4ng h\u1ee3p l\u1ec7"
-
-    invoke-virtual {p1, p2}, Ljava/lang/StringBuffer;->append(Ljava/lang/String;)Ljava/lang/StringBuffer;
-
-    move-result-object p1
-
-    invoke-virtual {p1}, Ljava/lang/StringBuffer;->toString()Ljava/lang/String;
-
-    move-result-object p1
-
-    invoke-direct {p0, p1}, Ljava/lang/Exception;-><init>(Ljava/lang/String;)V
-
-    throw p0
+    goto/16 :goto_c6
 
     :cond_ad
-    new-instance p0, Ljava/lang/Exception;
+    const/4 v1, 0x0
 
-    new-instance p1, Ljava/lang/StringBuffer;
+    aput-object v1, p0, v0
 
-    invoke-static {p3}, Ljava/lang/String;->valueOf(Ljava/lang/Object;)Ljava/lang/String;
-
-    move-result-object p2
-
-    invoke-direct {p1, p2}, Ljava/lang/StringBuffer;-><init>(Ljava/lang/String;)V
-
-    const-string p2, " c\u00f3 s\u1ed1 l\u01b0\u1ee3ng kh\u00f4ng h\u1ee3p l\u1ec7"
-
-    invoke-virtual {p1, p2}, Ljava/lang/StringBuffer;->append(Ljava/lang/String;)Ljava/lang/StringBuffer;
-
-    move-result-object p1
-
-    invoke-virtual {p1}, Ljava/lang/StringBuffer;->toString()Ljava/lang/String;
-
-    move-result-object p1
-
-    invoke-direct {p0, p1}, Ljava/lang/Exception;-><init>(Ljava/lang/String;)V
-
-    throw p0
+    goto/16 :goto_c6
 
     :cond_c6
     :goto_c6
@@ -10487,13 +10399,13 @@
     goto :goto_143
 
     :cond_13b
-    new-instance p0, Ljava/lang/Exception;
+    iget-object v4, p0, Lx/x7cd;->x3u4:[Lx/xe73;
 
-    const-string v0, "\u00d4 S\u00e1ch tuy\u1ec7t k\u1ef9 \u0111\u1ec7 t\u1eed ch\u1ee9a v\u1eadt ph\u1ea9m kh\u00f4ng h\u1ee3p l\u1ec7"
+    const/4 v6, 0x0
 
-    invoke-direct {p0, v0}, Ljava/lang/Exception;-><init>(Ljava/lang/String;)V
+    aput-object v6, v4, v0
 
-    throw p0
+    goto/16 :goto_18c
 
     :cond_143
     :goto_143
@@ -10526,58 +10438,58 @@
     goto :goto_18c
 
     :cond_15c
-    new-instance p0, Ljava/lang/Exception;
+    iget-object v4, p0, Lx/x7cd;->x3u4:[Lx/xe73;
 
-    const-string v0, "S\u00e1ch tuy\u1ec7t k\u1ef9 \u0111\u1ec7 t\u1eed sai h\u00e0nh tinh"
+    const/4 v6, 0x0
 
-    invoke-direct {p0, v0}, Ljava/lang/Exception;-><init>(Ljava/lang/String;)V
+    aput-object v6, v4, v0
 
-    throw p0
+    goto/16 :goto_18c
 
     :cond_164
-    new-instance p0, Ljava/lang/Exception;
+    iget-object v4, p0, Lx/x7cd;->x3u4:[Lx/xe73;
 
-    const-string v0, "\u0110\u1ec7 t\u1eed th\u01b0\u1eddng kh\u00f4ng th\u1ec3 mang S\u00e1ch tuy\u1ec7t k\u1ef9"
+    const/4 v6, 0x0
 
-    invoke-direct {p0, v0}, Ljava/lang/Exception;-><init>(Ljava/lang/String;)V
+    aput-object v6, v4, v0
 
-    throw p0
+    goto/16 :goto_18c
 
     :cond_16c
-    new-instance p0, Ljava/lang/Exception;
+    iget-object v4, p0, Lx/x7cd;->x3u4:[Lx/xe73;
 
-    const-string v0, "trang b\u1ecb \u0111\u1ec7 t\u1eed ch\u1ee9a trang b\u1ecb sai \u00f4"
+    const/4 v6, 0x0
 
-    invoke-direct {p0, v0}, Ljava/lang/Exception;-><init>(Ljava/lang/String;)V
+    aput-object v6, v4, v0
 
-    throw p0
+    goto/16 :goto_18c
 
     :cond_174
-    new-instance p0, Ljava/lang/Exception;
+    iget-object v4, p0, Lx/x7cd;->x3u4:[Lx/xe73;
 
-    const-string v0, "trang b\u1ecb \u0111\u1ec7 t\u1eed ch\u1ee9a v\u1eadt ph\u1ea9m kh\u00f4ng t\u1ed3n t\u1ea1i"
+    const/4 v6, 0x0
 
-    invoke-direct {p0, v0}, Ljava/lang/Exception;-><init>(Ljava/lang/String;)V
+    aput-object v6, v4, v0
 
-    throw p0
+    goto/16 :goto_18c
 
     :cond_17c
-    new-instance p0, Ljava/lang/Exception;
+    iget-object v4, p0, Lx/x7cd;->x3u4:[Lx/xe73;
 
-    const-string v0, "trang b\u1ecb \u0111\u1ec7 t\u1eed ch\u1ee9a v\u1eadt ph\u1ea9m sai v\u1ecb tr\u00ed"
+    const/4 v6, 0x0
 
-    invoke-direct {p0, v0}, Ljava/lang/Exception;-><init>(Ljava/lang/String;)V
+    aput-object v6, v4, v0
 
-    throw p0
+    goto/16 :goto_18c
 
     :cond_184
-    new-instance p0, Ljava/lang/Exception;
+    iget-object v4, p0, Lx/x7cd;->x3u4:[Lx/xe73;
 
-    const-string v0, "trang b\u1ecb \u0111\u1ec7 t\u1eed c\u00f3 s\u1ed1 l\u01b0\u1ee3ng kh\u00f4ng h\u1ee3p l\u1ec7"
+    const/4 v6, 0x0
 
-    invoke-direct {p0, v0}, Ljava/lang/Exception;-><init>(Ljava/lang/String;)V
+    aput-object v6, v4, v0
 
-    throw p0
+    goto/16 :goto_18c
 
     :cond_18c
     :goto_18c

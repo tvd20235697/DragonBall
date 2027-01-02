@@ -1197,6 +1197,13 @@
 
     move-result v0
 
+    const/16 v2, 0xd2
+
+    if-ne p0, v2, :cond_pet_head_ok
+
+    const/4 v0, 0x0
+
+    :cond_pet_head_ok
     invoke-static {p0}, Lx/xlit;->xvkd(I)S
 
     move-result v1
@@ -1210,6 +1217,12 @@
     if-eq v0, v2, :cond_138
 
     iput v0, p1, Lx/xyhq;->xkmf:I
+
+    invoke-static {v0}, Lx/xqwr;->x3u4(I)I
+
+    move-result v0
+
+    iput v0, p1, Lx/xyhq;->x9oi:I
 
     :cond_138
     if-eq v1, v2, :cond_13c
@@ -4570,6 +4583,20 @@
 
     if-eqz v0, :cond_31
 
+    sget-object v0, Lx/xg8h;->xyhq:Lx/x9io;
+
+    iget v8, v0, Lx/x9io;->x1oh:I
+
+    iget v9, v0, Lx/x9io;->xv4z:I
+
+    const/16 v10, 0x78
+
+    invoke-static {v8, v9, v10}, Lx/xg8h;->x3u4(III)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_31
+
     sget-object p0, Lx/xg8h;->xyhq:Lx/x9io;
 
     return-object p0
@@ -4586,6 +4613,13 @@
 
     const/16 v7, 0x12c
 
+    iget-byte v8, p0, Lx/x7cd;->xt2k:B
+
+    if-ne v8, v3, :cond_protect_radius_ready
+
+    const/16 v7, 0x78
+
+    :cond_protect_radius_ready
     if-eqz v0, :cond_73
 
     iget-wide v8, v0, Lx/x9io;->xvkd:J
@@ -4804,6 +4838,33 @@
     goto :goto_38
 
     :cond_2b
+    invoke-static {}, Lx/x15f;->x3u4()Lx/x15f;
+
+    move-result-object v4
+
+    iget-object v4, v4, Lx/x15f;->x3u4:Lx/x7cd;
+
+    if-eqz v4, :cond_protect_special_target_ready
+
+    iget-byte v4, v4, Lx/x7cd;->xt2k:B
+
+    const/4 v5, 0x1
+
+    if-ne v4, v5, :cond_protect_special_target_ready
+
+    iget v4, v3, Lx/x9io;->x1oh:I
+
+    iget v5, v3, Lx/x9io;->xv4z:I
+
+    const/16 v6, 0x78
+
+    invoke-static {v4, v5, v6}, Lx/xg8h;->x3u4(III)Z
+
+    move-result v4
+
+    if-eqz v4, :cond_38
+
+    :cond_protect_special_target_ready
     iget v4, v3, Lx/x9io;->x1oh:I
 
     iget v5, p0, Lx/xyhq;->xvkd:I
@@ -8840,6 +8901,8 @@
 .method public static x3u4(Lx/x9io;)V
     .registers 9
 
+    invoke-static {}, Lmod/DragonExt;->onMobKill()V
+
     invoke-static {}, Lx/x15f;->x3u4()Lx/x15f;
 
     move-result-object v0
@@ -8899,15 +8962,15 @@
 
     if-lez v7, :cond_38
 
-    const/16 v4, 0xa
+    const/4 v4, 0x5
 
     goto :goto_39
 
     :cond_38
-    const/4 v4, 0x1
+    const/4 v4, 0x2
 
     :goto_39
-    const/16 v5, 0x14d
+    const/16 v5, 0x64
 
     invoke-static {v5}, Lx/xg8h;->x004(I)I
 
@@ -12387,6 +12450,21 @@
 
     if-gt v2, v9, :cond_77
 
+    move-object/from16 v2, p0
+
+    iget-byte v2, v2, Lx/x7cd;->xt2k:B
+
+    if-ne v2, v7, :cond_protect_aoe_near
+
+    const/16 v2, 0x78
+
+    invoke-static {v4, v6, v2}, Lx/xg8h;->x3u4(III)Z
+
+    move-result v2
+
+    if-eqz v2, :cond_77
+
+    :cond_protect_aoe_near
     invoke-static {v0, v10, v1}, Lx/xzdk;->x3u4(Lx/x9io;ILx/xyhq;)V
 
     :cond_77
@@ -21496,6 +21574,11 @@
 
     const/16 v13, 0x1f4
 
+    if-ne v11, v4, :cond_protect_leash_ready
+
+    const/16 v13, 0x96
+
+    :cond_protect_leash_ready
     if-ne v11, v4, :cond_199
 
     if-gt v7, v13, :cond_1a3

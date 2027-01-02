@@ -100,6 +100,7 @@ public final class Spl10Ext implements x5j3 {
          xab6.x3u4_V("Không tìm thấy Hộp ngọc rồng xanh");
          return true;
       }
+      closeBoxPopup();
       if (xjcx.x3u4_x9jw != null && xjcx.x3u4_x9jw.x3u4_Z) {
          xjcx.x3u4_x9jw.x1dy_V();
       }
@@ -117,12 +118,25 @@ public final class Spl10Ext implements x5j3 {
       }
       menu.x3u4_V(new xav5("Từ chối", INSTANCE, CMD_BOX_CLOSE, null));
       xjcx.x3u4_xvdb.x3u4_V(menu);
-      x004.x3u4_x004(title, 100000, xq25.x3u4_xkb0());
+      activeBoxPopup = x004.x3u4_x004(title, 100000, xq25.x3u4_xkb0());
       return true;
    }
 
+   private static x004 activeBoxPopup = null;
+
+   private static void closeBoxPopup() {
+      if (activeBoxPopup != null) {
+         if (xm3y.xvkd_xfi1 != null) xm3y.xvkd_xfi1.x3u4_Z(activeBoxPopup);
+         if (xm3y.x004_xfi1 != null) xm3y.x004_xfi1.x3u4_Z(activeBoxPopup);
+         if (x004.x3u4_x004 == activeBoxPopup) x004.x3u4_x004 = null;
+         if (x004.xvkd_x004 == activeBoxPopup) x004.xvkd_x004 = null;
+         if (xyhq.x3u4_x004 == activeBoxPopup) xyhq.x3u4_x004 = null;
+         activeBoxPopup = null;
+      }
+   }
+
    public void x3u4_V(int cmd, Object arg) {
-      x004.x3u4_x004 = null;
+      closeBoxPopup();
       if (cmd == CMD_BOX_CLOSE) {
          return;
       }

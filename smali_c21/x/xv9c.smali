@@ -6172,6 +6172,8 @@
 
     if-ne p0, v0, :cond_57
 
+    invoke-static {}, Lx/xv9c;->xyhq()V
+
     new-instance p0, Lx/xfi1;
 
     const-string v0, "offline combine mode"
@@ -6240,6 +6242,10 @@
 
     sget-object v0, Lx/xjcx;->x3u4:Lx/xvdb;
 
+    const/4 v2, 0x0
+
+    iput-boolean v2, v0, Lx/xvdb;->x3u4:Z
+
     invoke-virtual {v0, p0}, Lx/xvdb;->x3u4(Lx/xfi1;)V
 
     const/16 v0, 0x15
@@ -6295,6 +6301,10 @@
     move-result-object v1
 
     sget-object v2, Lx/xjcx;->x3u4:Lx/xvdb;
+
+    const/4 v3, 0x0
+
+    iput-boolean v3, v2, Lx/xvdb;->x3u4:Z
 
     invoke-virtual {v2, p0}, Lx/xvdb;->x3u4(Lx/xfi1;)V
 
@@ -8971,6 +8981,10 @@
 
     :cond_35
     sget-object v0, Lx/xjcx;->x3u4:Lx/xvdb;
+
+    const/4 v2, 0x0
+
+    iput-boolean v2, v0, Lx/xvdb;->x3u4:Z
 
     invoke-virtual {v0, v1}, Lx/xvdb;->x3u4(Lx/xfi1;)V
 
@@ -13678,6 +13692,10 @@
     invoke-virtual {v0, v1}, Lx/xfi1;->x3u4(Ljava/lang/Object;)V
 
     sget-object v1, Lx/xjcx;->x3u4:Lx/xvdb;
+
+    const/4 v2, 0x0
+
+    iput-boolean v2, v1, Lx/xvdb;->x3u4:Z
 
     invoke-virtual {v1, v0}, Lx/xvdb;->x3u4(Lx/xfi1;)V
 

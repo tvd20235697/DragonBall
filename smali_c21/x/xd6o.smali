@@ -789,8 +789,18 @@
 
     move-result v0
 
-    if-eqz v0, :cond_2d1
+    if-eqz v0, :cond_check_past_y
 
+    goto :goto_land_now
+
+    :cond_check_past_y
+    iget v0, p0, Lx/xd6o;->xvkd:I
+
+    iget v9, p0, Lx/xd6o;->xz82:I
+
+    if-lt v0, v9, :cond_2d1
+
+    :goto_land_now
     iput-boolean v4, p0, Lx/xd6o;->x9xs:Z
 
     iget v0, p0, Lx/xd6o;->x1oh:I

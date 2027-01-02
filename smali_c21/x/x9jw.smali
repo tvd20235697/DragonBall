@@ -6830,8 +6830,17 @@
 
     move-object/from16 v0, v17
 
+    invoke-static {v1, v0, v2, v3}, Lmod/HeadAvatarExt;->drawLocal(Lx/xrin;Lx/xyhq;II)Z
+
+    move-result v5
+
+    if-nez v5, :cond_skip_head_av
+
+    const/4 v5, 0x0
+
     invoke-virtual/range {v0 .. v6}, Lx/xyhq;->x3u4(Lx/xrin;IIIIZ)V
 
+    :cond_skip_head_av
     invoke-virtual {v1, v10, v12, v11, v13}, Lx/xrin;->x4qd(IIII)V
 
     iget-boolean v0, v8, Lx/x9jw;->x5p9:Z
@@ -16359,7 +16368,7 @@
 .end method
 
 .method private x5x9(Lx/xrin;)V
-    .registers 7
+    .registers 10
 
     invoke-direct {p0}, Lx/x9jw;->x004()Z
 
@@ -16390,28 +16399,46 @@
 
     iget-object v3, v0, Lx/xyhq;->x3u4:[Lx/xo5j;
 
-    const/4 v4, 0x0
+    iget v4, v0, Lx/xyhq;->xkmf:I
+
+    iget v5, v0, Lx/xyhq;->x7p7:I
+
+    iget v6, v0, Lx/xyhq;->xy1y:I
+
+    const/4 v7, 0x0
 
     :try_start_1d
-    new-array v4, v4, [Lx/xo5j;
+    new-array v7, v7, [Lx/xo5j;
 
-    iput-object v4, v0, Lx/xyhq;->xyhq:[Lx/xo5j;
+    iput-object v7, v0, Lx/xyhq;->xyhq:[Lx/xo5j;
 
-    iget-object v4, v1, Lx/xyhq;->x3u4:[Lx/xo5j;
+    iget-object v7, v1, Lx/xyhq;->x3u4:[Lx/xo5j;
 
-    if-nez v4, :cond_2a
+    if-nez v7, :cond_2a
 
-    const/16 v1, 0x1e
+    const/16 v7, 0x1e
 
-    new-array v1, v1, [Lx/xo5j;
+    new-array v7, v7, [Lx/xo5j;
 
     goto :goto_2c
 
     :cond_2a
-    iget-object v1, v1, Lx/xyhq;->x3u4:[Lx/xo5j;
+    iget-object v7, v1, Lx/xyhq;->x3u4:[Lx/xo5j;
 
     :goto_2c
-    iput-object v1, v0, Lx/xyhq;->x3u4:[Lx/xo5j;
+    iput-object v7, v0, Lx/xyhq;->x3u4:[Lx/xo5j;
+
+    iget v7, v1, Lx/xyhq;->xkmf:I
+
+    iput v7, v0, Lx/xyhq;->xkmf:I
+
+    iget v7, v1, Lx/xyhq;->x7p7:I
+
+    iput v7, v0, Lx/xyhq;->x7p7:I
+
+    iget v7, v1, Lx/xyhq;->xy1y:I
+
+    iput v7, v0, Lx/xyhq;->xy1y:I
 
     invoke-direct {p0, p1}, Lx/x9jw;->xuhh(Lx/xrin;)V
     :try_end_31
@@ -16421,6 +16448,12 @@
 
     iput-object v3, v0, Lx/xyhq;->x3u4:[Lx/xo5j;
 
+    iput v4, v0, Lx/xyhq;->xkmf:I
+
+    iput v5, v0, Lx/xyhq;->x7p7:I
+
+    iput v6, v0, Lx/xyhq;->xy1y:I
+
     return-void
 
     :catchall_36
@@ -16429,6 +16462,12 @@
     iput-object v2, v0, Lx/xyhq;->xyhq:[Lx/xo5j;
 
     iput-object v3, v0, Lx/xyhq;->x3u4:[Lx/xo5j;
+
+    iput v4, v0, Lx/xyhq;->xkmf:I
+
+    iput v5, v0, Lx/xyhq;->x7p7:I
+
+    iput v6, v0, Lx/xyhq;->xy1y:I
 
     throw p1
 .end method
@@ -33608,7 +33647,7 @@
 
     sget-object v13, Lx/xfp4;->x5p9:Lx/xfp4;
 
-    const-string v9, "Offline Version 1.0.70"
+    const-string v9, "Offline Version 1.0.9"
 
     const/16 v11, 0x1b
 
@@ -39866,6 +39905,8 @@
     goto/16 :goto_122
 
     :cond_9
+    invoke-static {}, Lmod/CollectionChest;->deactivate()V
+
     const/4 v0, 0x0
 
     iput-object v0, p0, Lx/x9jw;->x3u4:Lx/x004;
@@ -48624,8 +48665,17 @@
 
     move-object/from16 v3, p1
 
+    invoke-static {v3, v2, v4, v5}, Lmod/HeadAvatarExt;->draw(Lx/xrin;Lx/xyhq;II)Z
+
+    move-result v7
+
+    if-nez v7, :cond_skip_head_av2
+
+    const/4 v7, 0x0
+
     invoke-virtual/range {v2 .. v8}, Lx/xyhq;->x3u4(Lx/xrin;IIIIZ)V
 
+    :cond_skip_head_av2
     move-object/from16 v2, p1
 
     goto :goto_1007

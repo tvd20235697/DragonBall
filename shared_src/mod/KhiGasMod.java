@@ -45,7 +45,133 @@ public final class KhiGasMod implements CommandListener {
    private KhiGasMod() {}
 
    public static boolean isActive() {
+      if (!active) {
+         restoreActiveState();
+      }
       return active && endTimeMs > System.currentTimeMillis();
+   }
+
+   private static String loadedChar = null;
+
+   private static String activeKey(String name) {
+      if (name == null) {
+         return "kga_0";
+      }
+      return "kga_" + Integer.toHexString(name.hashCode());
+   }
+
+   private static void restoreActiveState() {
+      x15f inst = x15f.x3u4_x15f();
+      x7cd player = (inst != null) ? inst.x3u4_x7cd : null;
+      if (player == null) {
+         return;
+      }
+      String name = (player.x3u4_String != null) ? player.x3u4_String : "";
+      if (loadedChar != null && loadedChar.equals(name)) {
+         return;
+      }
+      loadedChar = name;
+      active = false;
+      endTimeMs = 0L;
+      level = 1;
+      killedKg.clear();
+      RecordStore rs = null;
+      try {
+         rs = RecordStore.openRecordStore(activeKey(player.x3u4_String), false);
+         if (rs != null && rs.getNumRecords() > 0) {
+            byte[] data = rs.getRecord(1);
+            if (data != null && data.length >= 12) {
+               long end = 0L;
+               for (int i = 0; i < 8; i++) {
+                  end = (end << 8) | (data[i] & 0xFFL);
+               }
+               int lvl = ((data[8] & 0xFF) << 24) | ((data[9] & 0xFF) << 16)
+                  | ((data[10] & 0xFF) << 8) | (data[11] & 0xFF);
+               if (end > System.currentTimeMillis()) {
+                  endTimeMs = end;
+                  level = (lvl >= 1 && lvl <= 110) ? lvl : 1;
+                  active = true;
+               }
+            }
+         }
+      } catch (Exception ignored) {
+      } finally {
+         if (rs != null) {
+            try {
+               rs.closeRecordStore();
+            } catch (Exception ignored) {
+            }
+         }
+      }
+   }
+
+   private static void saveActiveState(String name, long end, int lvl) {
+      RecordStore rs = null;
+      try {
+         rs = RecordStore.openRecordStore(activeKey(name), true);
+         byte[] data = new byte[12];
+         long tmp = end;
+         for (int i = 7; i >= 0; i--) {
+            data[i] = (byte) (tmp & 0xFFL);
+            tmp >>>= 8;
+         }
+         data[8] = (byte) ((lvl >>> 24) & 0xFF);
+         data[9] = (byte) ((lvl >>> 16) & 0xFF);
+         data[10] = (byte) ((lvl >>> 8) & 0xFF);
+         data[11] = (byte) (lvl & 0xFF);
+         if (rs.getNumRecords() > 0) {
+            rs.setRecord(1, data, 0, 12);
+         } else {
+            rs.addRecord(data, 0, 12);
+         }
+      } catch (Exception ignored) {
+      } finally {
+         if (rs != null) {
+            try {
+               rs.closeRecordStore();
+            } catch (Exception ignored) {
+            }
+         }
+      }
+   }
+
+   private static int mapOrder(int mapId) {
+      if (mapId == 149) return 0;
+      if (mapId == 147) return 1;
+      if (mapId == 152) return 2;
+      if (mapId == 151) return 3;
+      if (mapId == 148) return 4;
+      return -1;
+   }
+
+   public static boolean canChangeMap(int fromMap, int toMap) {
+      if (!isKhiGasMap(toMap)) {
+         return true;
+      }
+      if (!isActive()) {
+         xab6.x3u4_V("Kh\u00ed Gas h\u1ee7y di\u1ec7t ch\u01b0a \u0111\u01b0\u1ee3c m\u1edf");
+         return false;
+      }
+      if (!isKhiGasMap(fromMap)) {
+         if (toMap == MAP_START) {
+            return true;
+         }
+         xab6.x3u4_V("Ph\u1ea3i b\u1eaft \u0111\u1ea7u t\u1eeb Th\u00e0nh ph\u1ed1 Santa");
+         return false;
+      }
+      int fo = mapOrder(fromMap);
+      int to = mapOrder(toMap);
+      if (to > fo && x1at.xz82_xfi1 != null) {
+         int n = x1at.xz82_xfi1.size();
+         for (int i = 0; i < n; i++) {
+            Object o = x1at.xz82_xfi1.elementAt(i);
+            if (o instanceof x9io && xle6.x004_Z((x9io) o)) {
+               xab6.x3u4_V("H\u00e3y ti\u00eau di\u1ec7t h\u1ebft qu\u00e1i trong khu v\u1ef1c");
+               return false;
+            }
+         }
+      }
+      return true;
    }
 
    public static String getActiveMenuText() {
@@ -152,7 +278,7 @@ public final class KhiGasMod implements CommandListener {
          return;
       }
       long now = System.currentTimeMillis();
-      if (active && endTimeMs > now) {
+      if (isActive()) {
          if (x6uu.x3u4_Z(MAP_START, 150, 336)) {
             pendingReenter = false;
             enteredAtMs = now;
@@ -191,6 +317,9 @@ public final class KhiGasMod implements CommandListener {
 
    public static void tick() {
       long now = System.currentTimeMillis();
+      if (!active) {
+         restoreActiveState();
+      }
       if (!xb5m.x3u4_Z && !killedDt.isEmpty()) {
          killedDt.clear();
       }
@@ -200,6 +329,10 @@ public final class KhiGasMod implements CommandListener {
       if (active && endTimeMs > 0L && now >= endTimeMs) {
          active = false;
          endTimeMs = 0L;
+         x15f instExp = x15f.x3u4_x15f();
+         if (instExp != null && instExp.x3u4_x7cd != null) {
+            saveActiveState(instExp.x3u4_x7cd.x3u4_String, 0L, 1);
+         }
          summonPending = false;
          pendingReenter = false;
          lastHudMapId = -1;
@@ -243,6 +376,8 @@ public final class KhiGasMod implements CommandListener {
             active = true;
             enteredAtMs = now;
             endTimeMs = now + DURATION_MS;
+            loadedChar = (player.x3u4_String != null) ? player.x3u4_String : "";
+            saveActiveState(player.x3u4_String, endTimeMs, level);
             summonPending = true;
             lastHudMapId = MAP_START;
             killedKg.clear();

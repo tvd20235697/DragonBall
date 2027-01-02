@@ -46,8 +46,8 @@ public final class CostumeEffectManager {
     private static final int PUMPKIN_BODY = 761;
     private static final int PUMPKIN_LEG = 762;
 
-    private static final int MABU_12H_1 = -0x155;
-    private static final int MABU_12H_2 = -0x156;
+    private static final int MABU_12H_1 = -0xec;
+    private static final int MABU_12H_2 = -0xed;
     private static final int MABU_12H_3 = -0x157;
 
     private static final long XEN_INTERVAL_MS = 5000L;
@@ -84,6 +84,7 @@ public final class CostumeEffectManager {
     private static Method mGetSave;
     private static Field fSavePlayer;
     private static Field fPlayerBody;
+    private static Field fPlayerPetBody;
 
     private static Field fItemId;
     private static Field fItemOptIds;
@@ -201,6 +202,7 @@ public final class CostumeEffectManager {
             mGetSave = findMethod(cX15f, "x3u4", cX15f, true);
             fSavePlayer = findField(cX15f, "x3u4", cX7cd, false);
             fPlayerBody = findField(cX7cd, "xyhq", cXe73Arr, false);
+            fPlayerPetBody = findField(cX7cd, "x3u4", cXe73Arr, false);
 
             fItemId = findField(cXe73, "x3u4", int.class, false);
             fItemOptIds = findField(cXe73, "x3u4", int[].class, false);
@@ -351,8 +353,18 @@ public final class CostumeEffectManager {
             Object player = fSavePlayer.get(save);
             if (player != null) {
                 Object[] body = (Object[]) fPlayerBody.get(player);
-                if (body != null && body.length > 5 && body[5] != null) {
-                    Object ct = body[5];
+                Object[] petBody = fPlayerPetBody != null ? (Object[]) fPlayerPetBody.get(player) : null;
+                Object petChar = mMyPet != null ? mMyPet.invoke(null) : null;
+                boolean petActive = petChar != null && !isDead(petChar);
+                Object[] sources = petActive ? new Object[] {
+                    (body != null && body.length > 5) ? body[5] : null,
+                    (petBody != null && petBody.length > 5) ? petBody[5] : null
+                } : new Object[] {
+                    (body != null && body.length > 5) ? body[5] : null
+                };
+                for (int si = 0; si < sources.length; si++) {
+                    Object ct = sources[si];
+                    if (ct == null) continue;
                     int ctId = fItemId != null ? fItemId.getInt(ct) : -1;
                     int[] optIds = (int[]) fItemOptIds.get(ct);
                     int[] optParams = (int[]) fItemOptParams.get(ct);

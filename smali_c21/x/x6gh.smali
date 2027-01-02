@@ -685,7 +685,7 @@
 .end method
 
 .method private static x004(Lx/x7cd;)I
-    .registers 3
+    .registers 9
 
     const/4 v0, 0x0
 
@@ -694,9 +694,62 @@
 
     if-lt v0, v1, :cond_6
 
-    const/4 p0, -0x1
+    iget v2, p0, Lx/x7cd;->xvkd:I
 
-    return p0
+    const/4 v3, -0x1
+
+    const-wide v4, 0x7fffffffffffffffL
+
+    const/4 v0, 0x0
+
+    :goto_sat2
+    if-lt v0, v1, :cond_sat2_chk
+
+    return v3
+
+    :cond_sat2_chk
+    iget-object v6, p0, Lx/x7cd;->xz82:[I
+
+    if-eqz v6, :cond_sat2_evict
+
+    array-length v7, v6
+
+    if-ge v0, v7, :cond_sat2_evict
+
+    aget v6, v6, v0
+
+    if-eq v6, v2, :cond_sat2_next
+
+    :cond_sat2_evict
+    iget-object v6, p0, Lx/x7cd;->x004:[J
+
+    if-eqz v6, :cond_sat2_take
+
+    array-length v7, v6
+
+    if-ge v0, v7, :cond_sat2_take
+
+    aget-wide v6, v6, v0
+
+    cmp-long v6, v6, v4
+
+    if-gez v6, :cond_sat2_next
+
+    iget-object v6, p0, Lx/x7cd;->x004:[J
+
+    aget-wide v4, v6, v0
+
+    move v3, v0
+
+    goto :cond_sat2_next
+
+    :cond_sat2_take
+    return v0
+
+    :cond_sat2_next
+    add-int/lit8 v0, v0, 0x1
+
+    goto :goto_sat2
 
     :cond_6
     iget-object v1, p0, Lx/x7cd;->x4qd:[I
@@ -6962,6 +7015,18 @@
 
     add-int/2addr v10, v1
 
+    invoke-static {v0}, Lmod/IpanaExt;->getBonusDmgPct(Lx/x7cd;)I
+
+    move-result v1
+
+    add-int/2addr v10, v1
+
+    invoke-static {v0}, Lmod/DragonExt;->getBonusPorataSdPct(Lx/x7cd;)I
+
+    move-result v1
+
+    add-int/2addr v10, v1
+
     const/16 v1, 0x4d
 
     invoke-static {v0, v1}, Lx/xg3u;->x3u4(Lx/x7cd;I)I
@@ -6969,6 +7034,12 @@
     move-result v1
 
     add-int v1, v17, v1
+
+    invoke-static {v0}, Lmod/DragonExt;->getBonusPorataHpPct(Lx/x7cd;)I
+
+    move-result v12
+
+    add-int/2addr v1, v12
 
     iget v2, v0, Lx/x7cd;->xuhh:I
 
@@ -7004,6 +7075,12 @@
 
     add-int/2addr v2, v12
 
+    invoke-static {v0}, Lmod/IpanaExt;->getBonusRegenPct(Lx/x7cd;)I
+
+    move-result v12
+
+    add-int/2addr v2, v12
+
     iput v2, v0, Lx/x7cd;->xrzw:I
 
     iget v2, v0, Lx/x7cd;->xku6:I
@@ -7011,6 +7088,12 @@
     const/16 v12, 0x51
 
     invoke-static {v0, v12}, Lx/xg3u;->x3u4(Lx/x7cd;I)I
+
+    move-result v12
+
+    add-int/2addr v2, v12
+
+    invoke-static {v0}, Lmod/IpanaExt;->getBonusRegenPct(Lx/x7cd;)I
 
     move-result v12
 
@@ -7037,6 +7120,12 @@
     move-result v2
 
     add-int v2, v18, v2
+
+    invoke-static {v0}, Lmod/DragonExt;->getBonusPorataKiPct(Lx/x7cd;)I
+
+    move-result v12
+
+    add-int/2addr v2, v12
 
     iget v12, v0, Lx/x7cd;->x1dy:I
 
@@ -9989,29 +10078,6 @@
 
     if-eq p0, v0, :cond_16
 
-    const/16 v0, 0x405
-
-    if-eq p0, v0, :cond_16
-
-    const/16 v0, 0x762
-
-    if-eq p0, v0, :cond_16
-
-    const/16 v0, 0x819
-
-    if-eq p0, v0, :cond_16
-
-    const/16 v0, 0x810
-
-    if-lt p0, v0, :cond_stk_no
-
-    const/16 v0, 0x817
-
-    if-gt p0, v0, :cond_stk_no
-
-    goto :cond_16
-
-    :cond_stk_no
     const/4 p0, 0x0
 
     return p0
@@ -14735,6 +14801,10 @@
 
     invoke-static {p0, v0, v1}, Lx/x6gh;->x9xs(Lx/x7cd;II)V
 
+    invoke-static {p0}, Lmod/IpanaExt;->syncIcon(Lx/x7cd;)V
+
+    invoke-static {p0}, Lmod/DragonExt;->syncIcons(Lx/x7cd;)V
+
     return-void
 .end method
 
@@ -17477,6 +17547,21 @@
     return-void
 
     :cond_18
+    iget-object v0, p0, Lx/x7cd;->x004:[Lx/xe73;
+
+    invoke-static {v0}, Lx/x6gh;->xz82([Lx/xe73;)I
+
+    move-result v0
+
+    if-gez v0, :cond_bone_ok
+
+    const-string p1, "H\u00e0nh trang kh\u00f4ng \u0111\u1ee7 ch\u1ed7 tr\u1ed1ng."
+
+    invoke-static {p1}, Lx/xab6;->x3u4(Ljava/lang/String;)V
+
+    return-void
+
+    :cond_bone_ok
     iget v0, p1, Lx/xe73;->xvkd:I
 
     const/4 v1, 0x1
@@ -18898,6 +18983,22 @@
     :cond_21b
     iget v8, v0, Lx/xe73;->x3u4:I
 
+    const/16 v10, 0x3f8
+
+    if-eq v8, v10, :cond_use_ipana
+
+    const/16 v10, 0x3f9
+
+    if-ne v8, v10, :cond_not_ipana
+
+    :cond_use_ipana
+    invoke-static {v5, v8}, Lmod/IpanaExt;->use(Lx/x7cd;I)V
+
+    invoke-static {v5, v3, v4, v8}, Lx/x6gh;->xyhq(Lx/x7cd;III)V
+
+    return v1
+
+    :cond_not_ipana
     const/16 v10, 0x677
 
     if-ne v8, v10, :cond_225
@@ -22419,7 +22520,7 @@
 
     if-lt p0, v0, :cond_13
 
-    const/16 v0, 0x481
+    const/16 v0, 0x482
 
     if-le p0, v0, :cond_11
 

@@ -1,4 +1,4 @@
-.class final Lx/xdo8;
+.class public final Lx/xdo8;
 .super Ljava/lang/Object;
 
 
@@ -13,13 +13,13 @@
 
 .field x3u4:Z
 
-.field x3u4:[I
+.field public x3u4:[I
 
 .field xvkd:J
 
 .field xvkd:Z
 
-.field xvkd:[I
+.field public xvkd:[I
 
 .field xyhq:J
 

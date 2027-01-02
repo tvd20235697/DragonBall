@@ -3875,4 +3875,17 @@ public final class AdminMenu {
             ModLog.logError("AdminMenu.syncBabyBoss", t);
         }
     }
+
+    public static long getGroupSpawnAt(int groupIdx) {
+        if (groupSpawnAt == null || wasGroupActive == null) return 0L;
+        if (groupIdx < 0 || groupIdx >= groupSpawnAt.length) return 0L;
+        if (wasGroupActive[groupIdx]) return 0L;
+        return groupSpawnAt[groupIdx];
+    }
+
+    public static void openCollectionChestMenuSafe() {
+        try {
+            CollectionChest.openNativeBox();
+        } catch (Throwable ignored) {}
+    }
 }

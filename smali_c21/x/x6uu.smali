@@ -6794,7 +6794,7 @@
 
     if-nez v3, :cond_23
 
-    return v7
+    goto :cond_reject_true
 
     :cond_23
     iget v3, v1, Lx/x7cd;->xvkd:I
@@ -6805,7 +6805,7 @@
 
     if-nez v3, :cond_2c
 
-    return v7
+    goto :cond_reject_true
 
     :cond_2c
     iget v3, v1, Lx/x7cd;->xvkd:I
@@ -6816,7 +6816,7 @@
 
     if-nez v3, :cond_35
 
-    return v7
+    goto :cond_reject_true
 
     :cond_35
     iget v3, v1, Lx/x7cd;->xvkd:I
@@ -6827,9 +6827,20 @@
 
     if-nez v3, :cond_3e
 
-    return v7
+    goto :cond_reject_true
 
     :cond_3e
+    iget v3, v1, Lx/x7cd;->xvkd:I
+
+    invoke-static {v3, p0}, Lmod/KhiGasMod;->canChangeMap(II)Z
+
+    move-result v3
+
+    if-nez v3, :cond_kg_ok
+
+    goto :cond_reject_true
+
+    :cond_kg_ok
     iget v3, v1, Lx/x7cd;->xvkd:I
 
     invoke-static {v3, p0}, Lx/xba6;->xvkd(II)Z
@@ -6870,7 +6881,34 @@
 
     if-nez p0, :cond_61
 
+    sput-boolean v0, Lx/xyhq;->x5y7:Z
+
+    if-eqz v2, :cond_rf_no_char
+
+    iput-boolean v0, v2, Lx/xyhq;->xvkd:Z
+
+    :cond_rf_no_char
+    if-eqz p3, :cond_rf_no_cb
+
+    invoke-interface {p3, v0}, Lx/x0in;->x3u4(Z)V
+
+    :cond_rf_no_cb
     return v0
+
+    :cond_reject_true
+    sput-boolean v0, Lx/xyhq;->x5y7:Z
+
+    if-eqz v2, :cond_rt_no_char
+
+    iput-boolean v0, v2, Lx/xyhq;->xvkd:Z
+
+    :cond_rt_no_char
+    if-eqz p3, :cond_rt_no_cb
+
+    invoke-interface {p3, v0}, Lx/x0in;->x3u4(Z)V
+
+    :cond_rt_no_cb
+    return v7
 
     :cond_61
     invoke-static {}, Lx/x92o;->x3u4()J
@@ -9390,6 +9428,19 @@
 
     iget v2, p0, Lx/xgl2;->x4qd:I
 
+    invoke-static {v0, v2}, Lmod/KhiGasMod;->canChangeMap(II)Z
+
+    move-result v0
+
+    if-nez v0, :cond_kg_wp_ok
+
+    goto :goto_20
+
+    :cond_kg_wp_ok
+    iget v0, p1, Lx/x7cd;->xvkd:I
+
+    iget v2, p0, Lx/xgl2;->x4qd:I
+
     invoke-static {v0, v2}, Lx/xba6;->xvkd(II)Z
 
     move-result v2
@@ -10316,17 +10367,41 @@
 
     if-ge v1, v5, :cond_spl_done
 
+    move v15, v1
+
+    move/from16 v16, v3
+
+    move/from16 v17, v6
+
     const/4 v4, 0x7
 
     invoke-static {v4}, Lx/x4jp;->x3u4(I)I
 
     move-result v4
 
-    add-int/lit16 v4, v4, 0x1b9
+    add-int/lit16 v1, v4, 0x1b9
 
-    invoke-static {v0, v4, v12, v3, v6}, Lx/x4jp;->xvkd(Lx/x9io;IIII)I
+    invoke-static {v1}, Lx/x6uu;->x1oh(I)I
+
+    move-result v3
+
+    invoke-static {v1}, Lx/x6uu;->xv4z(I)I
 
     move-result v4
+
+    const/4 v2, 0x1
+
+    move/from16 v5, v16
+
+    move/from16 v6, v17
+
+    invoke-static/range {v0 .. v6}, Lx/x4jp;->x3u4(Lx/x9io;IIIIII)I
+
+    move-result v4
+
+    move v1, v15
+
+    move/from16 v3, v16
 
     aput v4, v8, v1
 
@@ -11175,7 +11250,7 @@
     return p0
 
     :cond_6
-    const/16 v0, 0x1db
+    const/16 v0, 0x145
 
     if-ge p0, v0, :cond_c
 
@@ -11184,7 +11259,7 @@
     return p0
 
     :cond_c
-    const/16 v0, 0x1e5
+    const/16 v0, 0x14f
 
     if-ge p0, v0, :cond_12
 

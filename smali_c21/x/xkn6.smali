@@ -697,6 +697,36 @@
     const/4 v2, 0x1
 
     :cond_57
+    invoke-static {v5}, Lx/x9rn;->xvkd(I)Z
+
+    move-result v7
+
+    if-eqz v7, :cond_bdkb_ok
+
+    invoke-static {v4}, Lx/x9rn;->xvkd(I)Z
+
+    move-result v7
+
+    if-nez v7, :cond_bdkb_ok
+
+    const/4 v2, 0x1
+
+    :cond_bdkb_ok
+    invoke-static {v5}, Lmod/KhiGasMod;->isKhiGasMap(I)Z
+
+    move-result v7
+
+    if-eqz v7, :cond_kg_ok
+
+    invoke-static {v4}, Lmod/KhiGasMod;->isKhiGasMap(I)Z
+
+    move-result v7
+
+    if-nez v7, :cond_kg_ok
+
+    const/4 v2, 0x1
+
+    :cond_kg_ok
     if-nez p0, :cond_5b
 
     if-eqz v2, :cond_5c

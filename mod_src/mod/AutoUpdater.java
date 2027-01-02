@@ -19,7 +19,7 @@ import org.json.JSONObject;
 
 public final class AutoUpdater {
     public static final String REPO = "duykhang020806/DragonBallOffline";
-    public static final String CURRENT_VERSION = "v1.0.8";
+    public static final String CURRENT_VERSION = "v1.0.9";
     private static final String API_URL = "https://api.github.com/repos/" + REPO + "/releases/latest";
     private static volatile boolean checked = false;
 

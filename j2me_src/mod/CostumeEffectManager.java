@@ -41,8 +41,8 @@ public final class CostumeEffectManager {
     private static final int PUMPKIN_BODY = 761;
     private static final int PUMPKIN_LEG = 762;
 
-    private static final int MABU_12H_1 = -0x155;
-    private static final int MABU_12H_2 = -0x156;
+    private static final int MABU_12H_1 = -0xec;
+    private static final int MABU_12H_2 = -0xed;
     private static final int MABU_12H_3 = -0x157;
 
     private static final long XEN_INTERVAL_MS = 5000L;
@@ -194,8 +194,18 @@ public final class CostumeEffectManager {
                 Object player = XAccess.getSavePlayer(save);
                 if (player != null) {
                     Object[] body = XAccess.getPlayerBody(player);
-                    if (body != null && body.length > 5 && body[5] != null) {
-                        Object ct = body[5];
+                    Object[] petBody = XAccess.getPetBody(player);
+                    Object petChar = XAccess.callGetMyPet();
+                    boolean petActive = petChar != null && !isDead(petChar);
+                    Object[] sources = petActive ? new Object[] {
+                        (body != null && body.length > 5) ? body[5] : null,
+                        (petBody != null && petBody.length > 5) ? petBody[5] : null
+                    } : new Object[] {
+                        (body != null && body.length > 5) ? body[5] : null
+                    };
+                    for (int si = 0; si < sources.length; si++) {
+                        Object ct = sources[si];
+                        if (ct == null) continue;
                         int ctId = XAccess.getItemId(ct);
                         int[] optIds = XAccess.getItemOptIds(ct);
                         int[] optParams = XAccess.getItemOptParams(ct);

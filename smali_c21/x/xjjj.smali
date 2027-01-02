@@ -1881,6 +1881,71 @@
 
     move-result-object v0
 
+    iget-object v2, p0, Lx/xjjj;->x3u4:Lx/xv43;
+
+    iget-byte v3, v2, Lx/xv43;->xyhq:B
+
+    and-int/lit16 v3, v3, 0xff
+
+    if-gtz v3, :cond_sst_max_ok
+
+    const/16 v3, 0x78
+
+    :cond_sst_max_ok
+    mul-int/lit8 v4, v3, 0x2
+
+    iget-byte v5, v2, Lx/xv43;->x4qd:B
+
+    iget-byte v6, v2, Lx/xv43;->xvkd:B
+
+    and-int/lit16 v6, v6, 0xff
+
+    if-nez v5, :cond_sst_lvl_nz
+
+    const/4 v6, 0x0
+
+    goto :goto_sst_cur
+
+    :cond_sst_lvl_nz
+    const/4 v2, -0x1
+
+    if-ne v5, v2, :cond_sst_lvl_pos
+
+    goto :goto_sst_cur
+
+    :cond_sst_lvl_pos
+    const/4 v2, 0x1
+
+    if-ne v5, v2, :cond_sst_lvl_max
+
+    add-int/2addr v6, v3
+
+    goto :goto_sst_cur
+
+    :cond_sst_lvl_max
+    move v6, v4
+
+    :goto_sst_cur
+    const-string v2, "  "
+
+    invoke-virtual {v0, v2}, Ljava/lang/StringBuffer;->append(Ljava/lang/String;)Ljava/lang/StringBuffer;
+
+    move-result-object v0
+
+    invoke-virtual {v0, v6}, Ljava/lang/StringBuffer;->append(I)Ljava/lang/StringBuffer;
+
+    move-result-object v0
+
+    const-string v2, "/"
+
+    invoke-virtual {v0, v2}, Ljava/lang/StringBuffer;->append(Ljava/lang/String;)Ljava/lang/StringBuffer;
+
+    move-result-object v0
+
+    invoke-virtual {v0, v4}, Ljava/lang/StringBuffer;->append(I)Ljava/lang/StringBuffer;
+
+    move-result-object v0
+
     invoke-virtual {v0}, Ljava/lang/StringBuffer;->toString()Ljava/lang/String;
 
     move-result-object v3

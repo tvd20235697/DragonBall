@@ -414,7 +414,7 @@
 
     const/16 v17, 0x0
 
-    const/16 v4, 0x47
+    const/16 v4, 0x46
 
     new-array v4, v4, [I
 
@@ -6525,6 +6525,12 @@
 
     move-result v0
 
+    invoke-static {}, Lmod/DragonExt;->getExtraCosplayCount()I
+
+    move-result v1
+
+    add-int/2addr v0, v1
+
     iget-object v1, p0, Lx/xyhq;->x3u4:[[Lx/xo5j;
 
     new-array v0, v0, [Lx/xo5j;
@@ -6557,6 +6563,12 @@
     array-length v0, v0
 
     if-lt v2, v0, :cond_35
+
+    iget-object v3, p0, Lx/xyhq;->x3u4:[[Lx/xo5j;
+
+    aget-object v3, v3, p1
+
+    invoke-static {v3, v1}, Lmod/DragonExt;->fillExtraCosplay([Lx/xo5j;I)I
 
     return-void
 
@@ -11001,22 +11013,6 @@
 
     move-result v4
 
-    const/16 v5, 0x34
-
-    if-eq v10, v5, :cond_cos_cnt_add
-
-    const/16 v5, 0x12
-
-    if-ne v10, v5, :cond_cos_cnt_done
-
-    :cond_cos_cnt_add
-    invoke-static {}, Lmod/DragonExt;->getExtraCosplayCount()I
-
-    move-result v5
-
-    add-int/2addr v4, v5
-
-    :cond_cos_cnt_done
     invoke-static {v0, v10, v12}, Lx/xzri;->x004(IILx/x7cd;)Z
 
     move-result v5
@@ -11049,24 +11045,6 @@
 
     const/4 v5, 0x0
 
-    const/16 v14, 0x34
-
-    if-eq v10, v14, :cond_cos_fill_add
-
-    const/16 v14, 0x12
-
-    if-ne v10, v14, :cond_cos_fill_done
-
-    :cond_cos_fill_add
-    iget-object v14, v6, Lx/xyhq;->x3u4:[[Lx/xo5j;
-
-    aget-object v14, v14, v11
-
-    invoke-static {v14, v5}, Lmod/DragonExt;->fillExtraCosplay([Lx/xo5j;I)I
-
-    move-result v5
-
-    :cond_cos_fill_done
     :goto_138
     sget-object v14, Lx/xp4j;->x3u4:[[Ljava/lang/String;
 

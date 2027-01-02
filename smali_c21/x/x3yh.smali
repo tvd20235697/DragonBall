@@ -58,19 +58,19 @@
 
     const-string v3, "1761"
 
-    const-string v4, "5"
+    const-string v4, "29"
 
     const-string v5, "3"
 
-    const-string v6, "M\u1ecb Ho\u00e0ng Kim"
+    const-string v6, "G\u00e0 T\u00e2y N\u01b0\u1edbng"
 
-    const-string v7, "V\u1eadt ph\u1ea9m s\u1ef1 ki\u1ec7n"
+    const-string v7, "V\u1eadt ph\u1ea9m h..."
 
-    const-string v8, "0"
+    const-string v8, "1"
 
-    const-string v9, "15004"
+    const-string v9, "14535"
 
-    const-string v10, "1656"
+    const-string v10, "-1"
 
     const-string v11, "0"
 
@@ -100,15 +100,15 @@
 
     const-string v5, "3"
 
-    const-string v6, "h\u00f9ng v\u01b0\u01a1ng "
+    const-string v6, "CT Baby"
 
-    const-string v7, "V\u1eadt ph\u1ea9m s\u1ef1 ki\u1ec7n"
+    const-string v7, "V\u1eadt ph\u1ea9m s..."
 
-    const-string v8, "0"
+    const-string v8, "1"
 
-    const-string v9, "15068"
+    const-string v9, "14567"
 
-    const-string v10, "1659"
+    const-string v10, "-1"
 
     const-string v11, "0"
 
@@ -400,19 +400,19 @@
 
     const-string v3, "1779"
 
-    const-string v4, "5"
+    const-string v4, "27"
 
     const-string v5, "3"
 
-    const-string v6, "C\u1ea3i trang buma"
+    const-string v6, "L\u00ec x\u00ec xanh"
 
-    const-string v7, "V\u1eadt ph\u1ea9m s\u1ef1 ki\u1ec7n"
+    const-string v7, "V\u1eadt ph\u1ea9m s..."
 
     const-string v8, "0"
 
-    const-string v9, "14865"
+    const-string v9, "14772"
 
-    const-string v10, "1689"
+    const-string v10, "-1"
 
     const-string v11, "0"
 
@@ -438,19 +438,19 @@
 
     const-string v3, "1780"
 
-    const-string v4, "5"
+    const-string v4, "27"
 
     const-string v5, "3"
 
-    const-string v6, "C\u1ea3i trang goku"
+    const-string v6, "L\u00ec x\u00ec v\u00e0ng"
 
-    const-string v7, "V\u1eadt ph\u1ea9m s\u1ef1 ki\u1ec7n"
+    const-string v7, "V\u1eadt ph\u1ea9m s..."
 
     const-string v8, "0"
 
-    const-string v9, "14952"
+    const-string v9, "14773"
 
-    const-string v10, "1692"
+    const-string v10, "-1"
 
     const-string v11, "0"
 
@@ -476,19 +476,19 @@
 
     const-string v3, "1781"
 
-    const-string v4, "5"
+    const-string v4, "27"
 
     const-string v5, "3"
 
-    const-string v6, "C\u1ea3i trang gohan"
+    const-string v6, "L\u00ec x\u00ec VIP"
 
-    const-string v7, "V\u1eadt ph\u1ea9m s\u1ef1 ki\u1ec7n"
+    const-string v7, "V\u1eadt ph\u1ea9m s..."
 
     const-string v8, "0"
 
-    const-string v9, "15283"
+    const-string v9, "14771"
 
-    const-string v10, "1697"
+    const-string v10, "-1"
 
     const-string v11, "0"
 
@@ -514,19 +514,19 @@
 
     const-string v3, "1782"
 
-    const-string v4, "5"
+    const-string v4, "29"
 
     const-string v5, "3"
 
-    const-string v6, "C\u1ea3i trang chichi"
+    const-string v6, "Chu\u1ed9t m\u1eb7p"
 
-    const-string v7, "V\u1eadt ph\u1ea9m s\u1ef1 ki\u1ec7n"
+    const-string v7, "D\u00f9ng \u0111\u1ec3 d\u1ee5..."
 
-    const-string v8, "0"
+    const-string v8, "1"
 
-    const-string v9, "14863"
+    const-string v9, "12831"
 
-    const-string v10, "1702"
+    const-string v10, "-1"
 
     const-string v11, "0"
 
@@ -552,19 +552,19 @@
 
     const-string v3, "1783"
 
-    const-string v4, "5"
+    const-string v4, "27"
 
     const-string v5, "3"
 
-    const-string v6, "C\u1ea3i trang broly"
+    const-string v6, "H\u1ed9p Pet T\u1ebft"
 
-    const-string v7, "V\u1eadt ph\u1ea9m s\u1ef1 ki\u1ec7n"
+    const-string v7, "V\u1eadt ph\u1ea9m s..."
 
-    const-string v8, "0"
+    const-string v8, "1"
 
-    const-string v9, "14712"
+    const-string v9, "11202"
 
-    const-string v10, "1705"
+    const-string v10, "-1"
 
     const-string v11, "0"
 
@@ -590,19 +590,19 @@
 
     const-string v3, "1784"
 
-    const-string v4, "5"
+    const-string v4, "27"
 
     const-string v5, "3"
 
-    const-string v6, "C\u1ea3i trang broly red"
+    const-string v6, "H\u1ed9p N\u00f3n T\u1ebft"
 
-    const-string v7, "V\u1eadt ph\u1ea9m s\u1ef1 ki\u1ec7n"
+    const-string v7, "V\u1eadt ph\u1ea9m s..."
 
-    const-string v8, "0"
+    const-string v8, "1"
 
-    const-string v9, "14736"
+    const-string v9, "11201"
 
-    const-string v10, "1710"
+    const-string v10, "-1"
 
     const-string v11, "0"
 
@@ -632,15 +632,15 @@
 
     const-string v5, "3"
 
-    const-string v6, "C\u1ea3i trang baby"
+    const-string v6, "Karin Kid L\u00e2n 2025"
 
-    const-string v7, "V\u1eadt ph\u1ea9m s\u1ef1 ki\u1ec7n"
+    const-string v7, "V\u1eadt ph\u1ea9m s..."
 
-    const-string v8, "0"
+    const-string v8, "1"
 
-    const-string v9, "14567"
+    const-string v9, "11008"
 
-    const-string v10, "1715"
+    const-string v10, "-1"
 
     const-string v11, "0"
 
@@ -666,19 +666,19 @@
 
     const-string v3, "1786"
 
-    const-string v4, "5"
+    const-string v4, "18"
 
     const-string v5, "3"
 
-    const-string v6, "C\u1ea3i trang vegeta baby"
+    const-string v6, "Pet c\u00e1 m\u1eb7p Koi b\u1ed1n ch\u00e2n"
 
-    const-string v7, "V\u1eadt ph\u1ea9m s\u1ef1 ki\u1ec7n"
+    const-string v7, "V\u1eadt ph\u1ea9m s..."
 
-    const-string v8, "0"
+    const-string v8, "1"
 
-    const-string v9, "14600"
+    const-string v9, "14785"
 
-    const-string v10, "1718"
+    const-string v10, "-1"
 
     const-string v11, "0"
 
@@ -742,19 +742,19 @@
 
     const-string v3, "1788"
 
-    const-string v4, "5"
+    const-string v4, "29"
 
     const-string v5, "3"
 
-    const-string v6, "C\u1ea3i trang baby kh\u1ec9"
+    const-string v6, "Th\u1ecbt kho tr\u1ee9ng"
 
-    const-string v7, "V\u1eadt ph\u1ea9m s\u1ef1 ki\u1ec7n"
+    const-string v7, "V\u1eadt ph\u1ea9m h..."
 
-    const-string v8, "0"
+    const-string v8, "1"
 
-    const-string v9, "14631"
+    const-string v9, "14775"
 
-    const-string v10, "1721"
+    const-string v10, "-1"
 
     const-string v11, "0"
 
@@ -933,19 +933,19 @@
 
     const-string v3, "1796"
 
-    const-string v4, "5"
+    const-string v4, "27"
 
     const-string v5, "3"
 
-    const-string v6, "\u0110\u1ec7 t\u1eed vegeta"
+    const-string v6, "H\u1ed9p m\u00f9 Pet"
 
-    const-string v7, "\u0110\u1ec7 t\u1eed"
+    const-string v7, "V\u1eadt ph\u1ea9m s..."
 
-    const-string v8, "0"
+    const-string v8, "1"
 
-    const-string v9, "18602"
+    const-string v9, "14831"
 
-    const-string v10, "1743"
+    const-string v10, "-1"
 
     const-string v11, "0"
 
@@ -1237,19 +1237,19 @@
 
     const-string v3, "1804"
 
-    const-string v4, "5"
+    const-string v4, "27"
 
     const-string v5, "3"
 
-    const-string v6, "Buma \u0111i bi\u1ec3n"
+    const-string v6, "H\u1ed9p m\u00f9 Pet VIP"
 
-    const-string v7, "V\u1eadt ph\u1ea9m s\u1ef1 ki\u1ec7n"
+    const-string v7, "V\u1eadt ph\u1ea9m s..."
 
-    const-string v8, "0"
+    const-string v8, "1"
 
-    const-string v9, "15483"
+    const-string v9, "14831"
 
-    const-string v10, "1752"
+    const-string v10, "-1"
 
     const-string v11, "0"
 
@@ -1313,19 +1313,19 @@
 
     const-string v3, "1807"
 
-    const-string v4, "5"
+    const-string v4, "11"
 
     const-string v5, "3"
 
-    const-string v6, "Goku ssj 4 kid"
+    const-string v6, "Gi\u00e1o Th\u1ee7y Tinh"
 
-    const-string v7, "V\u1eadt ph\u1ea9m s\u1ef1 ki\u1ec7n"
+    const-string v7, "\u0110i v\u1edbi c\u1ea3i..."
 
-    const-string v8, "0"
+    const-string v8, "1"
 
-    const-string v9, "14985"
+    const-string v9, "14993"
 
-    const-string v10, "1755"
+    const-string v10, "154"
 
     const-string v11, "0"
 
@@ -1351,19 +1351,19 @@
 
     const-string v3, "1808"
 
-    const-string v4, "5"
+    const-string v4, "27"
 
     const-string v5, "3"
 
-    const-string v6, "Kid jiren"
+    const-string v6, "Ra\u0111a ng\u1ecdc r\u1ed3ng"
 
-    const-string v7, "V\u1eadt ph\u1ea9m s\u1ef1 ki\u1ec7n"
+    const-string v7, "M\u1edf ra c\u1edd n..."
 
-    const-string v8, "0"
+    const-string v8, "1"
 
-    const-string v9, "8063"
+    const-string v9, "15002"
 
-    const-string v10, "876"
+    const-string v10, "-1"
 
     const-string v11, "0"
 
@@ -1389,19 +1389,19 @@
 
     const-string v3, "1815"
 
-    const-string v4, "5"
+    const-string v4, "18"
 
     const-string v5, "3"
 
-    const-string v6, "ct dep vcl"
+    const-string v6, "R\u1ed3ng nh\u00ed 3 sao"
 
-    const-string v7, "vpsk"
+    const-string v7, "S\u1edf h\u1eefu 7 P..."
 
-    const-string v8, "0"
+    const-string v8, "1"
 
-    const-string v9, "15537"
+    const-string v9, "15109"
 
-    const-string v10, "1851"
+    const-string v10, "-1"
 
     const-string v11, "0"
 
@@ -1427,19 +1427,19 @@
 
     const-string v3, "1816"
 
-    const-string v4, "5"
+    const-string v4, "18"
 
     const-string v5, "3"
 
-    const-string v6, "td"
+    const-string v6, "R\u1ed3ng nh\u00ed 4 sao"
 
-    const-string v7, "vpsk"
+    const-string v7, "S\u1edf h\u1eefu 7 P..."
 
-    const-string v8, "0"
+    const-string v8, "1"
 
-    const-string v9, "15622"
+    const-string v9, "15101"
 
-    const-string v10, "1866"
+    const-string v10, "-1"
 
     const-string v11, "0"
 
@@ -1465,19 +1465,19 @@
 
     const-string v3, "1817"
 
-    const-string v4, "5"
+    const-string v4, "18"
 
     const-string v5, "3"
 
-    const-string v6, "nm"
+    const-string v6, "R\u1ed3ng nh\u00ed 5 sao"
 
-    const-string v7, "vpsk"
+    const-string v7, "S\u1edf h\u1eefu 7 P..."
 
-    const-string v8, "0"
+    const-string v8, "1"
 
-    const-string v9, "15611"
+    const-string v9, "15093"
 
-    const-string v10, "1861"
+    const-string v10, "-1"
 
     const-string v11, "0"
 
@@ -1503,19 +1503,19 @@
 
     const-string v3, "1818"
 
-    const-string v4, "5"
+    const-string v4, "18"
 
     const-string v5, "3"
 
-    const-string v6, "xd"
+    const-string v6, "R\u1ed3ng nh\u00ed 6 sao"
 
-    const-string v7, "vpsk"
+    const-string v7, "S\u1edf h\u1eefu 7 P..."
 
-    const-string v8, "0"
+    const-string v8, "1"
 
-    const-string v9, "15574"
+    const-string v9, "15085"
 
-    const-string v10, "1856"
+    const-string v10, "-1"
 
     const-string v11, "0"
 
@@ -2377,19 +2377,19 @@
 
     const-string v3, "1841"
 
-    const-string v4, "5"
+    const-string v4, "11"
 
     const-string v5, "3"
 
-    const-string v6, "C\u1ea3i trang G\u1ed1c"
+    const-string v6, "\u0110eo l\u01b0ng b\u1ea1ch tu\u1ed9c Xanh c\u00e1u k\u1ec9nh"
 
-    const-string v7, "C\u1ea3i trang G\u1ed1c"
+    const-string v7, "\u0110i c\u00f9ng v\u00e1..."
 
-    const-string v8, "0"
+    const-string v8, "1"
 
-    const-string v9, "21524"
+    const-string v9, "15331"
 
-    const-string v10, "-1"
+    const-string v10, "155"
 
     const-string v11, "0"
 
@@ -2415,19 +2415,19 @@
 
     const-string v3, "1842"
 
-    const-string v4, "5"
+    const-string v4, "11"
 
     const-string v5, "3"
 
-    const-string v6, "C\u1ea3i trang G\u1ed1c"
+    const-string v6, "\u0110eo l\u01b0ng b\u1ea1ch tu\u1ed9c H\u1ed3ng"
 
-    const-string v7, "C\u1ea3i trang G\u1ed1c"
+    const-string v7, "\u0110i c\u00f9ng v\u00e1..."
 
-    const-string v8, "0"
+    const-string v8, "1"
 
-    const-string v9, "21472"
+    const-string v9, "15334"
 
-    const-string v10, "-1"
+    const-string v10, "156"
 
     const-string v11, "0"
 
@@ -2453,19 +2453,19 @@
 
     const-string v3, "1843"
 
-    const-string v4, "5"
+    const-string v4, "11"
 
     const-string v5, "3"
 
-    const-string v6, "C\u1ea3i trang G\u1ed1c"
+    const-string v6, "\u0110eo l\u01b0ng b\u1ea1ch tu\u1ed9c V\u00e0ng"
 
-    const-string v7, "C\u1ea3i trang G\u1ed1c"
+    const-string v7, "\u0110i c\u00f9ng v\u00e1..."
 
-    const-string v8, "0"
+    const-string v8, "1"
 
-    const-string v9, "21414"
+    const-string v9, "15337"
 
-    const-string v10, "-1"
+    const-string v10, "157"
 
     const-string v11, "0"
 
@@ -2491,19 +2491,19 @@
 
     const-string v3, "1844"
 
-    const-string v4, "5"
+    const-string v4, "11"
 
     const-string v5, "3"
 
-    const-string v6, "C\u1ea3i trang G\u1ed1c"
+    const-string v6, "\u0110eo l\u01b0ng b\u1ea1ch tu\u1ed9c Xanh"
 
-    const-string v7, "C\u1ea3i trang G\u1ed1c"
+    const-string v7, "\u0110i c\u00f9ng v\u00e1..."
 
-    const-string v8, "0"
+    const-string v8, "1"
 
-    const-string v9, "21411"
+    const-string v9, "15340"
 
-    const-string v10, "-1"
+    const-string v10, "158"
 
     const-string v11, "0"
 
@@ -2529,17 +2529,17 @@
 
     const-string v3, "1845"
 
-    const-string v4, "5"
+    const-string v4, "18"
 
     const-string v5, "3"
 
-    const-string v6, "C\u1ea3i trang G\u1ed1c"
+    const-string v6, "Pet c\u00e1 Dory"
 
-    const-string v7, "C\u1ea3i trang G\u1ed1c"
+    const-string v7, "V\u1eadt ph\u1ea9m s..."
 
-    const-string v8, "0"
+    const-string v8, "1"
 
-    const-string v9, "21376"
+    const-string v9, "15354"
 
     const-string v10, "-1"
 
@@ -2567,17 +2567,17 @@
 
     const-string v3, "1846"
 
-    const-string v4, "5"
+    const-string v4, "18"
 
     const-string v5, "3"
 
-    const-string v6, "C\u1ea3i trang G\u1ed1c"
+    const-string v6, "Pet c\u00e1 Nemo"
 
-    const-string v7, "C\u1ea3i trang G\u1ed1c"
+    const-string v7, "V\u1eadt ph\u1ea9m s..."
 
-    const-string v8, "0"
+    const-string v8, "1"
 
-    const-string v9, "21308"
+    const-string v9, "15355"
 
     const-string v10, "-1"
 
@@ -2685,13 +2685,13 @@
 
     const-string v5, "3"
 
-    const-string v6, "C\u1ea3i trang G\u1ed1c"
+    const-string v6, "C\u1ea3i trang Test"
 
-    const-string v7, "C\u1ea3i trang G\u1ed1c"
+    const-string v7, "V\u1eadt ph\u1ea9m s..."
 
-    const-string v8, "0"
+    const-string v8, "1"
 
-    const-string v9, "20444"
+    const-string v9, "15327"
 
     const-string v10, "-1"
 
@@ -2719,19 +2719,19 @@
 
     const-string v3, "1850"
 
-    const-string v4, "5"
+    const-string v4, "11"
 
     const-string v5, "3"
 
-    const-string v6, "C\u1ea3i trang G\u1ed1c"
+    const-string v6, "B\u00f4ng c\u00fac"
 
-    const-string v7, "C\u1ea3i trang G\u1ed1c"
+    const-string v7, "V\u1eadt ph\u1ea9m s..."
 
-    const-string v8, "0"
+    const-string v8, "1"
 
-    const-string v9, "20448"
+    const-string v9, "15411"
 
-    const-string v10, "-1"
+    const-string v10, "159"
 
     const-string v11, "0"
 
@@ -2757,17 +2757,17 @@
 
     const-string v3, "1851"
 
-    const-string v4, "5"
+    const-string v4, "27"
 
     const-string v5, "3"
 
-    const-string v6, "Broly Nes"
+    const-string v6, "Con d\u1ea5u"
 
-    const-string v7, "Ch\u1ec9 t\u1eb7ng kh\u00f4ng b\u00e1n"
+    const-string v7, "V\u1eadt ph\u1ea9m s..."
 
-    const-string v8, "0"
+    const-string v8, "1"
 
-    const-string v9, "20097"
+    const-string v9, "15412"
 
     const-string v10, "-1"
 
@@ -2909,19 +2909,19 @@
 
     const-string v3, "1855"
 
-    const-string v4, "5"
+    const-string v4, "11"
 
     const-string v5, "3"
 
-    const-string v6, "C\u1ea3i trang G\u1ed1c"
+    const-string v6, "\u0110eo l\u01b0ng \u1ea9m th\u1ef1c"
 
-    const-string v7, "C\u1ea3i trang G\u1ed1c"
+    const-string v7, "V\u1eadt ph\u1ea9m s..."
 
-    const-string v8, "0"
+    const-string v8, "1"
 
-    const-string v9, "16318"
+    const-string v9, "15495"
 
-    const-string v10, "-1"
+    const-string v10, "160"
 
     const-string v11, "0"
 
@@ -3479,17 +3479,17 @@
 
     const-string v3, "1870"
 
-    const-string v4, "5"
+    const-string v4, "18"
 
     const-string v5, "3"
 
-    const-string v6, "C\u1ea3i trang G\u1ed1c 10"
+    const-string v6, "Pet Pikachu"
 
-    const-string v7, "C\u1ea3i trang G\u1ed1c"
+    const-string v7, "V\u1eadt ph\u1ea9m s..."
 
-    const-string v8, "0"
+    const-string v8, "1"
 
-    const-string v9, "16976"
+    const-string v9, "15680"
 
     const-string v10, "-1"
 
@@ -4253,7 +4253,7 @@
 
     const-string v10, "-1"
 
-    const-string v11, "0"
+    const-string v11, "1"
 
     const-string v12, "0"
 

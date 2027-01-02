@@ -35,8 +35,11 @@ if (-not $GameJar) {
     Copy-Item -Recurse -Force (Join-Path $RepoRoot "smali_c21\x") $smaliDir
     $dex = Join-Path $WorkDir "game_only.dex"
     $GameJar = Join-Path $WorkDir "game_d2j.jar"
+    if (Test-Path -LiteralPath $dex) { Remove-Item -LiteralPath $dex -Force }
     & $Java -jar (Join-Path $RepoRoot "tools\smali-2.5.2.jar") assemble $smaliDir -o $dex
-    if ($LASTEXITCODE -ne 0) { throw "smali assemble failed ($LASTEXITCODE)" }
+    if ($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $dex) -or (Get-Item -LiteralPath $dex).Length -eq 0) {
+        throw "smali assemble failed ($LASTEXITCODE)"
+    }
     & $Java -Xmx2g -cp $BytecodeViewerJar com.googlecode.dex2jar.tools.Dex2jarCmd -f -o $GameJar $dex
     if ($LASTEXITCODE -ne 0) { throw "dex2jar failed ($LASTEXITCODE)" }
 }

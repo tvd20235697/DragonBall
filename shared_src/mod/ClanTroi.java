@@ -73,19 +73,33 @@ public final class ClanTroi {
    private ClanTroi() {
    }
 
+   private static int lastTroiMapId = -1;
+
    private static int slot(int id, boolean create) {
       int empty = -1;
+      int reusable = -1;
+      long now = x92o.x3u4_J();
       for (int i = 0; i < MAX; i++) {
          if (botIds[i] == id) {
             return i;
          }
          if (empty < 0 && botIds[i] == 0) {
             empty = i;
+         } else if (reusable < 0 && !active[i] && holdUntil[i] <= 0L && now >= cooldownUntil[i]) {
+            reusable = i;
          }
       }
-      if (create && empty >= 0) {
-         botIds[empty] = id;
-         return empty;
+      int idx = empty >= 0 ? empty : reusable;
+      if (create && idx >= 0) {
+         botIds[idx] = id;
+         active[idx] = false;
+         chatted[idx] = false;
+         holdUntil[idx] = 0L;
+         cooldownUntil[idx] = 0L;
+         ttnlUntil[idx] = 0L;
+         heldBoss[idx] = null;
+         heldMob[idx] = null;
+         return idx;
       }
       return -1;
    }
@@ -174,8 +188,18 @@ public final class ClanTroi {
       return best;
    }
 
+   private static boolean isMobHeldByOther(int skipSlot, x9io mob) {
+      for (int i = 0; i < MAX; i++) {
+         if (i != skipSlot && holdUntil[i] > 0L && heldMob[i] == mob) {
+            return true;
+         }
+      }
+      return false;
+   }
+
    private static void releaseHold(int s, xyhq botChar) {
       xyhq boss = heldBoss[s];
+      x9io mob = heldMob[s];
       heldBoss[s] = null;
       heldMob[s] = null;
       holdUntil[s] = 0L;
@@ -184,6 +208,9 @@ public final class ClanTroi {
       }
       if (boss != null && !isHeldByOther(s, boss) && boss.x1k0_I == 32) {
          boss.x1k0_I = 0;
+      }
+      if (mob != null && !isMobHeldByOther(s, mob) && mob.x9xs_I == 32) {
+         mob.x9xs_I = 0;
       }
    }
 
@@ -244,6 +271,23 @@ public final class ClanTroi {
       if (me != null) {
          healOrReviveOne(me, botName, true);
       }
+      x15f instPet = x15f.x3u4_x15f();
+      x7cd savePet = instPet != null ? instPet.x3u4_x7cd : null;
+      xyhq pet = null;
+      if (savePet != null && savePet.x5p9_Z && savePet.x38g_B == 0 && savePet.xt2k_B != 3 && savePet.xt2k_B != 4) {
+         pet = xyhq.xyhq_xyhq();
+         int maxHp = xg8h.xaqf_I(savePet);
+         int maxMp = xg8h.x102_I(savePet);
+         if (maxHp > 0) savePet.x7pr_I = maxHp;
+         if (maxMp > 0) savePet.xvy0_I = maxMp;
+         xg8h.x5p9_J = 0L;
+         if (pet != null) {
+            healOrReviveOne(pet, botName, false);
+            pet.x38g_V();
+         } else {
+            xg8h.x3u4_xyhq(savePet);
+         }
+      }
       xfi1 chars = x1at.x004_xfi1;
       if (chars != null) {
          int n = chars.size();
@@ -251,7 +295,7 @@ public final class ClanTroi {
             Object o = chars.elementAt(i);
             if (o instanceof xyhq) {
                xyhq c = (xyhq) o;
-               if (c != me && c != botChar && !c.x4qd_Z && c.x652_I > 0) {
+               if (c != me && c != pet && c != botChar && !c.x4qd_Z && c.x652_I > 0) {
                   healOrReviveOne(c, botName, false);
                }
             }
@@ -278,6 +322,7 @@ public final class ClanTroi {
             if (inst != null && inst.x3u4_x7cd != null) {
                inst.x3u4_x7cd.xvkd_Z = false;
             }
+            c.x38g_V();
          }
       }
       // Hiệu ứng Trị thương chuẩn của game (id 37 = 0x25)
@@ -365,7 +410,8 @@ public final class ClanTroi {
       }
       xyhq me = xyhq.x3u4_xyhq();
       xyhq boss = findNearestBoss(me);
-      if (boss == null) {
+      x9io mob = boss == null ? findNearestMob(me) : null;
+      if (boss == null && mob == null) {
          return;
       }
       xfi1 chars = x1at.x004_xfi1;
@@ -380,7 +426,7 @@ public final class ClanTroi {
             continue;
          }
          xyhq c = (xyhq) o;
-         if (c == me || c.x4qd_Z || c.x1oh_I == 5 || c.xyhq_J <= 0L) {
+         if (c == me || c.x4qd_Z || c.x1oh_I == 5 || c.xyhq_J <= 0L || c.x652_I <= 0) {
             continue;
          }
          // Hành tinh Xayda: x5p9_I == 2
@@ -415,9 +461,17 @@ public final class ClanTroi {
          troiLevel[s] = lvl;
          c.x3u4_V(CHAT_TROI_REPLIES[rng.nextInt(CHAT_TROI_REPLIES.length)]);
          long durMs = (long) lvl * 5000L;
-         boss.x1k0_I = 32;
-         c.x3u4_V(boss);
-         heldBoss[s] = boss;
+         if (boss != null) {
+            boss.x1k0_I = 32;
+            c.x3u4_V(boss);
+            heldBoss[s] = boss;
+            heldMob[s] = null;
+         } else {
+            mob.x9xs_I = 32;
+            c.x3u4_V(mob);
+            heldBoss[s] = null;
+            heldMob[s] = mob;
+         }
          holdUntil[s] = now + durMs;
          long cd = durMs + AFTER_HOLD_CD_MS;
          if (cd < BASE_COOLDOWN_MS) {
@@ -537,13 +591,25 @@ public final class ClanTroi {
       active[s] = false;
       chatted[s] = false;
       ttnlUntil[s] = 0L;
-      if (holdUntil[s] > 0L || heldBoss[s] != null) {
+      if (holdUntil[s] > 0L || heldBoss[s] != null || heldMob[s] != null) {
          releaseHold(s, findBotChar(id));
       }
    }
 
    /** Chạy mỗi nhịp game trong xle6.x4qd(J)V để đảm bảo Phụ trói luôn chạy cho cả bot bang & bot săn boss. */
    public static void tickAll(int mapId, long now) {
+      if (mapId != lastTroiMapId) {
+         lastTroiMapId = mapId;
+         for (int i = 0; i < MAX; i++) {
+            active[i] = false;
+            chatted[i] = false;
+            holdUntil[i] = 0L;
+            ttnlUntil[i] = 0L;
+            heldBoss[i] = null;
+            heldMob[i] = null;
+         }
+         return;
+      }
       for (int s = 0; s < MAX; s++) {
          if (botIds[s] == 0 || !active[s]) {
             continue;
@@ -609,6 +675,7 @@ public final class ClanTroi {
                active[s] = false;
                return false;
             }
+            mob.x9xs_I = 32;
             botChar.x3u4_V(mob);
             return true;
          }
@@ -691,6 +758,7 @@ public final class ClanTroi {
          heldBoss[s] = boss;
          heldMob[s] = null;
       } else {
+         mob.x9xs_I = 32;
          botChar.x3u4_V(mob);
          heldBoss[s] = null;
          heldMob[s] = mob;

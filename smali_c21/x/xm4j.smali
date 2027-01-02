@@ -3460,13 +3460,51 @@
 
     sput-object v3, Lx/xm4j;->xi3g:[[I
 
-    new-array v3, v2, [[I
+    const/16 v24, 0x3
+
+    const/16 v9, 0x3
+
+    new-array v3, v9, [[I
 
     filled-new-array {v0, v4, v10, v8}, [I
 
     move-result-object v5
 
     aput-object v5, v3, v16
+
+    new-array v5, v0, [I
+
+    const/16 v9, 0x9
+
+    aput v9, v5, v16
+
+    aput v4, v5, v2
+
+    const/16 v9, 0x5dc
+
+    aput v9, v5, v6
+
+    const/16 v9, 0xb4
+
+    aput v9, v5, v24
+
+    aput-object v5, v3, v2
+
+    new-array v5, v0, [I
+
+    const/4 v9, 0x6
+
+    aput v9, v5, v16
+
+    aput v4, v5, v2
+
+    const/16 v9, 0x61a8
+
+    aput v9, v5, v6
+
+    aput v16, v5, v24
+
+    aput-object v5, v3, v6
 
     sput-object v3, Lx/xm4j;->xetz:[[I
 
@@ -7627,6 +7665,12 @@
 
     if-eq v1, v2, :cond_b
 
+    invoke-static {v1}, Lx/xm4j;->x_is_mabu_map(I)Z
+
+    move-result v2
+
+    if-nez v2, :cond_b
+
     iget v1, p0, Lx/xzs3;->x004:I
 
     const v2, -0x1416a
@@ -8298,6 +8342,8 @@
 
     :cond_71
     invoke-static {v4, v5}, Lx/xm4j;->x_ssjb_tick(J)V
+
+    invoke-static {}, Lx/xm4j;->x_sb2()V
 
     const/4 v7, 0x0
 
@@ -9846,8 +9892,15 @@
     :cond_5b3
     iget-boolean v6, v1, Lx/xzs3;->xuhh:Z
 
-    if-eqz v6, :cond_5c2
+    if-nez v6, :cond_tdhs_ok
 
+    iget v6, v1, Lx/xzs3;->x004:I
+
+    const/16 v8, -0x16a
+
+    if-ne v6, v8, :cond_5c2
+
+    :cond_tdhs_ok
     aget v6, v3, v16
 
     const/4 v8, 0x6
@@ -13897,7 +13950,7 @@
 .end method
 
 .method private static x38g(Lx/xyhq;)V
-    .registers 4
+    .registers 10
 
     const/16 v0, 0x28
 
@@ -13905,43 +13958,100 @@
 
     move-result v0
 
-    if-nez v0, :cond_1a
+    if-eqz v0, :cond_x38g_go
 
-    const/16 v0, 0x235
+    return-void
 
-    const/16 v1, 0x237
+    :cond_x38g_go
+    const/16 v0, 0x233
 
-    const/16 v2, 0x233
+    const/16 v1, 0x235
 
-    filled-new-array {v2, v0, v1}, [I
+    const/16 v2, 0x237
 
-    move-result-object v0
+    filled-new-array {v0, v1, v2}, [I
 
-    const/4 v1, 0x3
+    move-result-object v3
+
+    const/4 v4, 0x3
+
+    invoke-static {v4}, Lx/x4jp;->x3u4(I)I
+
+    move-result v5
+
+    aget v3, v3, v5
+
+    if-ne v3, v0, :cond_x38g_nm
+
+    const v0, 0xbb80
+
+    goto :goto_x38g_calc
+
+    :cond_x38g_nm
+    if-ne v3, v1, :cond_x38g_xd
+
+    const v0, 0xc350
+
+    goto :goto_x38g_calc
+
+    :cond_x38g_xd
+    const v0, 0xb3b0
+
+    :goto_x38g_calc
+    const/16 v1, 0x10
 
     invoke-static {v1}, Lx/x4jp;->x3u4(I)I
 
     move-result v1
 
-    aget v0, v0, v1
+    add-int/lit8 v1, v1, 0x64
 
-    goto :goto_1b
+    mul-int v0, v0, v1
 
-    :cond_1a
-    const/4 v0, -0x1
+    div-int/lit8 v0, v0, 0x64
 
-    :goto_1b
-    if-ltz v0, :cond_25
+    div-int/lit16 v1, v0, 0x3e8
 
-    iget v1, p0, Lx/xyhq;->xvkd:I
+    if-ne v3, v2, :cond_x38g_hp2
 
-    iget p0, p0, Lx/xyhq;->xyhq:I
+    mul-int/lit16 v0, v0, 0x96
 
-    const/4 v2, 0x1
+    div-int/lit16 v0, v0, 0x3e8
 
-    invoke-static {v0, v2, v1, p0}, Lx/x4jp;->x3u4(IIII)I
+    goto :goto_x38g_opt
 
-    :cond_25
+    :cond_x38g_hp2
+    div-int/lit8 v0, v0, 0x14
+
+    :goto_x38g_opt
+    const/16 v2, 0x17
+
+    const/16 v5, 0x1c
+
+    const/16 v6, 0x15
+
+    filled-new-array {v2, v5, v6}, [I
+
+    move-result-object v5
+
+    invoke-static {v4}, Lx/x4jp;->x3u4(I)I
+
+    move-result v2
+
+    add-int/lit8 v2, v2, 0xf
+
+    filled-new-array {v1, v0, v2}, [I
+
+    move-result-object v6
+
+    const/4 v4, 0x1
+
+    iget v7, p0, Lx/xyhq;->xvkd:I
+
+    iget v8, p0, Lx/xyhq;->xyhq:I
+
+    invoke-static/range {v3 .. v8}, Lx/x4jp;->x3u4(II[I[III)I
+
     return-void
 .end method
 
@@ -29133,6 +29243,14 @@
 
     iput-object v1, p1, Lx/xyhq;->x3u4:[Lx/xyhq;
 
+    if-eqz p1, :cond_17
+
+    sget-object v2, Lx/x1at;->x004:Lx/xfi1;
+
+    if-eqz v2, :cond_17
+
+    invoke-virtual {v2, p1}, Lx/xfi1;->removeElement(Ljava/lang/Object;)Z
+
     :cond_17
     invoke-static {}, Lx/xyhq;->x3u4()Lx/xyhq;
 
@@ -31310,23 +31428,9 @@
 
     move-result v0
 
-    const/16 v2, -0x4d
-
-    if-eq p0, v2, :cond_chk_skh
-
-    const/16 v2, -0x4e
-
-    if-eq p0, v2, :cond_chk_skh
-
-    const/16 v2, -0x4f
-
-    if-eq p0, v2, :cond_chk_skh
-
-    const/16 v2, -0x16d
-
-    if-ne p0, v2, :cond_not_skh
-
     :cond_chk_skh
+    if-eqz v0, :cond_skh_retry
+
     const/4 v2, 0x1
 
     if-eq v0, v2, :cond_skh_retry
@@ -31339,6 +31443,10 @@
 
     if-eq v0, v2, :cond_skh_retry
 
+    const/4 v2, 0x7
+
+    if-eq v0, v2, :cond_skh_retry
+
     const/16 v2, 0x8
 
     if-eq v0, v2, :cond_skh_retry
@@ -31348,6 +31456,10 @@
     if-eq v0, v2, :cond_skh_retry
 
     const/16 v2, 0xa
+
+    if-eq v0, v2, :cond_skh_retry
+
+    const/16 v2, 0xe
 
     if-eq v0, v2, :cond_skh_retry
 
@@ -31366,11 +31478,16 @@
     :cond_skh_retry
     add-int/lit8 v1, v1, 0x1
 
-    const/16 v2, 0x10
+    const/16 v2, 0x80
 
-    if-ge v1, v2, :cond_ok
+    if-ge v1, v2, :cond_skh_fallback
 
     goto :goto_try
+
+    :cond_skh_fallback
+    const/4 v0, 0x6
+
+    return v0
 
     :cond_not_skh
     sget-object v2, Lx/xm4j;->x3u4:[Lx/xzs3;
@@ -32315,6 +32432,18 @@
     return p0
 
     :cond_8
+    invoke-static {}, Lx/xxn3;->x3u4()I
+
+    move-result v7
+
+    invoke-static {}, Lx/x391;->x652()I
+
+    move-result v8
+
+    invoke-static {v0, p1, p2, v7, v8}, Lmod/BossDamageExt;->apply(Lx/xyhq;JII)J
+
+    move-result-wide p1
+
     move-wide v1, p1
 
     move v3, p3
@@ -40242,11 +40371,43 @@
     :cond_soi_clr_tgt
     invoke-static {v1}, Lx/xm4j;->x102(Lx/xzs3;)V
 
+    if-eqz v2, :cond_soi_rm_done
+
+    sget-object v6, Lx/x1at;->x004:Lx/xfi1;
+
+    if-eqz v6, :cond_soi_rm_done
+
+    invoke-virtual {v6, v2}, Lx/xfi1;->removeElement(Ljava/lang/Object;)Z
+
+    :cond_soi_rm_done
+    invoke-static {}, Lx/xyhq;->x3u4()Lx/xyhq;
+
+    move-result-object v6
+
+    if-eqz v6, :cond_soi_me_done
+
+    iget-object v6, v6, Lx/xyhq;->x3u4:Lx/xyhq;
+
+    if-ne v6, v2, :cond_soi_me_done
+
+    invoke-static {}, Lx/xyhq;->x3u4()Lx/xyhq;
+
+    move-result-object v6
+
+    const/4 v2, 0x0
+
+    iput-object v2, v6, Lx/xyhq;->x3u4:Lx/xyhq;
+
+    :cond_soi_me_done
+    const/4 v6, 0x0
+
     iput-boolean v3, v1, Lx/xzs3;->xyhq:Z
 
     iput-object v6, v1, Lx/xzs3;->xvkd:Lx/xyhq;
 
     iput-object v6, v1, Lx/xzs3;->xaqf:Lx/xyhq;
+
+    iput-object v6, v1, Lx/xzs3;->x3u4:Lx/xyhq;
 
     iput-wide v4, v1, Lx/xzs3;->xcor:J
 
@@ -44761,6 +44922,32 @@
     iget v1, p1, Lx/xyhq;->xyhq:I
 
     invoke-static {v0, v1}, Lmod/Spl10Ext;->dropBossDragonBall(II)V
+
+    const/16 v0, 0x64
+
+    invoke-static {v0}, Lx/x4jp;->x3u4(I)I
+
+    move-result v0
+
+    const/16 v1, 0x23
+
+    if-ge v0, v1, :cond_cumber_ret
+
+    const/16 v0, 0x7f8
+
+    const/4 v1, 0x3
+
+    invoke-static {v1}, Lx/x4jp;->x3u4(I)I
+
+    move-result v1
+
+    add-int/lit8 v1, v1, 0x1
+
+    iget v2, p1, Lx/xyhq;->xvkd:I
+
+    iget v3, p1, Lx/xyhq;->xyhq:I
+
+    invoke-static {v0, v1, v2, v3}, Lx/x4jp;->x3u4(IIII)I
 
     :cond_cumber_ret
     return-void
@@ -49840,11 +50027,24 @@
 
     if-ltz v0, :cond_chk_mdd
 
-    sput-wide v4, Lx/xm4j;->x_kuku_cd:J
-
     const/4 v0, 0x0
 
     invoke-static {v0, v1}, Lx/xm4j;->xvkd(IZ)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_kuku_retry
+
+    sput-wide v4, Lx/xm4j;->x_kuku_cd:J
+
+    goto :cond_chk_mdd
+
+    :cond_kuku_retry
+    const-wide/16 v6, 0x2710
+
+    add-long/2addr v6, p0
+
+    sput-wide v6, Lx/xm4j;->x_kuku_cd:J
 
     :cond_chk_mdd
     sget v0, Lx/xm4j;->x43l:I
@@ -49861,9 +50061,22 @@
 
     if-ltz v0, :cond_chk_rambo
 
+    invoke-static {v1, v1}, Lx/xm4j;->xvkd(IZ)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_mdd_retry
+
     sput-wide v4, Lx/xm4j;->x_mdd_cd:J
 
-    invoke-static {v1, v1}, Lx/xm4j;->xvkd(IZ)Z
+    goto :cond_chk_rambo
+
+    :cond_mdd_retry
+    const-wide/16 v6, 0x2710
+
+    add-long/2addr v6, p0
+
+    sput-wide v6, Lx/xm4j;->x_mdd_cd:J
 
     :cond_chk_rambo
     sget v0, Lx/xm4j;->xhyo:I
@@ -49880,11 +50093,24 @@
 
     if-ltz v0, :cond_43
 
-    sput-wide v4, Lx/xm4j;->x_rambo_cd:J
-
     const/4 v0, 0x2
 
     invoke-static {v0, v1}, Lx/xm4j;->xvkd(IZ)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_rambo_retry
+
+    sput-wide v4, Lx/xm4j;->x_rambo_cd:J
+
+    goto :cond_43
+
+    :cond_rambo_retry
+    const-wide/16 v6, 0x2710
+
+    add-long/2addr v6, p0
+
+    sput-wide v6, Lx/xm4j;->x_rambo_cd:J
 
     :cond_43
     :goto_43
@@ -70511,6 +70737,10 @@
     const/4 v5, 0x1
 
     if-eq v10, v5, :cond_7be
+
+    const/4 v4, 0x2
+
+    if-eq v10, v4, :cond_7be
 
     const/4 v4, 0x4
 

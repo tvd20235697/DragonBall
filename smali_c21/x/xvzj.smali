@@ -926,17 +926,6 @@
     return-void
 
     :cond_32
-    iget-wide v4, v0, Lx/x7cd;->x9xs:J
-
-    cmp-long p0, v4, v2
-
-    if-lez p0, :cond_3b
-
-    const-string p0, "B\u1ea1n \u0111ang trong qu\u00e1 tr\u00ecnh m\u1edf gi\u1edbi h\u1ea1n s\u1ee9c m\u1ea1nh"
-
-    goto :goto_11
-
-    :cond_3b
     iget-wide v2, v0, Lx/x7cd;->x4qd:J
 
     invoke-static {v2, v3, v1}, Lx/xvzj;->x3u4(JI)Z
@@ -970,6 +959,14 @@
     int-to-byte p0, p0
 
     iput-byte p0, v0, Lx/x7cd;->xyhq:B
+
+    const-wide/16 v2, 0x0
+
+    iput-wide v2, v0, Lx/x7cd;->x9xs:J
+
+    sput-wide v2, Lx/xvzj;->x3u4:J
+
+    invoke-static {}, Lx/xvzj;->xaqf()V
 
     :goto_58
     const/4 p0, 0x0
